@@ -32,6 +32,7 @@
 ## Licence and dependency record
 
 - **2026-12-16 — Existing project licence:** Not verified / no root `LICENSE` file found in the current tree. This is an unresolved repository/legal gate; do not assume MIT or GPL.
+- **2026-12-16 — Root licence selected by owner: MIT** (owner direction: "Add mit license"). Standard MIT text added at root `LICENSE`, Copyright (c) 2026 Subhankar577. This resolves the licence gate above for the purpose of claiming a license; dependency/asset inventory below is unchanged.
 - **2026-12-16 — AppFlow provenance:** Planning structure referenced from `pabi277/AppFlow` pinned commit `f3c2d1c3addbf07fc0632b7384a63f078a59e602` (webplaybook v1.7, 2026-12-08). This is reference provenance only; no AppFlow code or templates have been vendored.
 - No new runtime dependency approved or shipped in KaajBondhu.
 - **2026-12-16 — QA-only tooling outside repository (`/tmp/kb-qa`, never committed or shipped):** `@sparticuz/chromium` `158.0.1` (`Chromium 158.0.8127.0`), `playwright-core` `1.66.0`, and `axe-core` `4.14.1` installed strictly in `/tmp/kb-qa` for static-fixture visual, responsive, keyboard, reduced-motion, JS-interaction, and WCAG 2.1 AA audits.
@@ -46,7 +47,7 @@
 - Confirm the meaning and evidence behind “verified” before the platform makes stronger trust claims.
 - Project/site domain: not provided; no purchase or DNS action authorized.
 - Git author identity: not designated for any new repository. This is the existing repository/branch, not a new repo.
-- Existing root `LICENSE`: not found; owner/legal decision required before licensing is claimed.
+- ~~Existing root `LICENSE`: not found~~ **RESOLVED 2026-12-16: owner selected MIT; root `LICENSE` added.**
 - Detailed UI design direction remains open: owner screenshot/device/browser evidence, brand/color/type preferences, route priorities, and visual approval are required before Phase 1.5 implementation. No code changes are authorized by adding the phase.
 
 ## Shipped dependency/asset licence inventory

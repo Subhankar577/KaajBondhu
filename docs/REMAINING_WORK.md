@@ -73,7 +73,7 @@ Summaries from `docs/ROADMAP.md` rows; full acceptance criteria live there.
 1. **Commit/push** — repo rule: nothing is committed/pushed unless the owner asks (all work sits uncommitted on `arena/df7d75c0-kaajbondhu`).
 2. **Production database** — everything verified against SQLite dev driver; **live MySQL run still unverified** in this environment (no MySQL available). Run the harness against a MySQL staging copy before release.
 3. **OpenAI key** — owner decision for live AI (1.8.r1).
-4. **Licensing** — root `LICENSE` file missing; owner/legal decision required before claiming a license.
+4. **Licensing** — ✅ **resolved 2026-12-16: owner selected MIT; root `LICENSE` added** (Copyright (c) 2026 Subhankar577; recorded in `docs/DECISIONS.md`).
 5. **Demo content** — competition demo profiles must stay clearly labelled; owner to confirm they remain in or get removed before public launch.
 6. **Location/GPS policy** — default: manual search only, no customer location persistence; any GPS feature needs explicit consent design (phase 4).
 7. **Analytics** — none allowed (project rule); keep it that way unless the owner changes the rule.
