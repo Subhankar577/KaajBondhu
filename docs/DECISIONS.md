@@ -81,3 +81,10 @@
 - Test evidence accepted as approved: 58-check harness (0 overflow/axe/console), 25/25 functional flows, 360–1440 breakpoint sweep, CTA/label metrics, lint/JS checks, delivery records in `docs/phases/01.6–01.10`.
 - Merge of `arena/df7d75c0-kaajbondhu` → `main` is owner-authorized (this entry is the repo-rule exception to "no commit/push unless asked").
 - Not covered by this approval (still open, per `docs/REMAINING_WORK.md`): live MySQL staging run, production deploy, Gemini API key/live smoke, licensing, dark-mode/sort decisions.
+
+## 2026-12-16 — Phase 7 implemented: Gemini values pinned + fixture sign-off
+
+- **Pinned at implementation** (per #20): model `gemini-2.5-flash`, endpoint `https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent`, quotas **20/hour + 100/day per session**, timeout 30 s, input ≤2000 / reply ≤1200 chars, `vision_enabled=false`, safety categories incl. `HARM_CATEGORY_JAILBREAK` at `BLOCK_ONLY_HIGH`. Key via `GEMINI_API_KEY` env (with `KB_AI_API_KEY` slot) — never committed.
+- **Fixture sign-off:** `tools/preview/aifixtures.mjs` **43/43** offline (real adapter → local stub) covering every failure class, prompt injection, hallucinated slug, privacy assertions; full regression green. Record: `docs/phases/07-ai-assistant.md`.
+- **Live smoke still owner-blocked:** the sandbox cannot reach `generativelanguage.googleapis.com` and holds no real key — no live-answer claim is made. Owner runs the scripted 10-message smoke on staging after setting `GEMINI_API_KEY`.
+- **Legacy OpenAI fields retained (unused)** until fixture + live parity sign-off, as the brief requires; removal is a follow-up, not a silent drop.

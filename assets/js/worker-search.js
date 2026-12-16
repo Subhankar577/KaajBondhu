@@ -7,6 +7,16 @@
  * - Stale-response cancellation (AbortController), pagination, popstate, error retry.
  */
 (function () {
+  // Phase-8 i18n: strings come from the #kb-i18n JSON blob (single source of truth).
+  var i18nEl = document.getElementById('kb-i18n');
+  var I18N = {};
+  try { I18N = i18nEl ? JSON.parse(i18nEl.textContent) : {}; } catch (e) { I18N = {}; }
+  function t(k, fb) { return I18N[k] || fb || k; }
+  function tf(k, vars, fb) {
+    var s = t(k, fb);
+    Object.keys(vars || {}).forEach(function (key) { s = s.split('{' + key + '}').join(String(vars[key])); });
+    return s;
+  }
   var form = document.getElementById('workerSearchForm');
   var results = document.getElementById('workerResults');
   var countEl = document.getElementById('workerCountBanner');
@@ -57,19 +67,19 @@
   function chipLabelDisplay(k, v) {
     var label = k;
     var display = v;
-    if (k === 'q') { label = 'Keyword'; }
-    else if (k === 'category') { label = 'Category'; display = catLabels[v] || v; }
-    else if (k === 'available_only') { label = 'Status'; display = 'Available today'; }
-    else if (k === 'location') label = 'Area';
+    if (k === 'q') { label = t('find.keyword', 'Keyword'); }
+    else if (k === 'category') { label = t('fchip.category', 'Category'); display = catLabels[v] || v; }
+    else if (k === 'available_only') { label = t('fchip.status', 'Status'); display = t('fchip.available_today', 'Available today'); }
+    else if (k === 'location') label = t('fchip.area', 'Area');
     else if (k === 'pin_code') label = 'PIN';
-    else if (k === 'date') { label = 'Date'; display = formatIsoDate(v); }
-    else if (k === 'time') label = 'Time';
-    else if (k === 'min_wage') { label = 'Min wage'; display = '₹' + v; }
-    else if (k === 'max_wage') { label = 'Max wage'; display = '₹' + v; }
-    else if (k === 'min_experience') { label = 'Min exp'; display = v + ' yrs'; }
-    else if (k === 'village') label = 'Village';
-    else if (k === 'town') label = 'Town';
-    else if (k === 'district') label = 'District';
+    else if (k === 'date') { label = t('fchip.date', 'Date'); display = formatIsoDate(v); }
+    else if (k === 'time') label = t('fchip.time', 'Time');
+    else if (k === 'min_wage') { label = t('fchip.min_wage', 'Min wage'); display = '₹' + v; }
+    else if (k === 'max_wage') { label = t('fchip.max_wage', 'Max wage'); display = '₹' + v; }
+    else if (k === 'min_experience') { label = t('fchip.min_exp', 'Min exp'); display = v + ' ' + t('fchip.yrs', 'yrs'); }
+    else if (k === 'village') label = t('fchip.village', 'Village');
+    else if (k === 'town') label = t('fchip.town', 'Town');
+    else if (k === 'district') label = t('fchip.district', 'District');
     return [label, String(display)];
   }
 
@@ -101,25 +111,29 @@
   function formatIsoDate(iso) {
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
     if (!m) return String(iso || '');
-    var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    var months = I18N['months.short'] || ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     return m[3] + ' ' + (months[parseInt(m[2], 10) - 1] || m[2]) + ' ' + m[1];
   }
   function isMobile() {
     return mobileMQ ? mobileMQ.matches : window.innerWidth <= 980;
   }
   function workersWord(n) {
-    return n + ' ' + (n === 1 ? 'worker' : 'workers');
+    return tf(n === 1 ? 'search.worker_one' : 'search.worker_many', { n: n }, n + ' ' + (n === 1 ? 'worker' : 'workers'));
   }
 
   function updateApplyButtons(total, loading) {
-    var txt = loading ? 'Counting…' : (total === 0 ? 'No matching workers' : 'Show ' + workersWord(total));
+    var txt = loading ? t('search.counting', 'Counting…')
+      : (total === 0 ? t('search.no_match', 'No matching workers')
+        : (total === 1 ? tf('search.show_one', { n: total }, 'Show ' + workersWord(total)) : tf('search.show_many', { n: total }, 'Show ' + workersWord(total))));
     if (sheetApplyBtn) {
       sheetApplyBtn.textContent = txt;
       sheetApplyBtn.disabled = false;
     }
     if (desktopApplyBtn) {
       var span = desktopApplyBtn.querySelector('span');
-      if (span) span.textContent = total != null ? 'Show ' + workersWord(total) : 'Apply filters';
+      if (span) span.textContent = total != null
+        ? (total === 1 ? tf('search.show_one', { n: total }, 'Show ' + workersWord(total)) : tf('search.show_many', { n: total }, 'Show ' + workersWord(total)))
+        : t('search.apply_filters', 'Apply filters');
       else desktopApplyBtn.textContent = txt;
     }
   }
@@ -192,7 +206,7 @@
         nextP.delete(k);
         var href = resetUrl + (nextP.toString() ? '?' + nextP.toString() : '');
         html +=
-          '<a class="active-chip" data-remove-filter="' + esc(k) + '" href="' + esc(href) + '" aria-label="Remove filter ' + esc(label + ': ' + display) + '">' +
+          '<a class="active-chip" data-remove-filter="' + esc(k) + '" href="' + esc(href) + '" aria-label="' + esc(tf('find.remove_filter', { label: label, value: display }, 'Remove filter ' + label + ': ' + display)) + '">' +
             '<span class="active-chip-text">' + esc(label) + ': <strong>' + esc(display) + '</strong></span>' +
             ICONS.x +
           '</a>';
@@ -217,29 +231,29 @@
   }
 
   function renderCard(w) {
-    var availCls = 'avail-muted', availTxt = 'Not confirmed';
-    if (w.avail_status === 'available') { availCls = 'avail-ok'; availTxt = 'Available'; }
-    else if (w.avail_status === 'partial') { availCls = 'avail-warn'; availTxt = 'Partial'; }
-    else if (w.avail_status === 'not_available') { availCls = 'avail-off'; availTxt = 'Unavailable'; }
+    var availCls = 'avail-muted', availTxt = t('card.avail_none', 'Not confirmed');
+    if (w.avail_status === 'available') { availCls = 'avail-ok'; availTxt = t('card.avail_yes', 'Available'); }
+    else if (w.avail_status === 'partial') { availCls = 'avail-warn'; availTxt = t('card.avail_partial', 'Partial'); }
+    else if (w.avail_status === 'not_available') { availCls = 'avail-off'; availTxt = t('card.avail_no', 'Unavailable'); }
 
     var slug = String(w.category_slug || 'other');
     var theme = catTheme(slug);
     var badge = '';
-    if (w.is_demo) badge = '<span class="badge badge-demo">Demo</span>';
-    else if (w.verification_status === 'verified') badge = '<span class="badge badge-verified">' + ICONS.check + ' Verified</span>';
-    else if (w.verification_status === 'pending') badge = '<span class="badge badge-pending">Pending</span>';
+    if (w.is_demo) badge = '<span class="badge badge-demo">' + esc(t('card.demo', 'Demo')) + '</span>';
+    else if (w.verification_status === 'verified') badge = '<span class="badge badge-verified">' + ICONS.check + ' ' + esc(t('card.verified', 'Verified')) + '</span>';
+    else if (w.verification_status === 'pending') badge = '<span class="badge badge-pending">' + esc(t('card.pending', 'Pending')) + '</span>';
 
     var hasRealPhoto = w.photo_url && String(w.photo_url).indexOf('default-worker.svg') === -1;
     var avatar = hasRealPhoto
-      ? '<img src="' + esc(w.photo_url) + '" width="48" height="48" alt="Profile photo of ' + esc(w.user_name) + '" loading="lazy" class="worker-photo">'
+      ? '<img src="' + esc(w.photo_url) + '" width="48" height="48" alt="' + esc(tf('card.photo_alt', { name: w.user_name }, 'Profile photo of ' + w.user_name)) + '" loading="lazy" class="worker-photo">'
       : '<div class="worker-initials ' + esc(theme) + '" aria-hidden="true">' + esc(initials(w.user_name)) + '</div>';
 
     var wageRaw = String(w.wage_formatted || '—');
     var wageMain = wageRaw.replace(/\s*\/\s*day$/i, '');
-    var wageUnit = /\/\s*day$/i.test(wageRaw) ? '<span class="worker-price-unit">/day</span>' : '';
+    var wageUnit = /\/\s*day$/i.test(wageRaw) ? '<span class="worker-price-unit">' + esc(t('card.per_day', '/day')) + '</span>' : '';
 
     var exp = parseInt(w.experience, 10) || 0;
-    var expPart = exp > 0 ? '<span class="worker-sep" aria-hidden="true">&middot;</span><span>' + exp + ' ' + (exp === 1 ? 'yr exp' : 'yrs exp') + '</span>' : '';
+    var expPart = exp > 0 ? '<span class="worker-sep" aria-hidden="true">&middot;</span><span>' + exp + ' ' + esc(exp === 1 ? t('card.yr_exp', 'yr exp') : t('card.yrs_exp', 'yrs exp')) + '</span>' : '';
 
     var timePart = '';
     if (w.start_time && w.end_time && w.avail_status !== 'not_available') {
@@ -249,8 +263,8 @@
     }
 
     var noteLine = w.is_demo
-      ? '<p class="demo-inline-note">Fictional demo profile &ndash; not a real service provider</p>'
-      : (w.last_updated_formatted ? '<p class="worker-updated">Updated ' + esc(w.last_updated_formatted) + '</p>' : '');
+      ? '<p class="demo-inline-note">' + esc(t('card.demo_note', 'Fictional demo profile – not a real service provider')) + '</p>'
+      : (w.last_updated_formatted ? '<p class="worker-updated">' + esc(tf('card.updated', { dt: w.last_updated_formatted }, 'Updated ' + w.last_updated_formatted)) + '</p>' : '');
 
     var profileUrl = detailsBase + '?id=' + encodeURIComponent(w.id);
 
@@ -262,7 +276,7 @@
             '<h3><a href="' + esc(profileUrl) + '">' + esc(w.user_name) + '</a></h3>' +
             '<p class="worker-cat"><span>' + esc(w.category_label) + '</span>' + expPart + '</p>' +
           '</div>' +
-          '<div class="worker-price" aria-label="Expected daily wage">' +
+          '<div class="worker-price" aria-label="' + esc(t('card.wage_aria', 'Expected daily wage')) + '">' +
             '<span class="worker-price-val">' + esc(wageMain) + '</span>' + wageUnit +
           '</div>' +
         '</div>' +
@@ -274,8 +288,8 @@
         '<p class="worker-loc">' + ICONS.pin + '<span>' + esc(w.location_label) + (w.pin_code ? ' &middot; ' + esc(w.pin_code) : '') + '</span></p>' +
         noteLine +
         '<div class="card-actions">' +
-          '<a class="btn btn-primary btn-sm" href="' + esc(profileUrl) + '">View profile</a>' +
-          '<a class="btn btn-outline btn-sm" href="' + esc(profileUrl) + '#contact">Contact</a>' +
+          '<a class="btn btn-primary btn-sm" href="' + esc(profileUrl) + '">' + esc(t('card.view_profile', 'View profile')) + '</a>' +
+          '<a class="btn btn-outline btn-sm" href="' + esc(profileUrl) + '#contact">' + esc(t('card.contact', 'Contact')) + '</a>' +
         '</div>' +
       '</article>'
     );
@@ -286,13 +300,14 @@
     var html = '';
     if (w.distance_label) html += '<span class="reason-chip reason-dist">' + esc(w.distance_label) + '</span>';
     var reasons = Array.isArray(w.reasons) ? w.reasons : [];
-    for (var i = 0; i < reasons.length; i++) html += '<span class="reason-chip">' + esc(reasons[i]) + '</span>';
+    var reasonKeys = { 'Exact category': 'reason.exact', 'Available on your date': 'reason.date', 'Near your PIN': 'reason.pin', 'Matches wage range': 'reason.wage', 'Verified': 'reason.verified' };
+    for (var i = 0; i < reasons.length; i++) html += '<span class="reason-chip">' + esc(reasonKeys[reasons[i]] ? t(reasonKeys[reasons[i]], reasons[i]) : reasons[i]) + '</span>';
     return html ? '<div class="reason-chips">' + html + '</div>' : '';
   }
 
   function renderPagination(page, totalPages, params) {
     if (!totalPages || totalPages <= 1) return '';
-    var html = '<nav class="pagination" aria-label="Pagination">';
+    var html = '<nav class="pagination" aria-label="' + esc(t('search.pagination', 'Pagination')) + '">';
     for (var i = 1; i <= totalPages; i++) {
       var p = new URLSearchParams(params.toString());
       p.set('page', String(i));
@@ -306,13 +321,13 @@
   function renderError(message, params) {
     results.classList.remove('is-loading');
     results.setAttribute('aria-busy', 'false');
-    if (countEl) countEl.textContent = 'Search temporarily unavailable';
+    if (countEl) countEl.textContent = t('search.unavailable', 'Search temporarily unavailable');
     var retryUrl = resetUrl + (params.toString() ? '?' + params.toString() : '');
     results.innerHTML =
       '<div class="alert alert-error" role="alert">' +
         '<span class="alert-ico" aria-hidden="true">' + ICONS.alert + '</span>' +
         '<div class="alert-body">' +
-          '<strong>Could not load worker results.</strong> ' + esc(message || 'Please check your connection and try again.') +
+          '<strong>' + esc(t('search.load_fail', 'Could not load worker results.')) + '</strong> ' + esc(message || t('search.check_conn', 'Please check your connection and try again.')) +
           '<div class="alert-actions">' +
             '<button type="button" class="btn btn-outline btn-sm" id="retrySearchBtn">Retry search</button>' +
             '<a class="btn btn-outline btn-sm" href="' + esc(retryUrl) + '">Reload results</a>' +
@@ -329,14 +344,14 @@
   function setLoading(loading) {
     results.classList.toggle('is-loading', loading);
     results.setAttribute('aria-busy', loading ? 'true' : 'false');
-    if (loading && countEl) countEl.textContent = 'Updating results…';
+    if (loading && countEl) countEl.textContent = t('search.updating', 'Updating results…');
     var existing = document.getElementById('searchLoadingBar');
     if (loading && !existing) {
       var bar = document.createElement('div');
       bar.id = 'searchLoadingBar';
       bar.className = 'loading-bar';
       bar.setAttribute('role', 'status');
-      bar.innerHTML = '<span class="loading-spinner" aria-hidden="true"></span><span>Searching available workers…</span>';
+      bar.innerHTML = '<span class="loading-spinner" aria-hidden="true"></span><span>' + esc(t('search.searching', 'Searching available workers…')) + '</span>';
       results.insertBefore(bar, results.firstChild);
     } else if (!loading && existing && existing.parentNode) {
       existing.parentNode.removeChild(existing);
@@ -399,14 +414,14 @@
 
     fetch(fetchUrl, fetchOpts)
       .then(function (r) {
-        if (!r.ok) throw new Error('Server returned status ' + r.status + '.');
+        if (!r.ok) throw new Error('HTTP ' + r.status);
         return r.json();
       })
       .then(function (json) {
         if (mySeq !== requestSeq) return;
         setLoading(false);
         if (!json || !json.success || !json.data) {
-          renderError((json && json.message) || 'Please try again.', params);
+          renderError((json && json.message) || t('search.please_retry', 'Please try again.'), params);
           return;
         }
         var d = json.data;
@@ -415,13 +430,13 @@
         if (countEl) {
           var suffix = (params.get('available_only') || params.get('date')) && d.target_date
             ? ' · ' + formatIsoDate(d.target_date) : '';
-          countEl.textContent = workersWord(lastTotal) + ' found' + suffix;
+          countEl.textContent = tf(lastTotal === 1 ? 'search.found_one' : 'search.found_many', { n: lastTotal }, workersWord(lastTotal) + ' found') + suffix;
         }
         // Phase 4.1/4.2: list-level ordering reason + honest geo note (server truth, else client note).
         if (sortNote) {
           if (d.sort && d.sort !== 'relevance' && d.sort_label) {
             sortNote.hidden = false;
-            sortNote.textContent = 'Sorted by ' + d.sort_label;
+            sortNote.textContent = tf('search.sorted_by', { label: t('sortlbl.' + d.sort, d.sort_label || '') }, 'Sorted by ' + (d.sort_label || ''));
           } else {
             sortNote.hidden = true;
             sortNote.textContent = '';
@@ -436,8 +451,8 @@
           // Phase 4.1: suggest removing ONE filter at a time (client-side links, URL stays shareable).
           var zeroHtml =
             '<div class="empty-inline">' +
-              '<h3>No matching workers</h3>' +
-              '<p class="hint">Try removing one filter at a time, checking another date, or searching a broader area or district.</p>';
+              '<h3>' + esc(t('search.zero_title', 'No matching workers')) + '</h3>' +
+              '<p class="hint">' + esc(t('search.zero_body', 'Try removing one filter at a time, checking another date, or searching a broader area or district.')) + '</p>';
           var hintItems = '';
           ['q'].concat(CHIP_KEYS).forEach(function (k) {
             var v = params.get(k);
@@ -446,12 +461,12 @@
             var nextP = new URLSearchParams(params.toString());
             nextP.delete(k);
             var href = resetUrl + (nextP.toString() ? '?' + nextP.toString() : '');
-            hintItems += '<li><a href="' + esc(href) + '">Remove <strong>' + esc(parts[0] + ': ' + parts[1]) + '</strong></a></li>';
+            hintItems += '<li><a href="' + esc(href) + '">' + esc(t('find.remove', 'Remove')) + ' <strong>' + esc(parts[0] + ': ' + parts[1]) + '</strong></a></li>';
           });
           if (hintItems) {
-            zeroHtml += '<div class="zero-hints"><p class="hint">Remove one filter and keep the rest:</p><ul>' + hintItems + '</ul></div>';
+            zeroHtml += '<div class="zero-hints"><p class="hint">' + esc(t('find.zero_hint', 'Remove one filter and keep the rest:')) + '</p><ul>' + hintItems + '</ul></div>';
           }
-          zeroHtml += '<button type="button" class="btn btn-outline btn-sm" id="emptyClearBtn">Clear all filters</button></div>';
+          zeroHtml += '<button type="button" class="btn btn-outline btn-sm" id="emptyClearBtn">' + esc(t('find.clear_all_filters', 'Clear all filters')) + '</button></div>';
           results.innerHTML = zeroHtml;
           var ec = document.getElementById('emptyClearBtn');
           if (ec) ec.addEventListener('click', function () { clearAllFields(); runSearch(1, true); });
@@ -464,7 +479,7 @@
       .catch(function (err) {
         if (err && err.name === 'AbortError') return;
         if (mySeq !== requestSeq) return;
-        renderError('Network error while contacting the search service.', params);
+        renderError(t('search.net_error', 'Network error while contacting the search service.'), params);
       });
   }
 
@@ -550,7 +565,7 @@
     nearMeBtn.addEventListener('click', function () {
       var radius = parseInt(geoRadiusSel ? geoRadiusSel.value : '10', 10) || 10;
       if (!navigator.geolocation) {
-        geoMsg = 'Location search is not supported by this browser — showing manual search. Use area or PIN filters instead.';
+        geoMsg = t('search.geo_unsupported', 'Location search is not supported by this browser — showing manual search. Use area or PIN filters instead.');
         setGeoNote(geoMsg);
         return;
       }
@@ -566,9 +581,9 @@
         function (err) {
           nearMeBtn.disabled = false;
           if (err && err.code === 1) {
-            geoMsg = 'Location permission denied — showing manual search. Use area or PIN filters instead.';
+            geoMsg = t('search.geo_denied', 'Location permission denied — showing manual search. Use area or PIN filters instead.');
           } else {
-            geoMsg = 'Location could not be determined (timed out or unavailable) — showing manual search. Use area or PIN filters instead.';
+            geoMsg = t('search.geo_timeout', 'Location could not be determined (timed out or unavailable) — showing manual search. Use area or PIN filters instead.');
           }
           setGeoNote(geoMsg);
         },

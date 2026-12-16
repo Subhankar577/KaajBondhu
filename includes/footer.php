@@ -24,38 +24,38 @@ $kbFooterState = kb_setting('pilot_state', KB_PILOT_STATE);
           <span class="brand-wordmark">Kaaj<span class="brand-accent">Bondhu</span></span>
         </a>
         <p class="footer-tagline"><?= kb_e(KB_APP_TAGLINE) ?></p>
-        <p class="footer-note">AI guidance is general information, not a professional diagnosis. Worker availability depends on each worker&rsquo;s latest update.</p>
+        <p class="footer-note"><?= kb_e(__('footer.disclaimer')) ?></p>
       </div>
 
       <div>
-        <h2>Explore</h2>
+        <h2><?= kb_e(__('footer.explore')) ?></h2>
         <ul>
-          <li><a href="<?= kb_e(kb_url('about.php')) ?>">About Us</a></li>
-          <li><a href="<?= kb_e(kb_url('find-worker.php')) ?>">Find Workers</a></li>
-          <li><a href="<?= kb_e(kb_url('ai-assistant.php')) ?>">AI Assistant</a></li>
-          <li><a href="<?= kb_e(kb_url('become-worker.php')) ?>">Become a Worker</a></li>
+          <li><a href="<?= kb_e(kb_url('about.php')) ?>"><?= kb_e(__('footer.about')) ?></a></li>
+          <li><a href="<?= kb_e(kb_url('find-worker.php')) ?>"><?= kb_e(__('footer.find_workers')) ?></a></li>
+          <li><a href="<?= kb_e(kb_url('ai-assistant.php')) ?>"><?= kb_e(__('footer.ai_assistant')) ?></a></li>
+          <li><a href="<?= kb_e(kb_url('become-worker.php')) ?>"><?= kb_e(__('footer.become_worker')) ?></a></li>
         </ul>
       </div>
 
       <div>
-        <h2>Legal &amp; Support</h2>
+        <h2><?= kb_e(__('footer.legal_support')) ?></h2>
         <ul>
-          <li><a href="<?= kb_e(kb_url('privacy-policy.php')) ?>">Privacy Policy</a></li>
-          <li><a href="<?= kb_e(kb_url('terms.php')) ?>">Terms &amp; Conditions</a></li>
-          <li><a href="<?= kb_e(kb_url('contact.php')) ?>">Contact Us</a></li>
+          <li><a href="<?= kb_e(kb_url('privacy-policy.php')) ?>"><?= kb_e(__('footer.privacy')) ?></a></li>
+          <li><a href="<?= kb_e(kb_url('terms.php')) ?>"><?= kb_e(__('footer.terms')) ?></a></li>
+          <li><a href="<?= kb_e(kb_url('contact.php')) ?>"><?= kb_e(__('footer.contact')) ?></a></li>
         </ul>
       </div>
 
       <div>
-        <h2>Pilot Region</h2>
-        <p class="footer-loc"><?= kb_e($kbFooterLocation) ?> &amp; nearby villages<br><?= kb_e($kbFooterDistrict) ?>, <?= kb_e($kbFooterState) ?>, India</p>
-        <p class="footer-meta">Currency: <?= kb_e(KB_CURRENCY) ?> (<?= kb_e(KB_CURRENCY_SYMBOL) ?>) &middot; Timezone: <?= kb_e(date_default_timezone_get()) ?></p>
+        <h2><?= kb_e(__('footer.pilot_region')) ?></h2>
+        <p class="footer-loc"><?= kb_e($kbFooterLocation) ?> <?= kb_e(__('footer.nearby_villages')) ?><br><?= kb_e($kbFooterDistrict) ?>, <?= kb_e($kbFooterState) ?>, India</p>
+        <p class="footer-meta"><?= kb_e(__('footer.currency_time', ['currency' => KB_CURRENCY . ' (' . KB_CURRENCY_SYMBOL . ')', 'tz' => date_default_timezone_get()])) ?></p>
       </div>
     </div>
 
     <div class="footer-bottom">
-      <span>&copy; <?= date('Y') ?> <?= kb_e(kb_setting('app_name', KB_APP_NAME)) ?>. Built for local communities.</span>
-      <span class="footer-pill">No ads &middot; No trackers &middot; Privacy-first</span>
+      <span>&copy; <?= kb_e(__('footer.copyright', ['year' => date('Y'), 'app' => kb_setting('app_name', KB_APP_NAME)])) ?></span>
+      <span class="footer-pill"><?= kb_e(__('footer.pillars')) ?></span>
     </div>
   </div>
 </footer>

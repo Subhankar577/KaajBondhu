@@ -112,23 +112,25 @@ php database/create-admin.php "Admin Name" "9876543210" "admin@yourdomain.in" "S
 
 ## 7. AI API Configuration
 
-1. Copy `config/ai-config.example.php` to `config/ai-config.php` (or set environment variables `KB_AI_API_KEY` and `KB_AI_MODEL`):
+1. Copy `config/ai-config.example.php` to `config/ai-config.php` (or set environment variables `GEMINI_API_KEY` and `KB_AI_MODEL`):
    ```php
    <?php
    return [
+       'provider' => 'gemini', // 'gemini' | 'off'
        'enabled' => true,
-       'api_key' => getenv('KB_AI_API_KEY') ?: 'sk-proj-YOUR_OPENAI_KEY',
-       'model' => getenv('KB_AI_MODEL') ?: 'gpt-4o-mini',
-       'endpoint' => 'https://api.openai.com/v1/chat/completions',
+       'api_key' => getenv('GEMINI_API_KEY') ?: '',   // Google AI Studio key (AIza...)
+       'model' => getenv('KB_AI_MODEL') ?: 'gemini-2.5-flash',
+       'endpoint' => 'https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent',
        'timeout_seconds' => 30,
        'max_input_length' => 2000,
        'max_output_tokens' => 700,
        'requests_per_hour' => 20,
-       'vision_enabled' => true,
+       'requests_per_day' => 100,
+       'vision_enabled' => false,
    ];
    ```
-2. **When `api_key` is empty:** The entire platform remains 100% operational. `ai-assistant.php` displays a transparent configuration notice, never pretends an AI answer was generated, still surfaces deterministic safety alerts (gas/electrical/structural/water), and links users to matching worker categories.
-3. **API Key Security:** The OpenAI key stays strictly server-side in PHP (`api/ai-chat.php`) and is never sent to browser HTML or JavaScript.
+2. **When `api_key` is empty:** The entire platform remains 100% operational. `ai-assistant.php` displays a transparent configuration notice, never pretends an AI answer was generated, still surfaces deterministic safety alerts (gas/electrical/structural/water), and links users to matching worker categories. The same honest fallback applies to every provider failure (rate limit, timeout, safety block, invalid reply).
+3. **API Key Security:** The Gemini key stays strictly server-side (env / `config/ai-config.php`, sent only as the `x-goog-api-key` header in `api/ai-chat.php`) and is never sent to browser HTML or JavaScript.
 
 ---
 
@@ -162,7 +164,7 @@ A step-by-step, tester-side Android setup and continuation log is in [`docs/TERM
 4. **Upload Files:** Upload the contents of `KaajBondhu/` into `public_html/` via File Manager or SFTP:
    - Keep `.htaccess`, `config/.htaccess`, `database/.htaccess`, `includes/.htaccess`, `logs/.htaccess`, and `uploads/.htaccess` intact.
    - Delete `router.php` on production Apache/LiteSpeed if desired (it is only used by `php -S` locally and returns `403` if requested directly).
-5. **Secrets Outside Web Root:** Place `/home/<your_hostinger_user>/kaajbondhu-secrets.php` above `public_html/` with your DB credentials, and set your OpenAI key in `config/ai-config.php`.
+5. **Secrets Outside Web Root:** Place `/home/<your_hostinger_user>/kaajbondhu-secrets.php` above `public_html/` with your DB credentials, and set your Gemini key via the `GEMINI_API_KEY` environment variable (or `config/ai-config.php`).
 6. **Permissions:**
    - Directories: `755` (`uploads/`, `uploads/worker-photos/`, `uploads/problem-images/`, `logs/`)
    - PHP/CSS/JS files: `644`
@@ -181,6 +183,6 @@ A step-by-step, tester-side Android setup and continuation log is in [`docs/TERM
 |---|---|
 | **"Database connection failed"** | Verify `KB_DB_*` environment variables, `../kaajbondhu-secrets.php`, or `config/database.php`, and confirm `database/schema.sql` was imported. |
 | **Worker does not appear under "Available Today"** | By design, profile creation does not assume daily availability. Log into the Worker Dashboard → **Daily Availability** and save today's date as *Available* or *Partially Available*. |
-| **"AI Configuration Notice" shown on AI page** | Add a valid OpenAI API key in `config/ai-config.php` or `KB_AI_API_KEY` and verify outbound HTTPS (`curl`) is enabled on your host. |
+| **"AI Configuration Notice" shown on AI page** | Add a valid Gemini API key (`GEMINI_API_KEY` env or `config/ai-config.php`) and verify outbound HTTPS (`curl`) is enabled on your host. Offline verification: `tools/preview/aifixtures.mjs`. |
 | **Image upload rejected** | Ensure the file is a genuine JPG, PNG, or WebP under 2 MB (`finfo` inspects real MIME bytes) and `uploads/` has `755` permissions. |
 | **419 Session expired / invalid security token** | Refresh the page and ensure cookies are enabled and disk/session storage on the host is not full. |

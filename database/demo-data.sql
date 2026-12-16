@@ -79,3 +79,24 @@ INSERT INTO worker_service_areas (worker_id, area_type, value, radius_km) VALUES
   (9005, 'block', 'Debra', NULL),
   (9006, 'village', 'Debra Bazar (Demo)', NULL),
   (9006, 'block', 'Debra', NULL);
+
+-- ---------- Phase 5: demo job requests (fictional, requester = demo resident) ----------
+-- Showcase the lifecycle on the demo profiles; agreement matches the electrician's
+-- real seeded availability row (today, available). All rows belong to is_demo workers
+-- and the fictional demo resident — never presented as real bookings.
+INSERT INTO job_requests (id, requester_user_id, worker_id, category_id, description, preferred_date_start, preferred_date_end, locality, contact_preference, status, agreed_date, agreed_note) VALUES
+  (9001, 9001, 9001, (SELECT id FROM categories WHERE slug='plumber'), 'Fictional demo request: kitchen tap is leaking and the overhead tank line needs checking.', CURDATE(), DATE_ADD(CURDATE(), INTERVAL 2 DAY), 'Balichak (Demo)', 'either', 'submitted', NULL, NULL),
+  (9002, 9001, 9002, (SELECT id FROM categories WHERE slug='electrician'), 'Fictional demo request: two ceiling fans are noisy and one switchboard needs replacement.', CURDATE(), CURDATE(), 'Debra (Demo)', 'phone', 'accepted', CURDATE(), NULL);
+
+INSERT INTO job_request_events (request_id, actor_user_id, actor_role, event, note) VALUES
+  (9001, 9001, 'resident', 'created', NULL),
+  (9001, 9001, 'resident', 'submitted', NULL),
+  (9002, 9001, 'resident', 'created', NULL),
+  (9002, 9001, 'resident', 'submitted', NULL),
+  (9002, 9002, 'worker', 'accepted', 'Demo accepted — matches published availability for today.');
+
+-- ============================================================
+-- Phase 6 demo seed: one honest report (demo target -> demo_confusion)
+-- ============================================================
+INSERT INTO reports (reporter_id, worker_id, reason, reason_enum, description, status) VALUES
+(9000000001, 9001, 'Demo profile confusion', 'demo_confusion', 'Fictional demo seed — exercises the report pipeline in demo mode.', 'open');

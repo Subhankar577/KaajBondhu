@@ -62,8 +62,10 @@ while len(ids) < 2:
     ids.append(cur.lastrowid)
 near, far = ids[0], ids[1]
 c.execute("UPDATE workers SET latitude=NULL, longitude=NULL WHERE is_demo=0")
-c.execute("UPDATE workers SET latitude=22.305, longitude=87.555, verification_status='verified' WHERE id=?", (near,))
-c.execute("UPDATE workers SET latitude=19.0123456, longitude=73.0123456, verification_status='pending' WHERE id=?", (far,))
+# Normalize the picked pair so geo/pin/category expectations hold no matter which
+# non-demo workers already exist (QA runs may have created others first).
+c.execute("UPDATE workers SET latitude=22.305, longitude=87.555, verification_status='verified', category_id=1, pin_code='721101' WHERE id=?", (near,))
+c.execute("UPDATE workers SET latitude=19.0123456, longitude=73.0123456, verification_status='pending', category_id=1, pin_code='721101' WHERE id=?", (far,))
 c.commit()
 print(f"{near},{far}")
 `);
@@ -197,10 +199,18 @@ async function reasonTests() {
     wageRows.length > 0 && inRange.length > 0 && inRange.every(w => (w.reasons || []).includes('Matches wage range')),
     JSON.stringify(wageRows.map(w => [w.id, w.daily_wage, w.reasons])));
 
-  const all = await api('/api/search-workers.php');
-  const nearRow = (all.json?.data?.workers || []).find(w => w.id === nearId);
+  // Paginate the unfiltered list: the fixture may fall beyond page 1 as the QA DB grows.
+  const seen = [];
+  let nearRow = null;
+  for (let pg = 1; pg <= 12 && !nearRow; pg++) {
+    const r = await api('/api/search-workers.php?page=' + pg);
+    const list = r.json?.data?.workers || [];
+    if (!list.length) break;
+    seen.push(...list);
+    nearRow = list.find(w => w.id === nearId) || null;
+  }
   check('reason: Verified on verified fixture worker', !!nearRow && (nearRow.reasons || []).includes('Verified'), JSON.stringify(nearRow?.reasons || 'absent'));
-  check('reason: enum subset across unfiltered query', (all.json?.data?.workers || []).every(enumOk));
+  check('reason: enum subset across unfiltered query', seen.every(enumOk));
 }
 
 /* ============ E. privacy: response greps + search_history hygiene ============ */
@@ -421,7 +431,55 @@ async function browserTests() {
 async function run(fn, label) {
   try { await fn(); } catch (e) { check(label + ' runs', false, e.message); }
 }
-await run(async () => { setupFixtures(); migration002(); }, 'setup/migration');
+/* ============ B3. migration 003 (job requests) up/up/down + parity ============ */
+function migration003() {
+  const out = py(`
+import sqlite3, re, json, shutil, os
+repo = ${JSON.stringify(REPO)}
+work = '/tmp/kb-qa/kb_jr_test.sqlite'
+shutil.copy('/tmp/kb-qa/kb_pre5.sqlite', work)
+sql = open(os.path.join(repo, 'database/migrations/003_job_requests.sql')).read()
+# MySQL DDL -> SQLite via the repo converter (argv at module level -> subprocess)
+import subprocess
+mig = os.path.join(repo, 'database/migrations/003_job_requests.sql')
+conv = '/tmp/kb-qa/jr003.sqlite.sql'
+subprocess.run(['python3', os.path.join(repo, 'tools/preview/convert.py'), mig, conv],
+               check=True, capture_output=True)
+up = open(conv).read()
+c = sqlite3.connect(work)
+def tabs():
+    return sorted(r[0] for r in c.execute("SELECT name FROM sqlite_master WHERE type='table' AND name LIKE 'job_%'"))
+before = tabs()
+c.executescript(up)
+up1 = tabs()
+c.executescript(up)   # idempotent second apply
+up2 = tabs()
+def cols(t):
+    return [r[1] for r in c.execute(f"PRAGMA table_info({t})")]
+fresh = sqlite3.connect('/tmp/kb-qa/kb.sqlite')
+par = {t: cols(t) == [r[1] for r in fresh.execute(f"PRAGMA table_info({t})")] for t in up1}
+demo_rows = fresh.execute("SELECT COUNT(*) FROM job_requests").fetchone()[0]
+events = fresh.execute("SELECT COUNT(*) FROM job_request_events").fetchone()[0]
+# DOWN: uncomment the two DROP lines
+down = '\\n'.join(l for l in sql.splitlines() if l.strip().startswith('-- DROP TABLE'))
+down = down.replace('-- DROP TABLE', 'DROP TABLE')
+c.executescript(down)
+after = tabs()
+users_before = fresh.execute("SELECT COUNT(*) FROM users").fetchone()[0]
+users_work = c.execute("SELECT COUNT(*) FROM users").fetchone()[0]
+os.remove(work)
+print(json.dumps({'before': before, 'up1': up1, 'up2': up2, 'after': after, 'par': par,
+                  'demo_rows': demo_rows, 'events': events, 'users_intact': users_work > 0}))
+`);
+  const r = JSON.parse(out);
+  check('jr003: up creates both job tables', r.up1.includes('job_requests') && r.up1.includes('job_request_events'), JSON.stringify(r));
+  check('jr003: second up idempotent', JSON.stringify(r.up2) === JSON.stringify(r.up1));
+  check('jr003: schema parity with fresh schema.sql build', Object.values(r.par).every(Boolean) && r.par['job_requests'] && r.par['job_request_events'], JSON.stringify(r.par));
+  check('jr003: demo seeds present in fresh build', r.demo_rows >= 2 && r.events >= 5, `rows=${r.demo_rows} events=${r.events}`);
+  check('jr003: down removes only job tables, others intact', r.after.length === 0 && r.up1.length === 2 && r.before.length === 0 && r.users_intact, JSON.stringify(r));
+}
+
+await run(async () => { setupFixtures(); migration002(); migration003(); }, 'setup/migration');
 await run(sortTests, 'sorts');
 await run(reasonTests, 'reasons');
 await run(privacyTests, 'privacy');

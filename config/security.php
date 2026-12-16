@@ -4,6 +4,8 @@
  */
 declare(strict_types=1);
 
+require_once __DIR__ . '/../includes/i18n.php';
+
 require_once __DIR__ . '/auth.php';
 
 function kb_csrf_token(): string {
@@ -62,9 +64,9 @@ function kb_valid_pin(string $pin): bool {
 
 function kb_valid_password(string $password): array {
     $errors = [];
-    if (mb_strlen($password) < 8) $errors[] = 'Password must be at least 8 characters long.';
-    if (!preg_match('/[A-Za-z]/', $password)) $errors[] = 'Password must contain at least one letter.';
-    if (!preg_match('/\d/', $password)) $errors[] = 'Password must contain at least one number.';
+    if (mb_strlen($password) < 8) $errors[] = __('auth.pw_len');
+    if (!preg_match('/[A-Za-z]/', $password)) $errors[] = __('auth.pw_letter');
+    if (!preg_match('/\d/', $password)) $errors[] = __('auth.pw_number');
     return $errors;
 }
 
@@ -124,10 +126,27 @@ function kb_json_response(bool $success, string $message = '', $data = null, int
     exit;
 }
 
-function kb_admin_log(int $adminId, string $action, ?string $targetType = null, ?int $targetId = null): void {
+/**
+ * Phase 6: every mutating admin action is audited with an optional
+ * before/after JSON snapshot and the session reference (privacy:
+ * session id only — no IP addresses are collected or stored).
+ */
+function kb_admin_log(int $adminId, string $action, ?string $targetType = null, ?int $targetId = null, ?array $before = null, ?array $after = null): void {
     try {
-        $stmt = kb_pdo()->prepare('INSERT INTO admin_logs (admin_id, action, target_type, target_id) VALUES (?, ?, ?, ?)');
-        $stmt->execute([$adminId, $action, $targetType, $targetId]);
+        $sessionRef = (session_status() === PHP_SESSION_ACTIVE && session_id() !== '') ? session_id() : null;
+        $stmt = kb_pdo()->prepare(
+            'INSERT INTO admin_logs (admin_id, action, target_type, target_id, before_json, after_json, session_ref)
+             VALUES (?, ?, ?, ?, ?, ?, ?)'
+        );
+        $stmt->execute([
+            $adminId,
+            $action,
+            $targetType,
+            $targetId,
+            $before !== null ? json_encode($before, JSON_UNESCAPED_UNICODE) : null,
+            $after !== null ? json_encode($after, JSON_UNESCAPED_UNICODE) : null,
+            $sessionRef,
+        ]);
     } catch (Throwable $e) {
         error_log('[KaajBondhu AdminLog] ' . $e->getMessage());
     }

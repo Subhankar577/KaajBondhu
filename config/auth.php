@@ -17,6 +17,22 @@ function kb_start_session(): void {
     ]);
     session_name('KAAJBONDHU_SESSID');
     session_start();
+
+    // Phase 6: idle timeout — admins get a shorter window than members.
+    if (!empty($_SESSION['user_id'])) {
+        $idleLimit = ((string)($_SESSION['role'] ?? '')) === 'admin' ? (int)KB_ADMIN_IDLE_TIMEOUT : (int)KB_SESSION_IDLE_TIMEOUT;
+        $last = (int)($_SESSION['last_activity'] ?? $_SESSION['login_time'] ?? time());
+        if (time() - $last > $idleLimit) {
+            $_SESSION = [];
+            $p = session_get_cookie_params();
+            setcookie(session_name(), '', time() - 42000, $p['path'], $p['domain'], $p['secure'], $p['httponly']);
+            session_destroy();
+            return; // session gone; require_login/require_role will redirect honestly
+        }
+    }
+    if (!empty($_SESSION['user_id'])) {
+        $_SESSION['last_activity'] = time();
+    }
 }
 
 function kb_regenerate_session(): void {

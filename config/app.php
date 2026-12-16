@@ -23,6 +23,13 @@ define('KB_AI_RATE_LIMIT', 20); // requests per hour per session/IP
 define('KB_LOGIN_MAX_ATTEMPTS', 5);
 define('KB_LOGIN_LOCKOUT_MINUTES', 15);
 define('KB_AVAIL_STALE_DAYS', 14); // public profile: flag schedule as stale after N days without updates
+define('KB_REQUEST_EXPIRE_DAYS', 7); // job request: no worker response after window -> honest 'expired'
+define('KB_REQUEST_COMPLETION_DAYS', 7); // worker confirmed completion + resident no-response after N days -> completed (logged as system)
+
+// Phase 6 (trust & safety): session hardening + abuse limits
+define('KB_SESSION_IDLE_TIMEOUT', 1800);      // member idle logout: 30 minutes
+define('KB_ADMIN_IDLE_TIMEOUT', 900);         // admin idle logout: 15 minutes (shorter by design)
+define('KB_REPORT_DAILY_LIMIT', 5);           // profile reports per reporter per calendar day (DB-counted)
 
 /** Absolute base URL of the app (auto-detected, works on shared hosting). */
 function kb_base_url(): string {

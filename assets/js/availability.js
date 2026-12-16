@@ -13,7 +13,10 @@
   form.addEventListener('submit', function (e) {
     if (status && status.value !== 'not_available' && start && end && start.value && end.value && start.value >= end.value) {
       e.preventDefault();
-      alert('End time must be after start time.');
+      var i18nEl = document.getElementById('kb-i18n');
+      var I18N = {};
+      try { I18N = i18nEl ? JSON.parse(i18nEl.textContent) : {}; } catch (e) { I18N = {}; }
+      alert(I18N['avail.end_after_start'] || 'End time must be after start time.');
       end.focus();
     }
   });

@@ -83,11 +83,26 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 ->execute([$name, $mobileNorm, $emailNorm, $userId]);
         }
 
+        // Phase 6: category/locality edit after verification -> recheck queue flag
+        // (status STAYS verified — decision recorded in the phase-6 delivery record).
+        $recheck = (int)($worker['recheck_flag'] ?? 0);
+        if ((string)($worker['verification_status'] ?? '') === 'verified') {
+            $oldLoc = [
+                (string)($worker['category_id'] ?? 0), (string)($worker['village'] ?? ''),
+                (string)($worker['town'] ?? ''), (string)($worker['district'] ?? ''),
+                (string)($worker['pin_code'] ?? ''), (string)($worker['state'] ?? ''),
+            ];
+            $newLoc = [(string)$catId, $village, $town, $district, $pinCode, $state];
+            if ($oldLoc !== $newLoc) {
+                $recheck = 1;
+            }
+        }
+
         $pdo->prepare(
             'UPDATE workers
              SET category_id = ?, other_category = ?, profile_photo = ?, village = ?, post_office = ?,
                  pin_code = ?, block = ?, town = ?, district = ?, state = ?, experience = ?, daily_wage = ?,
-                 skills = ?, description = ?, contact_visibility = ?
+                 skills = ?, description = ?, contact_visibility = ?, recheck_flag = ?
              WHERE user_id = ?'
         )->execute([
             $catId, $otherCategory !== '' ? $otherCategory : null, $photoFile,
@@ -95,7 +110,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $pinCode, $block !== '' ? $block : null, $town !== '' ? $town : null,
             $district, $state, $experience, $dailyWage,
             $skills !== '' ? $skills : null, $description !== '' ? $description : null,
-            $visibility, $userId,
+            $visibility, $recheck, $userId,
         ]);
         $pdo->commit();
 
@@ -124,6 +139,7 @@ require_once __DIR__ . '/../includes/header.php';
       <a class="active" href="<?= kb_e(kb_url('worker/profile.php')) ?>"><?= kb_icon('user', 'ico ico-sm') ?><span>Edit Profile</span></a>
       <a href="<?= kb_e(kb_url('worker/my-services.php')) ?>"><?= kb_icon('wrench', 'ico ico-sm') ?><span>Manage Services</span></a>
       <a href="<?= kb_e(kb_url('worker/contact-requests.php')) ?>"><?= kb_icon('message', 'ico ico-sm') ?><span>Contact Requests</span></a>
+      <a href="<?= kb_e(kb_url('worker/requests.php')) ?>"><?= kb_icon('briefcase', 'ico ico-sm') ?><span>Job Requests</span></a>
       <a href="<?= kb_e(kb_url('worker-details.php?id=' . (int)$worker['id'])) ?>"><?= kb_icon('external', 'ico ico-sm') ?><span>Public Profile</span></a>
       <a class="dash-logout" href="<?= kb_e(kb_url('logout.php')) ?>"><?= kb_icon('logout', 'ico ico-sm') ?><span>Logout</span></a>
     </aside>

@@ -3,9 +3,9 @@ import chromium from '@sparticuz/chromium';
 
 const BASE = process.env.KB_BASE || 'http://127.0.0.1:8080';
 const ROUTES = {
-  admin: ['/admin/dashboard.php', '/admin/workers.php', '/admin/users.php', '/admin/reports.php', '/admin/settings.php', '/admin/categories.php', '/admin/admin-logs.php'],
-  user: ['/user/dashboard.php', '/user/saved-workers.php', '/user/history.php', '/user/profile.php', '/user/contact-history.php'],
-  worker: ['/worker/dashboard.php', '/worker/availability.php', '/worker/profile.php', '/worker/my-services.php', '/worker/contact-requests.php'],
+  admin: ['/admin/dashboard.php', '/admin/workers.php', '/admin/users.php', '/admin/reports.php', '/admin/settings.php', '/admin/categories.php', '/admin/admin-logs.php', '/admin/requests.php'],
+  user: ['/user/dashboard.php', '/user/saved-workers.php', '/user/history.php', '/user/profile.php', '/user/contact-history.php', '/user/requests.php', '/user/request-detail.php?id=9001'],
+  worker: ['/worker/dashboard.php', '/worker/availability.php', '/worker/profile.php', '/worker/my-services.php', '/worker/contact-requests.php', '/worker/requests.php', '/worker/request-detail.php?id=9001'],
 };
 const CREDS = { user: ['9000000001', 'Demo@1234'], worker: ['9000000002', 'Demo@1234'], admin: ['9000000099', 'Admin@1234'] };
 const PUBLIC = ['/index.php', '/find-worker.php', '/about.php', '/contact.php', '/login.php', '/register.php', '/become-worker.php', '/ai-assistant.php'];

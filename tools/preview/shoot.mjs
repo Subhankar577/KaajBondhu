@@ -7,6 +7,7 @@ import path from 'path';
 const BASE = process.env.KB_BASE || 'http://127.0.0.1:8080';
 const OUT = process.argv[2] || '/tmp/kb-qa/shots/before';
 const ONLY = process.env.KB_ROUTES ? process.env.KB_ROUTES.split(',') : null;
+const LOCALE = process.env.KB_LOCALE || ''; // phase 8: en (default) | bn | hi — sets kb_locale cookie for axe × locale
 const LOGINS = { user: ['9000000001', 'Demo@1234'], worker: ['9000000002', 'Demo@1234'], admin: ['9000000099', 'Admin@1234'] };
 
 const ROUTES = [
@@ -27,7 +28,11 @@ const ROUTES = [
   ['user-history', '/user/history.php', 'user'],
   ['user-profile', '/user/profile.php', 'user'],
   ['user-contacts', '/user/contact-history.php', 'user'],
+  ['user-requests', '/user/requests.php', 'user'],
+  ['user-req-detail', '/user/request-detail.php?id=9001', 'user'],
   ['worker-dashboard', '/worker/dashboard.php', 'worker'],
+  ['worker-requests', '/worker/requests.php', 'worker'],
+  ['worker-req-detail', '/worker/request-detail.php?id=9001', 'worker'],
   ['worker-services', '/worker/my-services.php', 'worker'],
   ['worker-avail', '/worker/availability.php', 'worker'],
   ['worker-contacts', '/worker/contact-requests.php', 'worker'],
@@ -39,6 +44,7 @@ const ROUTES = [
   ['admin-settings', '/admin/settings.php', 'admin'],
   ['admin-cats', '/admin/categories.php', 'admin'],
   ['admin-logs', '/admin/admin-logs.php', 'admin'],
+  ['admin-requests', '/admin/requests.php', 'admin'],
 ];
 
 const axeSource = fs.readFileSync('/tmp/kb-qa/node_modules/axe-core/axe.min.js', 'utf8');
@@ -78,6 +84,7 @@ for (const [name, route, role] of ROUTES) {
   if (ONLY && !ONLY.includes(name)) continue;
   for (const [vp, w, h] of [['mobile', 390, 844], ['desktop', 1440, 900]]) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, ignoreHTTPSErrors: true });
+    if (LOCALE) await ctx.addCookies([{ name: 'kb_locale', value: LOCALE, url: BASE }]);
     if (role) { try { await loginPage(ctx, role); } catch (e) { console.log('loginPage threw:', String(e).slice(0, 120)); } }
     const page = await ctx.newPage();
     const consoleErrs = [];

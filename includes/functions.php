@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../config/security.php';
+require_once __DIR__ . '/i18n.php';
 
 function kb_get_categories(bool $activeOnly = true): array {
     static $cache = null;
@@ -221,18 +222,18 @@ function kb_today(): string { return date('Y-m-d'); }
 function kb_format_date(?string $date): string {
     if (!$date) return '—';
     $ts = strtotime($date);
-    return $ts ? date('d M Y', $ts) : $date;
+    return $ts ? kb_localize_date_string(date('d M Y', $ts)) : $date;
 }
 
 function kb_format_datetime(?string $dt): string {
     if (!$dt) return '—';
     $ts = strtotime($dt);
-    return $ts ? date('d M Y, h:i A', $ts) : $dt;
+    return $ts ? kb_localize_date_string(date('d M Y, h:i A', $ts)) : $dt;
 }
 
 function kb_format_wage($amount): string {
-    if ($amount === null || $amount === '') return 'Not specified';
-    return KB_CURRENCY_SYMBOL . number_format((float)$amount, 0, '.', ',') . ' / day';
+    if ($amount === null || $amount === '') return __('common.not_specified');
+    return KB_CURRENCY_SYMBOL . number_format((float)$amount, 0, '.', ',') . __('common.per_day');
 }
 
 function kb_worker_photo_url(?string $photo): string {
@@ -265,7 +266,7 @@ function kb_location_label(array $w): string {
  * Respects demo_mode: live mode (demo_mode=0) never returns fictional demo records.
  */
 function kb_search_workers(array $filters, int $page = 1, int $perPage = KB_ITEMS_PER_PAGE): array {
-    $where = ["u.status = 'active'", "w.verification_status != 'rejected'"];
+    $where = ["u.status = 'active'", "w.verification_status != 'rejected'", 'w.is_suspended = 0'];
     if (!kb_demo_mode_enabled()) {
         $where[] = 'w.is_demo = 0';
     }

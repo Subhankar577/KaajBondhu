@@ -31,6 +31,7 @@ require_once __DIR__ . '/../includes/header.php';
       <a href="<?= kb_e(kb_url('admin/users.php')) ?>"><?= kb_icon('users', 'ico ico-sm') ?><span>Users</span></a>
       <a href="<?= kb_e(kb_url('admin/categories.php')) ?>"><?= kb_icon('grid', 'ico ico-sm') ?><span>Categories</span></a>
       <a href="<?= kb_e(kb_url('admin/reports.php')) ?>"><?= kb_icon('flag', 'ico ico-sm') ?><span>Reports</span></a>
+      <a href="<?= kb_e(kb_url('admin/requests.php')) ?>"><?= kb_icon('briefcase', 'ico ico-sm') ?><span>Requests</span></a>
       <a href="<?= kb_e(kb_url('admin/settings.php')) ?>"><?= kb_icon('settings', 'ico ico-sm') ?><span>Settings</span></a>
       <a class="active" href="<?= kb_e(kb_url('admin/admin-logs.php')) ?>"><?= kb_icon('history', 'ico ico-sm') ?><span>Admin Logs</span></a>
       <a class="dash-logout" href="<?= kb_e(kb_url('logout.php')) ?>"><?= kb_icon('logout', 'ico ico-sm') ?><span>Logout</span></a>
@@ -51,7 +52,16 @@ require_once __DIR__ . '/../includes/header.php';
                     <td>#<?= (int)$lg['id'] ?></td>
                     <td><?= kb_e(kb_format_datetime($lg['created_at'])) ?></td>
                     <td><strong><?= kb_e($lg['admin_name']) ?></strong></td>
-                    <td><?= kb_e($lg['action']) ?></td>
+                    <td>
+                      <?= kb_e($lg['action']) ?>
+                      <?php if (!empty($lg['before_json']) || !empty($lg['after_json'])): ?>
+                        <div class="hint" style="font-family:var(--mono,monospace);font-size:.72rem">
+                          <?php if (!empty($lg['before_json'])): ?>before: <?= kb_e((string)$lg['before_json']) ?><br><?php endif; ?>
+                          <?php if (!empty($lg['after_json'])): ?>after: <?= kb_e((string)$lg['after_json']) ?><?php endif; ?>
+                        </div>
+                      <?php endif; ?>
+                      <?php if (!empty($lg['session_ref'])): ?><div class="hint" style="font-size:.72rem">session <?= kb_e(substr((string)$lg['session_ref'], 0, 12)) ?>…</div><?php endif; ?>
+                    </td>
                     <td><?= kb_e(($lg['target_type'] ?? '—') . ($lg['target_id'] ? ' #' . (int)$lg['target_id'] : '')) ?></td>
                   </tr>
                 <?php endforeach; ?>
