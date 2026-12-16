@@ -22,19 +22,22 @@ if (($w['category_slug'] ?? '') === 'other' && !empty($w['other_category'])) {
     $catLabel .= ' (' . $w['other_category'] . ')';
 }
 $lastUpdated = $w['avail_updated_at'] ?? ($w['updated_at'] ?? null);
+$profileUrl = kb_url('worker-details.php?id=' . (int)$w['id']);
 ?>
 <article class="worker-card">
   <div class="worker-card-top">
-    <img src="<?= kb_e(kb_worker_photo_url($w['profile_photo'] ?? null)) ?>" alt="Profile photo of <?= kb_e($w['user_name'] ?? 'worker') ?>" loading="lazy" class="worker-photo">
+    <img src="<?= kb_e(kb_worker_photo_url($w['profile_photo'] ?? null)) ?>" width="56" height="56" alt="Profile photo of <?= kb_e($w['user_name'] ?? 'worker') ?>" loading="lazy" class="worker-photo">
     <div class="worker-head">
-      <h3><?= kb_e($w['user_name'] ?? 'Worker') ?></h3>
+      <div class="worker-title-row">
+        <h3><?= kb_e($w['user_name'] ?? 'Worker') ?></h3>
+        <span class="badge <?= $verified ? 'badge-verified' : 'badge-pending' ?>">
+          <?= $verified ? '✓ Verified' : ($isDemo ? 'Demo Profile' : 'Unverified') ?>
+        </span>
+      </div>
       <p class="worker-cat"><?= kb_e($catLabel) ?></p>
-      <p class="worker-loc"><?= kb_e(kb_location_label($w)) ?><?= !empty($w['pin_code']) ? ' · PIN ' . kb_e($w['pin_code']) : '' ?></p>
     </div>
-    <span class="badge <?= $verified ? 'badge-verified' : 'badge-pending' ?>">
-      <?= $verified ? '✓ Verified' : ($isDemo ? 'Demo Profile' : 'Unverified') ?>
-    </span>
   </div>
+  <p class="worker-loc"><?= kb_e(kb_location_label($w)) ?><?= !empty($w['pin_code']) ? ' · PIN ' . kb_e($w['pin_code']) : '' ?></p>
   <?php if ($isDemo): ?>
     <p class="demo-label">Fictional Demo Profile – Not a Real Service Provider</p>
   <?php endif; ?>
@@ -51,7 +54,7 @@ $lastUpdated = $w['avail_updated_at'] ?? ($w['updated_at'] ?? null);
     <?php endif; ?>
   </ul>
   <div class="card-actions">
-    <a class="btn btn-primary btn-sm" href="<?= kb_e(kb_url('worker-details.php?id=' . (int)$w['id'])) ?>">View Profile</a>
-    <a class="btn btn-outline btn-sm" href="<?= kb_e(kb_url('worker-details.php?id=' . (int)$w['id'] . '#contact')) ?>">Contact Worker</a>
+    <a class="btn btn-primary btn-sm" href="<?= kb_e($profileUrl) ?>">View Profile</a>
+    <a class="btn btn-outline btn-sm" href="<?= kb_e($profileUrl . '#contact') ?>">Contact Worker</a>
   </div>
 </article>

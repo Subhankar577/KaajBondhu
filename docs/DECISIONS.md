@@ -16,6 +16,7 @@
 - **2026-12-16 — Proactive research request:** Independently identify useful product gaps and next steps instead of only restating owner-suggested features; add evidence-backed recommendations and a ready-to-use UI implementation prompt in the repository.
 - **2026-12-16 — UI/performance direction:** Desktop and phone UI should feel polished but restrained; avoid heavy CSS/animation because low-powered phones may struggle. Prioritize measured performance, small CSS/JS changes, subtle transitions and reduced-motion support.
 - **2026-12-16 — Dedicated site-wide UI phase requested:** Owner reports that the full existing web UI is poor and requested a dedicated UI-fixes phase. Add planned Phase 1.5 after the core UI foundation to audit and remediate all existing page families. This is planning authorization only; application implementation is not approved by this phase request.
+- **2026-12-16 — Phase 1 authorized & available-tools-first workflow:** Owner directed execution of the foundation phase (Phase 1: responsive UI foundation and core discovery screens) using all available tools, accepting unavailable tools/runtimes rather than blocking indefinitely, and updating docs to adopt this working style. Scope stays restricted to Phase 1 shared shell + Home/Find Worker/Worker Card/Worker Profile (no schema, auth, AI, GPS, external packages, analytics, monetization, Phase 1.5 pages, commit/push/merge/deploy).
 
 ## Law waivers
 
@@ -32,7 +33,8 @@
 
 - **2026-12-16 — Existing project licence:** Not verified / no root `LICENSE` file found in the current tree. This is an unresolved repository/legal gate; do not assume MIT or GPL.
 - **2026-12-16 — AppFlow provenance:** Planning structure referenced from `pabi277/AppFlow` pinned commit `f3c2d1c3addbf07fc0632b7384a63f078a59e602` (webplaybook v1.7, 2026-12-08). This is reference provenance only; no AppFlow code or templates have been vendored.
-- No new runtime dependency approved or shipped by this planning turn.
+- No new runtime dependency approved or shipped in KaajBondhu.
+- **2026-12-16 — QA-only tooling outside repository (`/tmp/kb-qa`, never committed or shipped):** `@sparticuz/chromium` `158.0.1` (`Chromium 158.0.8127.0`), `playwright-core` `1.66.0`, and `axe-core` `4.14.1` installed strictly in `/tmp/kb-qa` for static-fixture visual, responsive, keyboard, reduced-motion, JS-interaction, and WCAG 2.1 AA audits.
 
 ## Open decisions and gates
 

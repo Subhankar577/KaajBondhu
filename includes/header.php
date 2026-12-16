@@ -22,13 +22,18 @@ $demoMode = kb_demo_mode_enabled();
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23176B55'/><text x='50' y='68' font-size='58' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'>K</text></svg>">
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to main content</a>
 <?php if ($demoMode): ?>
-  <div style="background:#FEF3C7;color:#92400E;border-bottom:1px solid #F59E0B;padding:8px 16px;text-align:center;font-size:.88rem;font-weight:700" role="region" aria-label="Demo mode notice">
+  <div class="demo-banner" role="region" aria-label="Demo mode notice">
     Competition Demo Mode Active — Fictional demo profiles are shown for demonstration and clearly marked “Fictional Demo Profile – Not a Real Service Provider”.
   </div>
 <?php endif; ?>
 <?php require __DIR__ . '/navbar.php'; ?>
-<main id="main">
-<?php if ($flash): ?>
-  <div class="container"><div class="alert alert-<?= kb_e($flash['type']) ?>" role="status"><?= kb_e($flash['message']) ?></div></div>
+<main id="main" tabindex="-1">
+<?php if ($flash):
+  $flashType = (string)($flash['type'] ?? 'info');
+  $flashRole = $flashType === 'error' ? 'alert' : 'status';
+  $autoDismiss = $flashType === 'success' ? ' data-auto-dismiss="true"' : '';
+?>
+  <div class="container"><div class="alert alert-<?= kb_e($flashType) ?>" role="<?= kb_e($flashRole) ?>"<?= $autoDismiss ?>><?= kb_e($flash['message']) ?></div></div>
 <?php endif; ?>

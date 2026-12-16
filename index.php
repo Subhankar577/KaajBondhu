@@ -33,7 +33,7 @@ $catIcons = [
 <section class="hero">
   <div class="container hero-grid">
     <div>
-      <p style="margin:0 0 8px;font-weight:700;color:#F5A623;letter-spacing:.03em">
+      <p class="hero-kicker">
         PILOT REGION: <?= kb_e(strtoupper($pilotLocation . ', ' . $pilotDistrict . ', ' . $pilotState)) ?>
       </p>
       <h1>Everyday Problems? Find the Right Solution and the Right Person.</h1>
@@ -41,18 +41,18 @@ $catIcons = [
 
       <div class="hero-actions">
         <a class="btn btn-accent" href="<?= kb_e(kb_url('ai-assistant.php')) ?>">Ask AI for a Solution</a>
-        <a class="btn btn-outline" href="<?= kb_e(kb_url('find-worker.php')) ?>">Find a Worker</a>
+        <a class="btn btn-hero-secondary" href="<?= kb_e(kb_url('find-worker.php')) ?>">Find a Worker</a>
       </div>
 
       <form class="hero-search" action="<?= kb_e(kb_url('find-worker.php')) ?>" method="get" role="search" aria-label="Quick worker search by location">
         <label class="sr-only" for="heroLocation">Village, Town, District or PIN Code</label>
-        <input type="text" id="heroLocation" name="location" placeholder="Enter village, town, district or PIN (e.g. <?= kb_e($pilotLocation) ?>, 721126)">
+        <input type="text" id="heroLocation" name="location" placeholder="Village, town, district or PIN (e.g. <?= kb_e($pilotLocation) ?>)">
         <button type="submit" class="btn btn-primary">Search Nearby</button>
       </form>
     </div>
 
     <div class="hero-art">
-      <img src="<?= kb_e(kb_url('assets/images/hero-illustration.svg')) ?>" alt="Illustration showing AI problem guidance and connecting with an available local worker" style="border-radius:12px;margin-bottom:14px">
+      <img src="<?= kb_e(kb_url('assets/images/hero-illustration.svg')) ?>" width="520" height="360" alt="Illustration showing AI problem guidance and connecting with an available local worker" class="hero-art-img">
       <h3><?= kb_e(KB_APP_TAGLINE) ?></h3>
       <ul>
         <li>Safe initial guidance in clear, simple language</li>
@@ -70,12 +70,12 @@ $catIcons = [
       <h2>Popular Service Categories</h2>
       <p>Select a category to browse skilled workers and daily-wage earners in your area.</p>
     </div>
-    <div class="grid grid-4">
+    <div class="grid cat-grid">
       <?php foreach ($categories as $cat): ?>
         <a class="card cat-card" href="<?= kb_e(kb_url('find-worker.php?category=' . urlencode($cat['slug']))) ?>">
           <div class="cat-icon" aria-hidden="true"><?= $catIcons[$cat['slug']] ?? '🛠️' ?></div>
           <h3><?= kb_e($cat['category_name']) ?></h3>
-          <p class="hint" style="margin:6px 0 0"><?= kb_e($cat['description'] ?? '') ?></p>
+          <p class="hint cat-desc"><?= kb_e($cat['description'] ?? '') ?></p>
         </a>
       <?php endforeach; ?>
     </div>
@@ -83,7 +83,7 @@ $catIcons = [
 </section>
 
 <!-- SECTION 4: HOW IT WORKS -->
-<section class="section" style="background:#fff;border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
+<section class="section section-surface">
   <div class="container">
     <div class="section-title">
       <h2>How KaajBondhu Works</h2>
@@ -120,17 +120,17 @@ $catIcons = [
           <?php require __DIR__ . '/includes/worker-card.php'; ?>
         <?php endforeach; ?>
       </div>
-      <div style="text-align:center;margin-top:24px">
+      <div class="section-actions">
         <a class="btn btn-outline" href="<?= kb_e(kb_url('find-worker.php?available_only=1')) ?>">View All Available Workers</a>
       </div>
     <?php else: ?>
       <div class="empty-state">
         <div class="big" aria-hidden="true">🧰</div>
         <h3>No Confirmed Available Workers Yet Today</h3>
-        <p class="hint" style="max-width:520px;margin:8px auto 18px">
+        <p class="hint empty-state-copy">
           Workers appear here only when they have registered on KaajBondhu and updated their availability for today. Browse all registered profiles or invite local skilled workers to join!
         </p>
-        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+        <div class="btn-group btn-group-center">
           <a class="btn btn-primary" href="<?= kb_e(kb_url('find-worker.php')) ?>">Browse All Registered Workers</a>
           <a class="btn btn-outline" href="<?= kb_e(kb_url('become-worker.php')) ?>">Register as a Worker</a>
         </div>
@@ -140,12 +140,12 @@ $catIcons = [
 </section>
 
 <!-- SECTION 6: BECOME A WORKER -->
-<section class="section" style="padding-top:12px">
+<section class="section section-tight-top">
   <div class="container">
-    <div class="card" style="background:linear-gradient(135deg,var(--green-dark),var(--green));color:#fff;display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;padding:34px">
-      <div style="max-width:640px">
-        <h2 style="margin-top:0">Are You a Local Skilled or Daily-Wage Worker?</h2>
-        <p style="margin:8px 0 0;opacity:.92">
+    <div class="card cta-banner">
+      <div class="cta-banner-copy">
+        <h2>Are You a Local Skilled or Daily-Wage Worker?</h2>
+        <p>
           Create your free KaajBondhu profile, set your expected daily wage, choose your contact privacy preference, and update your daily availability so nearby households and farms can find you easily.
         </p>
       </div>
@@ -155,7 +155,7 @@ $catIcons = [
 </section>
 
 <!-- SECTION 7: WHY KAAJBONDHU -->
-<section class="section" style="background:#fff;border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
+<section class="section section-surface">
   <div class="container">
     <div class="section-title">
       <h2>Why KaajBondhu</h2>
@@ -193,9 +193,9 @@ $catIcons = [
 <!-- SECTION 8: FUTURE IMPACT -->
 <section class="section">
   <div class="container">
-    <div class="card" style="background:var(--green-light);border-color:#BBE3CF">
-      <h2 style="margin-top:0;color:var(--green-dark)">Building Digital Access for Local Livelihoods</h2>
-      <p style="margin-bottom:10px">
+    <div class="card callout-green">
+      <h2>Building Digital Access for Local Livelihoods</h2>
+      <p>
         In many villages and small towns, skilled workers rely solely on word-of-mouth within a few streets, while households struggle to find reliable help when an urgent repair arises. Starting from our pilot in <?= kb_e($pilotLocation) ?> (<?= kb_e($pilotDistrict) ?>, <?= kb_e($pilotState) ?>), KaajBondhu is architected to expand across districts and states—bringing practical AI safety guidance, multilingual accessibility, and dignified digital visibility to local workers everywhere.
       </p>
       <a class="btn btn-primary btn-sm" href="<?= kb_e(kb_url('about.php')) ?>">Learn More About Our Mission</a>

@@ -1,6 +1,6 @@
-# Future implementation prompt — Phase 1: responsive UI foundation
+# Phase 1 implementation prompt — executed (`2026-12-16`)
 
-> **Not an authorization to start coding now.** Copy this prompt only after the owner explicitly approves Phase 1 and a safe PHP-capable preview is available. It covers the Phase 1 core discovery screens only. The later site-wide remediation request is planned separately in [`phases/01.5-sitewide-ui-remediation.md`](phases/01.5-sitewide-ui-remediation.md); this prompt does not authorize or replace that phase.
+> **Executed on `2026-12-16` under the owner's available-tools-first direction.** See [`phases/01-ui-foundation.md`](phases/01-ui-foundation.md) for the 12 changed files, exact asset/QA metrics, and remaining unverified PHP/MySQL/preview limits. The later site-wide remediation request remains planned separately in [`phases/01.5-sitewide-ui-remediation.md`](phases/01.5-sitewide-ui-remediation.md); this prompt does not authorize Phase 1.5.
 
 ```text
 KaajBondhu — start Phase 1: Responsive UI foundation and core discovery screens.

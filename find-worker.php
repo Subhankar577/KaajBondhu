@@ -32,6 +32,17 @@ if ($filters['pin_code'] !== '' && !kb_valid_pin($filters['pin_code'])) {
     $filters['pin_code'] = '';
 }
 
+$hasAdvancedFilters = (
+    $filters['village'] !== '' ||
+    $filters['town'] !== '' ||
+    $filters['district'] !== '' ||
+    $filters['min_experience'] !== '' ||
+    $filters['date'] !== '' ||
+    $filters['time'] !== '' ||
+    $filters['min_wage'] !== '' ||
+    $filters['max_wage'] !== ''
+);
+
 $page = isset($_GET['page']) && ctype_digit((string)$_GET['page']) ? max(1, (int)$_GET['page']) : 1;
 $result = kb_search_workers($filters, $page, KB_ITEMS_PER_PAGE);
 
@@ -45,18 +56,18 @@ unset($queryWithoutPage['page']);
 $basePaginationUrl = kb_url('find-worker.php') . (!empty($queryWithoutPage) ? '?' . http_build_query($queryWithoutPage) : '');
 ?>
 
-<section class="section" style="padding-top:32px">
+<section class="section section-compact-top">
   <div class="container">
-    <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;margin-bottom:18px">
+    <div class="page-head">
       <div>
-        <h1 style="margin:0">Find Local Skilled Workers</h1>
-        <p class="hint" style="margin:4px 0 0">Filter by category, village/town/PIN, expected wage, and confirmed date/time availability.</p>
+        <h1>Find Local Skilled Workers</h1>
+        <p class="hint page-subtitle">Filter by category, village/town/PIN, expected wage, and confirmed date/time availability.</p>
       </div>
       <a class="btn btn-outline btn-sm" href="<?= kb_e(kb_url('ai-assistant.php')) ?>">Not sure who to call? Ask AI</a>
     </div>
 
     <?php if ($pinError): ?>
-      <div class="alert alert-error"><?= kb_e($pinError) ?></div>
+      <div class="alert alert-error" role="alert"><?= kb_e($pinError) ?></div>
     <?php endif; ?>
 
     <form id="workerSearchForm" class="filters" method="get" action="<?= kb_e(kb_url('find-worker.php')) ?>"
@@ -84,64 +95,69 @@ $basePaginationUrl = kb_url('find-worker.php') . (!empty($queryWithoutPage) ? '?
         </div>
         <div class="field">
           <label for="f_pin">PIN Code</label>
-          <input type="text" id="f_pin" name="pin_code" value="<?= kb_e($filters['pin_code']) ?>" maxlength="6" inputmode="numeric" placeholder="6-digit PIN">
-        </div>
-
-        <div class="field">
-          <label for="f_village">Village</label>
-          <input type="text" id="f_village" name="village" value="<?= kb_e($filters['village']) ?>" placeholder="Village name">
-        </div>
-        <div class="field">
-          <label for="f_town">Town</label>
-          <input type="text" id="f_town" name="town" value="<?= kb_e($filters['town']) ?>" placeholder="Town name">
-        </div>
-        <div class="field">
-          <label for="f_district">District</label>
-          <input type="text" id="f_district" name="district" value="<?= kb_e($filters['district']) ?>" placeholder="e.g. Paschim Medinipur">
-        </div>
-        <div class="field">
-          <label for="f_exp">Min Experience (Years)</label>
-          <input type="number" id="f_exp" name="min_experience" min="0" max="60" value="<?= kb_e($filters['min_experience']) ?>" placeholder="0">
-        </div>
-
-        <div class="field">
-          <label for="f_date">Available Date</label>
-          <input type="date" id="f_date" name="date" min="<?= kb_e(kb_today()) ?>" value="<?= kb_e($filters['date']) ?>">
-        </div>
-        <div class="field">
-          <label for="f_time">Available Time</label>
-          <input type="time" id="f_time" name="time" value="<?= kb_e($filters['time']) ?>">
-        </div>
-        <div class="field">
-          <label for="f_minw">Min Daily Wage (₹)</label>
-          <input type="number" id="f_minw" name="min_wage" min="0" step="50" value="<?= kb_e($filters['min_wage']) ?>" placeholder="e.g. 300">
-        </div>
-        <div class="field">
-          <label for="f_maxw">Max Daily Wage (₹)</label>
-          <input type="number" id="f_maxw" name="max_wage" min="0" step="50" value="<?= kb_e($filters['max_wage']) ?>" placeholder="e.g. 1000">
+          <input type="text" id="f_pin" name="pin_code" value="<?= kb_e($filters['pin_code']) ?>" maxlength="6" inputmode="numeric" placeholder="6-digit PIN" aria-describedby="f_pin_hint">
+          <span id="f_pin_hint" class="hint">6-digit Indian PIN code</span>
         </div>
       </div>
 
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-top:16px">
-        <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer">
-          <input type="checkbox" name="available_only" value="1" style="width:auto" <?= $filters['available_only'] === '1' ? 'checked' : '' ?>>
+      <details class="more-filters"<?= $hasAdvancedFilters ? ' open' : '' ?>>
+        <summary class="more-filters-summary">More filters (Village, Town, District, Date, Time, Experience, Wage)</summary>
+        <div class="form-grid more-filters-grid">
+          <div class="field">
+            <label for="f_village">Village</label>
+            <input type="text" id="f_village" name="village" value="<?= kb_e($filters['village']) ?>" placeholder="Village name">
+          </div>
+          <div class="field">
+            <label for="f_town">Town</label>
+            <input type="text" id="f_town" name="town" value="<?= kb_e($filters['town']) ?>" placeholder="Town name">
+          </div>
+          <div class="field">
+            <label for="f_district">District</label>
+            <input type="text" id="f_district" name="district" value="<?= kb_e($filters['district']) ?>" placeholder="e.g. Paschim Medinipur">
+          </div>
+          <div class="field">
+            <label for="f_exp">Min Experience (Years)</label>
+            <input type="number" id="f_exp" name="min_experience" min="0" max="60" value="<?= kb_e($filters['min_experience']) ?>" placeholder="0">
+          </div>
+          <div class="field">
+            <label for="f_date">Available Date</label>
+            <input type="date" id="f_date" name="date" min="<?= kb_e(kb_today()) ?>" value="<?= kb_e($filters['date']) ?>">
+          </div>
+          <div class="field">
+            <label for="f_time">Available Time</label>
+            <input type="time" id="f_time" name="time" value="<?= kb_e($filters['time']) ?>">
+          </div>
+          <div class="field">
+            <label for="f_minw">Min Daily Wage (₹)</label>
+            <input type="number" id="f_minw" name="min_wage" min="0" step="50" value="<?= kb_e($filters['min_wage']) ?>" placeholder="e.g. 300">
+          </div>
+          <div class="field">
+            <label for="f_maxw">Max Daily Wage (₹)</label>
+            <input type="number" id="f_maxw" name="max_wage" min="0" step="50" value="<?= kb_e($filters['max_wage']) ?>" placeholder="e.g. 1000">
+          </div>
+        </div>
+      </details>
+
+      <div class="filters-footer">
+        <label class="checkbox-label" for="f_avail">
+          <input type="checkbox" id="f_avail" name="available_only" value="1" <?= $filters['available_only'] === '1' ? 'checked' : '' ?>>
           <span>Show only workers with confirmed availability on selected date (or today)</span>
         </label>
-        <div style="display:flex;gap:10px">
+        <div class="btn-group">
           <a class="btn btn-outline btn-sm" href="<?= kb_e(kb_url('find-worker.php')) ?>">Clear Filters</a>
           <button type="submit" class="btn btn-primary btn-sm">Apply Filters</button>
         </div>
       </div>
     </form>
 
-    <p id="workerCountBanner" class="hint" style="margin:0 0 14px">
+    <p id="workerCountBanner" class="hint results-count" role="status" aria-live="polite">
       <?= (int)$result['total'] ?> worker(s) matched your criteria
       <?php if ($filters['date'] !== '' || $filters['available_only'] === '1'): ?>
         for <?= kb_e(kb_format_date($result['target_date'])) ?>
       <?php endif; ?>
     </p>
 
-    <div id="workerResults">
+    <div id="workerResults" aria-live="polite">
       <?php if (!empty($result['workers'])): ?>
         <div class="grid grid-3">
           <?php foreach ($result['workers'] as $worker): ?>
@@ -153,10 +169,10 @@ $basePaginationUrl = kb_url('find-worker.php') . (!empty($queryWithoutPage) ? '?
         <div class="empty-state">
           <div class="big" aria-hidden="true">🔍</div>
           <h3>No Workers Found</h3>
-          <p class="hint" style="max-width:520px;margin:8px auto 18px">
+          <p class="hint empty-state-copy">
             No database records matched your current filters. Remember that workers appear as confirmed available only when they have submitted an availability update for that date.
           </p>
-          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+          <div class="btn-group btn-group-center">
             <a class="btn btn-outline btn-sm" href="<?= kb_e(kb_url('find-worker.php')) ?>">Clear All Filters</a>
             <a class="btn btn-primary btn-sm" href="<?= kb_e(kb_url('become-worker.php')) ?>">Register as a Worker</a>
           </div>

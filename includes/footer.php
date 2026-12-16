@@ -1,4 +1,10 @@
-<?php /** KaajBondhu - Footer */ declare(strict_types=1); ?>
+<?php
+/** KaajBondhu - Footer */
+declare(strict_types=1);
+$footerPilotLocation = kb_setting('pilot_location', 'Debra');
+$footerPilotDistrict = kb_setting('pilot_district', KB_PILOT_DISTRICT);
+$footerPilotState = kb_setting('pilot_state', KB_PILOT_STATE);
+?>
 </main>
 <footer class="site-footer">
   <div class="container footer-grid">
@@ -22,7 +28,7 @@
     </nav>
     <div>
       <h3>Pilot Region</h3>
-      <p>Debra &amp; nearby villages<br>Paschim Medinipur, West Bengal, India</p>
+      <p><?= kb_e($footerPilotLocation) ?> &amp; nearby villages<br><?= kb_e($footerPilotDistrict) ?>, <?= kb_e($footerPilotState) ?>, India</p>
       <p class="footer-note">Currency: INR (₹) · Timezone: Asia/Kolkata</p>
     </div>
   </div>
