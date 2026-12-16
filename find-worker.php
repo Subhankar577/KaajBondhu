@@ -1,6 +1,8 @@
 <?php
 /**
  * KaajBondhu - Find Worker Marketplace (find-worker.php)
+ * Mobile-first UX: compact sticky search bar, 1-tap horizontal quick chips,
+ * active filter chips above results, and native <dialog> slide-up bottom sheet on phones.
  */
 declare(strict_types=1);
 
@@ -26,10 +28,27 @@ $filters = [
     'available_only' => !empty($_GET['available_only']) ? '1' : '',
 ];
 
+// If a user typed a 6-digit Indian PIN into the quick search input, route it cleanly to pin_code.
+if ($filters['pin_code'] === '' && preg_match('/^[1-9][0-9]{5}$/', $filters['q'])) {
+    $filters['pin_code'] = $filters['q'];
+    $filters['q'] = '';
+}
+
 $pinError = '';
 if ($filters['pin_code'] !== '' && !kb_valid_pin($filters['pin_code'])) {
     $pinError = 'Invalid 6-digit PIN code ignored.';
     $filters['pin_code'] = '';
+}
+
+$catLabelMap = [];
+foreach ($categories as $c) {
+    $catLabelMap[(string)$c['slug']] = (string)$c['category_name'];
+}
+
+$activeFilterKeys = ['category', 'location', 'village', 'town', 'district', 'pin_code', 'date', 'time', 'min_wage', 'max_wage', 'min_experience', 'available_only'];
+$activeFilterCount = 0;
+foreach ($activeFilterKeys as $k) {
+    if ($filters[$k] !== '') $activeFilterCount++;
 }
 
 $hasAdvancedFilters = (
@@ -54,25 +73,86 @@ if ($currentUser) {
 $queryWithoutPage = $_GET;
 unset($queryWithoutPage['page']);
 $basePaginationUrl = kb_url('find-worker.php') . (!empty($queryWithoutPage) ? '?' . http_build_query($queryWithoutPage) : '');
+
+$makeFilterUrl = static function (array $overrides) use ($filters): string {
+    $next = array_merge($filters, $overrides);
+    $clean = [];
+    foreach ($next as $k => $v) {
+        if ($v !== '') $clean[$k] = $v;
+    }
+    return kb_url('find-worker.php') . (!empty($clean) ? '?' . http_build_query($clean) : '');
+};
+
+$activeChipDefs = [
+    'category' => ['Category', $catLabelMap[$filters['category']] ?? $filters['category']],
+    'available_only' => ['Status', 'Available today'],
+    'location' => ['Area', $filters['location']],
+    'pin_code' => ['PIN', $filters['pin_code']],
+    'date' => ['Date', $filters['date'] !== '' ? kb_format_date($filters['date']) : ''],
+    'time' => ['Time', $filters['time']],
+    'min_wage' => ['Min wage', $filters['min_wage'] !== '' ? '₹' . $filters['min_wage'] : ''],
+    'max_wage' => ['Max wage', $filters['max_wage'] !== '' ? '₹' . $filters['max_wage'] : ''],
+    'min_experience' => ['Min exp', $filters['min_experience'] !== '' ? $filters['min_experience'] . ' yrs' : ''],
+    'village' => ['Village', $filters['village']],
+    'town' => ['Town', $filters['town']],
+    'district' => ['District', $filters['district']],
+];
 ?>
 
-<section class="page-banner">
-  <div class="container">
-    <div class="page-head">
-      <div>
-        <span class="eyebrow">Local Worker Directory</span>
-        <h1>Find Local Skilled Workers</h1>
-        <p class="hint page-subtitle">Filter by category, village/town/PIN, expected daily wage, and confirmed date or time availability.</p>
-      </div>
-      <a class="btn btn-outline btn-sm" href="<?= kb_e(kb_url('ai-assistant.php')) ?>">
-        <?= kb_icon('sparkles', 'ico ico-xs') ?>
-        <span>Not sure who to call? Ask AI</span>
-      </a>
+<!-- COMPACT DIRECTORY HEADER -->
+<section class="dir-head">
+  <div class="container dir-head-row">
+    <div>
+      <h1>Find local workers</h1>
+      <p class="dir-sub">Browse by trade, village, PIN code, daily wage, and date-wise availability.</p>
     </div>
+    <a class="inline-ai-link dir-ai-link" href="<?= kb_e(kb_url('ai-assistant.php')) ?>">
+      <?= kb_icon('sparkles', 'ico ico-xs') ?>
+      <span>Not sure who to call? <strong>Ask AI</strong></span>
+    </a>
   </div>
 </section>
 
-<section class="section section-compact-top">
+<!-- STICKY MOBILE SEARCH + FILTERS BAR + 1-TAP QUICK CHIPS -->
+<div class="sticky-filter-bar" id="stickyFilterBar">
+  <div class="container">
+    <div class="mobile-search-row">
+      <div class="mobile-search-input">
+        <?= kb_icon('search', 'ico ico-sm') ?>
+        <input type="search" id="quickSearchInput" value="<?= kb_e($filters['q'] !== '' ? $filters['q'] : $filters['location']) ?>"
+               placeholder="Skill, area or PIN" aria-label="Search workers by skill, name, area or PIN">
+      </div>
+      <button type="button" class="filter-trigger-btn" id="openFilterSheetBtn" aria-haspopup="dialog" aria-controls="filterSheet">
+        <?= kb_icon('filter', 'ico ico-xs') ?>
+        <span>Filters</span>
+        <span class="filter-badge<?= $activeFilterCount > 0 ? '' : ' is-empty' ?>" id="filterCountBadge"><?= $activeFilterCount ?></span>
+      </button>
+    </div>
+
+    <div class="quick-chips" role="group" aria-label="Quick category and availability filters">
+      <a class="quick-chip<?= $filters['available_only'] === '1' ? ' is-active' : '' ?>"
+         data-quick-avail="1"
+         <?= $filters['available_only'] === '1' ? 'aria-current="true"' : '' ?>
+         href="<?= kb_e($makeFilterUrl(['available_only' => $filters['available_only'] === '1' ? '' : '1'])) ?>">
+        <span class="chip-dot" aria-hidden="true"></span>
+        <span>Available today</span>
+      </a>
+      <a class="quick-chip<?= $filters['category'] === '' ? ' is-active' : '' ?>"
+         data-quick-cat=""
+         href="<?= kb_e($makeFilterUrl(['category' => ''])) ?>">All trades</a>
+      <?php foreach ($categories as $cat):
+          $slug = (string)$cat['slug'];
+          $isAct = $filters['category'] === $slug;
+      ?>
+        <a class="quick-chip<?= $isAct ? ' is-active' : '' ?>"
+           data-quick-cat="<?= kb_e($slug) ?>"
+           href="<?= kb_e($makeFilterUrl(['category' => $isAct ? '' : $slug])) ?>"><?= kb_e($cat['category_name']) ?></a>
+      <?php endforeach; ?>
+    </div>
+  </div>
+</div>
+
+<section class="section section-dir">
   <div class="container">
     <?php if ($pinError): ?>
       <div class="alert alert-error" role="alert">
@@ -82,26 +162,27 @@ $basePaginationUrl = kb_url('find-worker.php') . (!empty($queryWithoutPage) ? '?
     <?php endif; ?>
 
     <div class="market-layout">
-      <!-- Left Sticky Filter Rail (desktop) / Top Panel (mobile) -->
-      <aside class="filter-rail" aria-label="Worker search filters">
+      <!-- Desktop Sticky Filter Rail (form teleports into <dialog id="filterSheet"> on mobile) -->
+      <aside class="filter-rail" id="filterRailHost" aria-label="Worker search filters">
         <form id="workerSearchForm" class="filters" method="get" action="<?= kb_e(kb_url('find-worker.php')) ?>"
               data-api="<?= kb_e(kb_url('api/search-workers.php')) ?>"
-              data-details-url="<?= kb_e(kb_url('worker-details.php')) ?>">
+              data-details-url="<?= kb_e(kb_url('worker-details.php')) ?>"
+              data-cats="<?= kb_e(json_encode($catLabelMap, JSON_UNESCAPED_UNICODE)) ?>">
           <div class="filters-head">
-            <h2><?= kb_icon('filter', 'ico ico-sm') ?><span>Filter Workers</span></h2>
-            <a class="filters-reset" href="<?= kb_e(kb_url('find-worker.php')) ?>">Reset</a>
+            <h2>Filters</h2>
+            <a class="filters-reset" id="filterResetLink" href="<?= kb_e(kb_url('find-worker.php')) ?>">Clear all</a>
           </div>
 
           <div class="filter-stack">
             <div class="field">
-              <label for="f_q">Work or Skill</label>
+              <label for="f_q">Skill, name, or work</label>
               <input type="text" id="f_q" name="q" value="<?= kb_e($filters['q']) ?>" placeholder="e.g. tap repair, wiring, tiles">
             </div>
 
             <div class="field">
-              <label for="f_cat">Service Category</label>
+              <label for="f_cat">Trade category</label>
               <select id="f_cat" name="category">
-                <option value="">All Categories</option>
+                <option value="">All trades</option>
                 <?php foreach ($categories as $cat): ?>
                   <option value="<?= kb_e($cat['slug']) ?>" <?= $filters['category'] === $cat['slug'] ? 'selected' : '' ?>>
                     <?= kb_e($cat['category_name']) ?>
@@ -111,45 +192,45 @@ $basePaginationUrl = kb_url('find-worker.php') . (!empty($queryWithoutPage) ? '?
             </div>
 
             <div class="field">
-              <label for="f_loc">Location / Block</label>
+              <label for="f_loc">Area or block</label>
               <input type="text" id="f_loc" name="location" value="<?= kb_e($filters['location']) ?>" placeholder="e.g. Debra, Balichak">
             </div>
 
             <div class="field">
-              <label for="f_pin">PIN Code</label>
+              <label for="f_pin">PIN code</label>
               <input type="text" id="f_pin" name="pin_code" value="<?= kb_e($filters['pin_code']) ?>" maxlength="6" inputmode="numeric" placeholder="6-digit PIN" aria-describedby="f_pin_hint">
               <span id="f_pin_hint" class="hint">6-digit Indian PIN code</span>
             </div>
 
             <label class="checkbox-label filter-toggle" for="f_avail">
               <input type="checkbox" id="f_avail" name="available_only" value="1" <?= $filters['available_only'] === '1' ? 'checked' : '' ?>>
-              <span>Confirmed available only</span>
+              <span>Confirmed available today</span>
             </label>
           </div>
 
           <details class="more-filters"<?= $hasAdvancedFilters ? ' open' : '' ?>>
-            <summary class="more-filters-summary">More filters (Date, Wage, Village…)</summary>
+            <summary class="more-filters-summary">Date, wage &amp; locality</summary>
             <div class="filter-stack more-filters-body">
               <div class="field">
-                <label for="f_date">Available Date</label>
+                <label for="f_date">Available date</label>
                 <input type="date" id="f_date" name="date" min="<?= kb_e(kb_today()) ?>" value="<?= kb_e($filters['date']) ?>">
               </div>
               <div class="field">
-                <label for="f_time">Available Time</label>
+                <label for="f_time">Preferred time</label>
                 <input type="time" id="f_time" name="time" value="<?= kb_e($filters['time']) ?>">
               </div>
               <div class="field-pair">
                 <div class="field">
-                  <label for="f_minw">Min Wage (₹)</label>
+                  <label for="f_minw">Min wage (₹)</label>
                   <input type="number" id="f_minw" name="min_wage" min="0" step="50" value="<?= kb_e($filters['min_wage']) ?>" placeholder="300">
                 </div>
                 <div class="field">
-                  <label for="f_maxw">Max Wage (₹)</label>
+                  <label for="f_maxw">Max wage (₹)</label>
                   <input type="number" id="f_maxw" name="max_wage" min="0" step="50" value="<?= kb_e($filters['max_wage']) ?>" placeholder="1000">
                 </div>
               </div>
               <div class="field">
-                <label for="f_exp">Min Experience (Years)</label>
+                <label for="f_exp">Min experience (years)</label>
                 <input type="number" id="f_exp" name="min_experience" min="0" max="60" value="<?= kb_e($filters['min_experience']) ?>" placeholder="0">
               </div>
               <div class="field">
@@ -168,9 +249,8 @@ $basePaginationUrl = kb_url('find-worker.php') . (!empty($queryWithoutPage) ? '?
           </details>
 
           <div class="filters-footer">
-            <button type="submit" class="btn btn-primary btn-block">
-              <?= kb_icon('search', 'ico ico-xs') ?>
-              <span>Apply Filters</span>
+            <button type="submit" class="btn btn-primary btn-block" id="applyFiltersBtn">
+              <span>Show <?= (int)$result['total'] ?> <?= (int)$result['total'] === 1 ? 'worker' : 'workers' ?></span>
             </button>
           </div>
         </form>
@@ -178,14 +258,30 @@ $basePaginationUrl = kb_url('find-worker.php') . (!empty($queryWithoutPage) ? '?
 
       <!-- Results Column -->
       <div class="market-results">
+        <!-- Active Filter Chips (always visible above results, never hidden in drawer) -->
+        <div class="active-chips<?= $activeFilterCount > 0 ? '' : ' is-hidden' ?>" id="activeChips" aria-label="Active filters">
+          <?php foreach ($activeFilterKeys as $fk):
+              if ($filters[$fk] === '') continue;
+              [$label, $val] = $activeChipDefs[$fk];
+          ?>
+            <a class="active-chip" data-remove-filter="<?= kb_e($fk) ?>" href="<?= kb_e($makeFilterUrl([$fk => ''])) ?>"
+               aria-label="Remove filter <?= kb_e($label . ': ' . $val) ?>">
+              <span class="active-chip-text"><?= kb_e($label) ?>: <strong><?= kb_e($val) ?></strong></span>
+              <?= kb_icon('x', 'ico ico-xs') ?>
+            </a>
+          <?php endforeach; ?>
+          <?php if ($activeFilterCount > 0): ?>
+            <a class="active-chip-clear" data-clear-all="1" href="<?= kb_e(kb_url('find-worker.php')) ?>">Clear all</a>
+          <?php endif; ?>
+        </div>
+
         <div class="results-toolbar">
           <p id="workerCountBanner" class="results-count" role="status" aria-live="polite">
-            <?= (int)$result['total'] ?> worker(s) matched your criteria
+            <?= (int)$result['total'] ?> <?= (int)$result['total'] === 1 ? 'worker' : 'workers' ?> found
             <?php if ($filters['date'] !== '' || $filters['available_only'] === '1'): ?>
-              for <?= kb_e(kb_format_date($result['target_date'])) ?>
+              &middot; <?= kb_e(kb_format_date($result['target_date'])) ?>
             <?php endif; ?>
           </p>
-          <span class="hint results-hint">Live database records only</span>
         </div>
 
         <div id="workerResults" aria-live="polite">
@@ -197,15 +293,12 @@ $basePaginationUrl = kb_url('find-worker.php') . (!empty($queryWithoutPage) ? '?
             </div>
             <?= kb_pagination_html($result, $basePaginationUrl) ?>
           <?php else: ?>
-            <div class="empty-state">
-              <div class="empty-ico" aria-hidden="true"><?= kb_icon('search', 'ico ico-xl') ?></div>
-              <h3>No Workers Found</h3>
-              <p class="hint empty-state-copy">
-                No database records matched your current filters. Workers appear as confirmed available only when they have submitted an availability update for that date.
-              </p>
-              <div class="btn-group btn-group-center">
-                <a class="btn btn-outline btn-sm" href="<?= kb_e(kb_url('find-worker.php')) ?>">Clear All Filters</a>
-                <a class="btn btn-primary btn-sm" href="<?= kb_e(kb_url('become-worker.php')) ?>">Register as a Worker</a>
+            <div class="empty-inline">
+              <h3>No matching workers</h3>
+              <p class="hint">Try clearing a filter, checking another date, or searching a broader area or district.</p>
+              <div class="btn-group">
+                <a class="btn btn-outline btn-sm" href="<?= kb_e(kb_url('find-worker.php')) ?>">Clear all filters</a>
+                <a class="btn btn-primary btn-sm" href="<?= kb_e(kb_url('become-worker.php')) ?>">Register as a worker</a>
               </div>
             </div>
           <?php endif; ?>
@@ -214,5 +307,24 @@ $basePaginationUrl = kb_url('find-worker.php') . (!empty($queryWithoutPage) ? '?
     </div>
   </div>
 </section>
+
+<!-- Native HTML5 Slide-Up Bottom Sheet for Mobile Filters (focus trap + Escape built in) -->
+<dialog id="filterSheet" class="filter-sheet" aria-labelledby="filterSheetTitle">
+  <div class="filter-sheet-header">
+    <h2 id="filterSheetTitle">Filters</h2>
+    <div class="filter-sheet-head-actions">
+      <button type="button" class="filter-sheet-clear" id="sheetClearBtn">Clear all</button>
+      <button type="button" class="filter-sheet-close" id="closeFilterSheetBtn" aria-label="Close filters">
+        <?= kb_icon('x', 'ico ico-sm') ?>
+      </button>
+    </div>
+  </div>
+  <div class="filter-sheet-body" id="filterSheetBody"></div>
+  <div class="filter-sheet-footer">
+    <button type="button" class="btn btn-primary btn-block" id="sheetApplyBtn">
+      Show <?= (int)$result['total'] ?> <?= (int)$result['total'] === 1 ? 'worker' : 'workers' ?>
+    </button>
+  </div>
+</dialog>
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>

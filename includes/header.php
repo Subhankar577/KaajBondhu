@@ -44,7 +44,7 @@ $kbBodyClass = isset($bodyClass) && is_string($bodyClass) ? ' ' . trim($bodyClas
 <?php if ($kbDemo): ?>
   <div class="demo-banner" role="note">
     <span class="demo-banner-dot" aria-hidden="true"></span>
-    <span>Competition Demo Mode Active &mdash; Fictional demo profiles are shown for demonstration and clearly marked <strong>&ldquo;Fictional Demo Profile &ndash; Not a Real Service Provider&rdquo;</strong>.</span>
+    <span><strong>Demo mode</strong> &middot; Fictional listings labelled &ldquo;Demo&rdquo;</span>
   </div>
 <?php endif; ?>
 <?php require __DIR__ . '/navbar.php'; ?>

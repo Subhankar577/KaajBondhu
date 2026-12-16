@@ -8,17 +8,17 @@
 }
 .dash-main{min-width:0;display:grid;gap:20px}
 
-/* Dark forest-emerald sidebar rail (09/10/11 mockups) */
+/* Forest-emerald sidebar rail — flat & sharp */
 .dash-side{
-  background:linear-gradient(180deg,var(--green-dark) 0%,#0B4935 100%);
-  border-radius:var(--radius-lg);
-  padding:16px 12px;
-  box-shadow:var(--shadow-md);
+  background:var(--green-dark);
+  border-radius:var(--radius);
+  padding:14px 10px;
+  box-shadow:none;
   position:sticky;
-  top:88px;
+  top:76px;
   display:flex;
   flex-direction:column;
-  gap:4px;
+  gap:3px;
 }
 .dash-side-title{
   font-size:.74rem;
