@@ -1,0 +1,31 @@
+# Roadmap — KaajBondhu
+
+**Status:** Product plan draft for owner discussion. The owner describes the current repository as a template/prototype (~1% of the intended product); therefore this is a multi-capability roadmap, not a claim that current flows are complete. Existing code must be audited before reuse. No implementation phase is approved or started.
+
+Each phase is one bounded increment with its own record. Every `Done means` requires **green checks and an owner-openable preview URL** displaying the increment. The preview must support PHP and the required test database. No suitable branch preview or live deployment URL has been verified. Do not mark any phase complete without recording a real URL and evidence. Production release is a separate owner gate.
+
+| # | Phase | Parts (2–4) | Done means | Status |
+|---|---|---|---|---|
+| 0 | Product baseline, UI specification and safe preview | 0.1 Audit prototype and dependencies; 0.2 review the system, page, data and AI plans with owner; 0.3 establish PHP-capable non-production preview and seeded test data | Product scope and acceptance reviewed; baseline risks/checks recorded; preview URL opens current app; checks green; no production data/deploy | 📋 |
+| 1 | Responsive UI foundation and core discovery screens | 1.1 Establish restrained design tokens/shared shell; 1.2 improve Home/Search/Worker Profile and shared cards/forms; 1.3 add clear loading/empty/error/success states; 1.4 desktop/phone, keyboard, reduced-motion and performance checks | These core screens look and behave consistently at phone/tablet/desktop widths; interactions work without decorative motion; CSS/JS/performance evidence recorded; checks green and owner-openable preview URL in `docs/phases/01-ui-foundation.md` | 📋 |
+| 1.5 | Site-wide UI audit and remediation | 1.5.1 Inventory and diagnose every current page family; 1.5.2 apply the approved shared visual system; 1.5.3 remediate public/account/resident/worker/admin/AI/information screens; 1.5.4 responsive/accessibility/regression verification | Whole current site is coherent across page families and phone/tablet/desktop; existing behaviors are preserved; visual, accessibility, PHP/database, browser and performance evidence recorded; checks green and owner-openable preview URL in `docs/phases/01.5-sitewide-ui-remediation.md` | 📋 |
+| 2 | Account, roles and onboarding | 2.1 Audit existing auth; 2.2 define role/permission model; 2.3 customer/worker onboarding and profile flows; 2.4 recovery/session/privacy states | Approved onboarding tasks work end-to-end; authorization tests pass; checks green and owner-openable preview URL in `docs/phases/02-accounts-onboarding.md` | 📋 |
+| 3 | Worker services, service areas and availability | 3.1 Multiple services/skills per worker; 3.2 service-area model; 3.3 dated availability and wage expectations; 3.4 worker dashboard | Worker can maintain an accurate profile, services and dated availability; safe migration/tests pass; checks green and preview URL in `docs/phases/03-worker-supply.md` | 📋 |
+| 4 | Search and nearby matching | 4.1 Manual locality/PIN and category search; 4.2 optional location permission/radius; 4.3 explainable result ordering and pagination; 4.4 privacy/query-performance tests | Permission is optional; manual fallback works; radius fixtures pass; no exact coordinate leaks or customer GPS persistence by default; checks green and preview URL in `docs/phases/04-discovery.md` | 📋 |
+| 5 | Job request and work lifecycle | 5.1 Structured service request; 5.2 worker response/accept/decline; 5.3 status timeline and history; 5.4 cancellation/close-out rules | Both roles understand the request lifecycle; valid transitions and permissions tested; checks green and preview URL in `docs/phases/05-workflow.md` | 📋 |
+| 6 | Trust, safety and administration | 6.1 Define evidence-based verification; 6.2 reports/moderation; 6.3 admin permissions/audit; 6.4 abuse/demo safeguards | Trust wording matches evidence; moderation/admin actions are role-protected; checks green and preview URL in `docs/phases/06-trust-safety.md` | 📋 |
+| 7 | Bounded AI helper | 7.1 Audit current helper; 7.2 validate structured model output; 7.3 category handoff; 7.4 safety, rate-limit, failure and retention tests | AI cannot invent workers or write to DB; safe fallback works; safety fixture suite green; preview URL in `docs/phases/07-ai-assistant.md`; no unsupported accuracy claims | 📋 |
+| 8 | English/Bengali/Hindi, accessibility and performance | 8.1 Locale coverage for scoped journeys; 8.2 human language review; 8.3 keyboard/mobile/contrast/slow-network pass | Scoped journeys complete in all three languages; accessibility/performance checks green; owner-openable preview URL in `docs/phases/08-inclusive-ux.md` | 📋 |
+| 9 | Pilot evaluation and launch readiness | 9.1 Consent-based usability/matching evaluation; 9.2 fix measured blockers; 9.3 adapted launch/security/privacy checklist; 9.4 owner launch decision | Results/limitations recorded; security/privacy/backups/deploy reviewed; checks green and preview URL in `docs/phases/09-pilot-launch.md`; stop before production unless separately authorized | 📋 |
+
+## Product-wide non-goals until separately approved
+
+Payments/escrow, background GPS/live worker tracking, public exact-address pins, third-party geocoding/maps, route ETAs, real-time chat/push/SMS/WhatsApp, worker loans/insurance, commission/subscriptions/ads, analytics/tracking, AI auto-dispatch, unsupported ratings, nationwide coverage claims, and a framework rewrite.
+
+## Phase discipline
+
+- The first actual implementation phase must be explicitly approved by the owner after this plan is reviewed.
+- Before each phase: inspect branch/tree/current code, read its phase record and `DECISIONS.md`, and perform the phase-specific reuse/licence scan.
+- Do not widen a phase into a rewrite. One coherent capability, 2–4 parts, documented acceptance tests.
+- A phase is not “done” from a screenshot or manual claim: automated checks, security/privacy checks, docs, and an actual owner-openable preview URL are required.
+- If current hosting cannot provide safe branch previews for PHP and a database, pause and present hosting options; do not assume GitHub Pages or make a paid purchase.
