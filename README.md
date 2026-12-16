@@ -1,17 +1,19 @@
-# KaajBondhu — AI-Powered Local Problem Solving & Worker Connection Platform
+# KaajBondhu — Early Prototype for Local Worker Discovery
 
 > **"Find Solutions. Connect Locally. Work Together."**  
 > *Everyday Problems? Find the Right Solution and the Right Person.*
 
 ---
 
+> **Project status: prototype / starter template — not production-ready.** The repository contains early PHP/MySQL pages and workflows, but product completeness, security, accessibility, performance, localization, real worker coverage, and deployment have not yet been validated end-to-end. Treat the documentation below as setup/reference material to be verified, not as proof of a production service.
+
 ## 1. Project Overview
 
-**KaajBondhu** is a production-ready, shared-hosting-friendly web platform built for rural blocks, villages, and small towns—piloted for **Debra and nearby villages, Paschim Medinipur, West Bengal, India**, and architected to scale across districts and states in India.
+**KaajBondhu** is an early PHP/MySQL prototype for discovering and contacting local workers, intended to work for both urban and rural communities. The README previously described a potential pilot around **Debra and nearby villages, Paschim Medinipur, West Bengal, India**; this is not a confirmed limit or claim of current service coverage. The project is not yet validated or production-ready.
 
-It unites two connected journeys:
-1. **Ask AI for a Solution (`ai-assistant.php`)** — Residents describe everyday repair or household problems in simple English or Bengali (and optionally attach a problem photograph). The server-side OpenAI integration provides cautious initial guidance, enforces strict electrical/gas/structural/water safety precautions, maps the issue to a validated database service category, and offers a one-click handoff to matching local workers.
-2. **Find a Worker Directly (`find-worker.php`)** — Residents search genuine database worker profiles by service category, village, post office, block, town, district, 6-digit PIN code, expected daily wage, experience, and **confirmed date/time availability**, then contact workers according to each worker's chosen privacy level.
+The repository contains early code surfaces for two intended journeys; their reliability and completeness have not been validated end-to-end:
+1. **Ask AI for a Solution (`ai-assistant.php`)** — An early assistant flow accepts a repair description and optional image, and attempts safety guidance/category handoff. Do not treat its output as a diagnosis, professional advice, or a verified safety guarantee.
+2. **Find a Worker (`find-worker.php`)** — An early search flow exposes category, locality/PIN, wage, experience, and date/time filters over the database. Worker coverage, profile accuracy, contact outcomes, and accessibility are not yet established.
 
 ---
 
@@ -133,11 +135,15 @@ php database/create-admin.php "Admin Name" "9876543210" "admin@yourdomain.in" "S
 ## 8. Local Testing & Demo Mode
 
 ### Run Locally with PHP Built-in Server
+After PHP, the required extensions, and a MySQL/MariaDB database are ready, run from the repository root:
 ```bash
-KB_DB_HOST=localhost KB_DB_NAME=kaajbondhu_db KB_DB_USER=kaajbondhu KB_DB_PASS='YourPass' \
-php -S 0.0.0.0:8080 router.php
+KB_DB_HOST=127.0.0.1 KB_DB_NAME=kaajbondhu_db KB_DB_USER=your_local_db_user KB_DB_PASS='your_local_db_password' \
+php -S 127.0.0.1:8080 router.php
 ```
-Open `http://localhost:8080`.
+Open `http://127.0.0.1:8080` on the same device. Binding to loopback keeps this local test server off the network. Do not put real passwords in the command or commit them; use local disposable credentials or your operating system's environment-variable workflow.
+
+### Android Termux + Android browser
+A step-by-step, tester-side Android setup and continuation log is in [`docs/TERMUX_HISTORY.md`](docs/TERMUX_HISTORY.md). Open the local URL in an Android browser (for example Samsung Browser, Chrome, or Chromium) on the same phone. A user-reported Termux run (PHP 8.5.13, MariaDB 13.1.2) imported the schema, passed a PDO connection check, and served `/find-worker.php` plus CSS/JS/SVG assets with HTTP 200; the user confirmed six demo workers and that search works. The user also reports that the overall UI is poor. Browser/device versions and broader flows are not yet recorded, so this is a limited local smoke test, not a full QA pass.
 
 ### Switching Between Live Mode & Competition Demo Mode
 - **Live Mode (`demo_mode = 0`, default):** Only real registered workers (`is_demo = 0`) appear on the homepage and search pages. If no workers are available today, clean empty states are shown.
