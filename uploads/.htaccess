@@ -1,0 +1,11 @@
+# Prevent execution of any scripts inside uploads/
+Options -Indexes -ExecCGI
+<FilesMatch "\.(php|php\d*|phtml|phar|pl|py|cgi|asp|aspx|jsp|sh|htaccess)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
