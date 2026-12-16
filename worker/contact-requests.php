@@ -43,66 +43,72 @@ $pageCss = 'assets/css/dashboard.css';
 require_once __DIR__ . '/../includes/header.php';
 ?>
 
-<section class="section" style="padding-top:28px">
+<section class="section dash-section">
   <div class="container dash-layout">
     <aside class="dash-side" aria-label="Worker navigation">
-      <a href="<?= kb_e(kb_url('worker/dashboard.php')) ?>">Overview</a>
-      <a href="<?= kb_e(kb_url('worker/availability.php')) ?>">Daily Availability</a>
-      <a href="<?= kb_e(kb_url('worker/profile.php')) ?>">Edit Profile</a>
-      <a href="<?= kb_e(kb_url('worker/my-services.php')) ?>">Manage Services</a>
-      <a class="active" href="<?= kb_e(kb_url('worker/contact-requests.php')) ?>">Contact Requests</a>
-      <a href="<?= kb_e(kb_url('worker-details.php?id=' . $workerId)) ?>">Public Profile ↗</a>
-      <a href="<?= kb_e(kb_url('logout.php')) ?>">Logout</a>
+      <div class="dash-side-brand">
+        <span class="dash-role-pill">Worker</span>
+        <strong><?= kb_e($user['name']) ?></strong>
+      </div>
+      <a href="<?= kb_e(kb_url('worker/dashboard.php')) ?>"><?= kb_icon('home', 'ico ico-sm') ?><span>Overview</span></a>
+      <a href="<?= kb_e(kb_url('worker/availability.php')) ?>"><?= kb_icon('calendar', 'ico ico-sm') ?><span>Daily Availability</span></a>
+      <a href="<?= kb_e(kb_url('worker/profile.php')) ?>"><?= kb_icon('user', 'ico ico-sm') ?><span>Edit Profile</span></a>
+      <a href="<?= kb_e(kb_url('worker/my-services.php')) ?>"><?= kb_icon('wrench', 'ico ico-sm') ?><span>Manage Services</span></a>
+      <a class="active" href="<?= kb_e(kb_url('worker/contact-requests.php')) ?>"><?= kb_icon('message', 'ico ico-sm') ?><span>Contact Requests</span></a>
+      <a href="<?= kb_e(kb_url('worker-details.php?id=' . $workerId)) ?>"><?= kb_icon('external', 'ico ico-sm') ?><span>Public Profile</span></a>
+      <a class="dash-logout" href="<?= kb_e(kb_url('logout.php')) ?>"><?= kb_icon('logout', 'ico ico-sm') ?><span>Logout</span></a>
     </aside>
 
-    <div class="card">
-      <h1 style="margin-top:0">Incoming Contact Requests</h1>
-      <p class="hint">Residents listed below consented to share their name and mobile number so you can discuss their work requirement.</p>
+    <div class="dash-main">
+      <div class="card">
+        <h1 class="card-heading">Incoming Contact Requests</h1>
+        <p class="hint">Residents listed below consented to share their name and mobile number so you can discuss their work requirement.</p>
 
-      <?php if (empty($requests)): ?>
-        <div class="empty-state">
-          <div class="big">📬</div>
-          <h3>No Contact Requests Yet</h3>
-          <p class="hint">When a local resident submits an inquiry on your profile, it will appear here.</p>
-        </div>
-      <?php else: ?>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr><th>Date</th><th>Resident</th><th>Contact Options</th><th>Work Message</th><th>Status</th><th>Update</th></tr>
-            </thead>
-            <tbody>
-              <?php foreach ($requests as $rq):
-                  $digits = kb_normalize_mobile((string)$rq['requester_mobile']);
-                  $waHref = 'https://wa.me/91' . $digits . '?text=' . rawurlencode('Hello ' . $rq['requester_name'] . ', responding to your KaajBondhu work request.');
-              ?>
-                <tr>
-                  <td><?= kb_e(kb_format_datetime($rq['created_at'])) ?></td>
-                  <td><strong><?= kb_e($rq['requester_name']) ?></strong></td>
-                  <td style="white-space:nowrap">
-                    <a class="btn btn-outline btn-sm" href="<?= kb_e('tel:+91' . $digits) ?>">📞 +91 <?= kb_e($digits) ?></a>
-                    <a class="btn btn-outline btn-sm" href="<?= kb_e($waHref) ?>" target="_blank" rel="noopener noreferrer">💬 WhatsApp</a>
-                  </td>
-                  <td><?= kb_e((string)$rq['message']) ?></td>
-                  <td><span class="badge <?= $rq['status'] === 'replied' ? 'badge-verified' : 'badge-pending' ?>"><?= kb_e(ucfirst($rq['status'])) ?></span></td>
-                  <td>
-                    <form method="post" action="<?= kb_e(kb_url('worker/contact-requests.php')) ?>" style="display:flex;gap:6px">
-                      <?= kb_csrf_field() ?>
-                      <input type="hidden" name="request_id" value="<?= (int)$rq['id'] ?>">
-                      <select name="status" aria-label="Request status" style="padding:6px 8px;font-size:.85rem;width:auto">
-                        <option value="seen" <?= $rq['status'] === 'seen' ? 'selected' : '' ?>>Seen</option>
-                        <option value="replied" <?= $rq['status'] === 'replied' ? 'selected' : '' ?>>Replied</option>
-                        <option value="closed" <?= $rq['status'] === 'closed' ? 'selected' : '' ?>>Closed</option>
-                      </select>
-                      <button type="submit" class="btn btn-primary btn-sm">Save</button>
-                    </form>
-                  </td>
-                </tr>
-              <?php endforeach; ?>
-            </tbody>
-          </table>
-        </div>
-      <?php endif; ?>
+        <?php if (empty($requests)): ?>
+          <div class="empty-state">
+            <div class="empty-ico" aria-hidden="true"><?= kb_icon('message', 'ico ico-xl') ?></div>
+            <h3>No Contact Requests Yet</h3>
+            <p class="hint empty-state-copy">When a local resident submits an inquiry on your profile, it will appear here.</p>
+          </div>
+        <?php else: ?>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Date</th><th>Resident</th><th>Contact Options</th><th>Work Message</th><th>Status</th><th>Update</th></tr>
+              </thead>
+              <tbody>
+                <?php foreach ($requests as $rq):
+                    $digits = kb_normalize_mobile((string)$rq['requester_mobile']);
+                    $waHref = 'https://wa.me/91' . $digits . '?text=' . rawurlencode('Hello ' . $rq['requester_name'] . ', responding to your KaajBondhu work request.');
+                ?>
+                  <tr>
+                    <td><?= kb_e(kb_format_datetime($rq['created_at'])) ?></td>
+                    <td><strong><?= kb_e($rq['requester_name']) ?></strong></td>
+                    <td class="cell-nowrap">
+                      <a class="btn btn-outline btn-sm" href="<?= kb_e('tel:+91' . $digits) ?>"><?= kb_icon('phone', 'ico ico-xs') ?><span>+91 <?= kb_e($digits) ?></span></a>
+                      <a class="btn btn-outline btn-sm" href="<?= kb_e($waHref) ?>" target="_blank" rel="noopener noreferrer"><?= kb_icon('message', 'ico ico-xs') ?><span>WhatsApp</span></a>
+                    </td>
+                    <td><?= kb_e((string)$rq['message']) ?></td>
+                    <td><span class="badge <?= $rq['status'] === 'replied' ? 'badge-verified' : 'badge-pending' ?>"><?= kb_e(ucfirst($rq['status'])) ?></span></td>
+                    <td>
+                      <form method="post" action="<?= kb_e(kb_url('worker/contact-requests.php')) ?>" class="table-inline-form">
+                        <?= kb_csrf_field() ?>
+                        <input type="hidden" name="request_id" value="<?= (int)$rq['id'] ?>">
+                        <select name="status" aria-label="Request status" class="select-compact">
+                          <option value="seen" <?= $rq['status'] === 'seen' ? 'selected' : '' ?>>Seen</option>
+                          <option value="replied" <?= $rq['status'] === 'replied' ? 'selected' : '' ?>>Replied</option>
+                          <option value="closed" <?= $rq['status'] === 'closed' ? 'selected' : '' ?>>Closed</option>
+                        </select>
+                        <button type="submit" class="btn btn-primary btn-sm">Save</button>
+                      </form>
+                    </td>
+                  </tr>
+                <?php endforeach; ?>
+              </tbody>
+            </table>
+          </div>
+        <?php endif; ?>
+      </div>
     </div>
   </div>
 </section>

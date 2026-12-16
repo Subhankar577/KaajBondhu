@@ -53,27 +53,30 @@ $users = $stmt->fetchAll();
 
 $pageTitle = 'Manage Users';
 $pageCss = 'assets/css/admin.css';
-$pageJs = 'assets/js/dashboard.js';
 require_once __DIR__ . '/../includes/header.php';
 ?>
 
-<section class="section" style="padding-top:28px">
+<section class="section dash-section">
   <div class="container dash-layout">
     <aside class="dash-side" aria-label="Admin navigation">
-      <a href="<?= kb_e(kb_url('admin/dashboard.php')) ?>">Dashboard</a>
-      <a href="<?= kb_e(kb_url('admin/workers.php')) ?>">Workers</a>
-      <a class="active" href="<?= kb_e(kb_url('admin/users.php')) ?>">Users</a>
-      <a href="<?= kb_e(kb_url('admin/categories.php')) ?>">Categories</a>
-      <a href="<?= kb_e(kb_url('admin/reports.php')) ?>">Reports</a>
-      <a href="<?= kb_e(kb_url('admin/settings.php')) ?>">Settings</a>
-      <a href="<?= kb_e(kb_url('admin/admin-logs.php')) ?>">Admin Logs</a>
-      <a href="<?= kb_e(kb_url('logout.php')) ?>">Logout</a>
+      <div class="dash-side-brand">
+        <span class="dash-role-pill">Administrator</span>
+        <strong>Control Panel</strong>
+      </div>
+      <a href="<?= kb_e(kb_url('admin/dashboard.php')) ?>"><?= kb_icon('home', 'ico ico-sm') ?><span>Dashboard</span></a>
+      <a href="<?= kb_e(kb_url('admin/workers.php')) ?>"><?= kb_icon('hardhat', 'ico ico-sm') ?><span>Workers</span></a>
+      <a class="active" href="<?= kb_e(kb_url('admin/users.php')) ?>"><?= kb_icon('users', 'ico ico-sm') ?><span>Users</span></a>
+      <a href="<?= kb_e(kb_url('admin/categories.php')) ?>"><?= kb_icon('grid', 'ico ico-sm') ?><span>Categories</span></a>
+      <a href="<?= kb_e(kb_url('admin/reports.php')) ?>"><?= kb_icon('flag', 'ico ico-sm') ?><span>Reports</span></a>
+      <a href="<?= kb_e(kb_url('admin/settings.php')) ?>"><?= kb_icon('settings', 'ico ico-sm') ?><span>Settings</span></a>
+      <a href="<?= kb_e(kb_url('admin/admin-logs.php')) ?>"><?= kb_icon('history', 'ico ico-sm') ?><span>Admin Logs</span></a>
+      <a class="dash-logout" href="<?= kb_e(kb_url('logout.php')) ?>"><?= kb_icon('logout', 'ico ico-sm') ?><span>Logout</span></a>
     </aside>
 
-    <div>
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px">
-        <h1 style="margin:0">User Accounts</h1>
-        <div style="display:flex;gap:6px">
+    <div class="dash-main">
+      <div class="panel-head-wrap admin-page-head">
+        <h1 class="no-margin">User Accounts</h1>
+        <div class="btn-group">
           <a class="btn <?= $roleFilter === '' ? 'btn-primary' : 'btn-outline' ?> btn-sm" href="<?= kb_e(kb_url('admin/users.php')) ?>">All</a>
           <a class="btn <?= $roleFilter === 'user' ? 'btn-primary' : 'btn-outline' ?> btn-sm" href="<?= kb_e(kb_url('admin/users.php?role=user')) ?>">Users</a>
           <a class="btn <?= $roleFilter === 'worker' ? 'btn-primary' : 'btn-outline' ?> btn-sm" href="<?= kb_e(kb_url('admin/users.php?role=worker')) ?>">Workers</a>
@@ -97,14 +100,14 @@ require_once __DIR__ . '/../includes/header.php';
                 <td>
                   <?php if ($u['role'] !== 'admin'): ?>
                     <?php if ($u['status'] === 'active'): ?>
-                      <form method="post" style="display:inline">
+                      <form method="post" class="inline-form">
                         <?= kb_csrf_field() ?>
                         <input type="hidden" name="user_id" value="<?= (int)$u['id'] ?>">
                         <input type="hidden" name="op" value="suspend">
                         <button type="submit" class="btn btn-danger btn-sm" data-confirm="Suspend <?= kb_e($u['name']) ?>?">Suspend</button>
                       </form>
                     <?php else: ?>
-                      <form method="post" style="display:inline">
+                      <form method="post" class="inline-form">
                         <?= kb_csrf_field() ?>
                         <input type="hidden" name="user_id" value="<?= (int)$u['id'] ?>">
                         <input type="hidden" name="op" value="activate">

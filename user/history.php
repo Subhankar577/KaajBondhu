@@ -49,51 +49,56 @@ $pageCss = 'assets/css/dashboard.css';
 require_once __DIR__ . '/../includes/header.php';
 ?>
 
-<section class="section" style="padding-top:28px">
+<section class="section dash-section">
   <div class="container dash-layout">
     <aside class="dash-side" aria-label="User dashboard navigation">
-      <a href="<?= kb_e(kb_url('user/dashboard.php')) ?>">Overview</a>
-      <a href="<?= kb_e(kb_url('user/saved-workers.php')) ?>">Saved Workers</a>
-      <a class="active" href="<?= kb_e(kb_url('user/history.php')) ?>">AI &amp; Search History</a>
-      <a href="<?= kb_e(kb_url('user/contact-history.php')) ?>">Contact History</a>
-      <a href="<?= kb_e(kb_url('user/profile.php')) ?>">Account Settings</a>
-      <a href="<?= kb_e(kb_url('logout.php')) ?>">Logout</a>
+      <div class="dash-side-brand">
+        <span class="dash-role-pill">Resident</span>
+        <strong><?= kb_e($user['name']) ?></strong>
+      </div>
+      <a href="<?= kb_e(kb_url('user/dashboard.php')) ?>"><?= kb_icon('home', 'ico ico-sm') ?><span>Overview</span></a>
+      <a href="<?= kb_e(kb_url('user/saved-workers.php')) ?>"><?= kb_icon('heart', 'ico ico-sm') ?><span>Saved Workers</span></a>
+      <a class="active" href="<?= kb_e(kb_url('user/history.php')) ?>"><?= kb_icon('history', 'ico ico-sm') ?><span>AI &amp; Search History</span></a>
+      <a href="<?= kb_e(kb_url('user/contact-history.php')) ?>"><?= kb_icon('message', 'ico ico-sm') ?><span>Contact History</span></a>
+      <a href="<?= kb_e(kb_url('user/profile.php')) ?>"><?= kb_icon('settings', 'ico ico-sm') ?><span>Account Settings</span></a>
+      <a class="dash-logout" href="<?= kb_e(kb_url('logout.php')) ?>"><?= kb_icon('logout', 'ico ico-sm') ?><span>Logout</span></a>
     </aside>
 
-    <div>
-      <div class="card" style="margin-bottom:20px">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px">
-          <h1 style="margin:0;font-size:1.35rem">Previous AI Conversations</h1>
+    <div class="dash-main">
+      <div class="card card-spaced">
+        <div class="panel-head">
+          <h1>Previous AI Conversations</h1>
           <a class="btn btn-primary btn-sm" href="<?= kb_e(kb_url('ai-assistant.php')) ?>">Start New AI Chat</a>
         </div>
 
         <?php if (empty($conversations)): ?>
-          <p class="hint" style="margin:0">You have no recorded AI conversations yet.</p>
+          <p class="hint no-margin">You have no recorded AI conversations yet.</p>
         <?php else: ?>
           <div class="grid grid-2">
-            <div>
-              <ul style="list-style:none;padding:0;margin:0;display:grid;gap:8px">
-                <?php foreach ($conversations as $cv): ?>
-                  <li>
-                    <a class="card" style="display:block;padding:12px;<?= (int)$cv['id'] === $selectedConvId ? 'border-color:var(--green);background:var(--green-light)' : '' ?>"
-                       href="<?= kb_e(kb_url('user/history.php?conv=' . (int)$cv['id'])) ?>">
-                      <strong><?= kb_e($cv['title'] ?: 'Conversation #' . (int)$cv['id']) ?></strong>
-                      <div class="hint"><?= kb_e(kb_format_datetime($cv['created_at'])) ?></div>
-                    </a>
-                  </li>
-                <?php endforeach; ?>
-              </ul>
-            </div>
-            <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px;max-height:420px;overflow-y:auto">
+            <ul class="conv-list">
+              <?php foreach ($conversations as $cv): ?>
+                <li>
+                  <a class="conv-item<?= (int)$cv['id'] === $selectedConvId ? ' is-active' : '' ?>"
+                     href="<?= kb_e(kb_url('user/history.php?conv=' . (int)$cv['id'])) ?>">
+                    <strong><?= kb_e($cv['title'] ?: 'Conversation #' . (int)$cv['id']) ?></strong>
+                    <div class="hint"><?= kb_e(kb_format_datetime($cv['created_at'])) ?></div>
+                  </a>
+                </li>
+              <?php endforeach; ?>
+            </ul>
+
+            <div class="conv-thread">
               <?php if (empty($messages)): ?>
-                <p class="hint">Select a conversation to view messages.</p>
+                <p class="hint no-margin">Select a conversation to view messages.</p>
               <?php else: ?>
-                <div style="display:flex;flex-direction:column;gap:10px">
+                <div class="conv-messages">
                   <?php foreach ($messages as $m): ?>
                     <div class="msg <?= $m['sender'] === 'user' ? 'msg-user' : 'msg-ai' ?>">
                       <div><?= kb_e($m['message']) ?></div>
                       <?php if (!empty($m['category'])): ?>
-                        <div style="margin-top:6px"><a class="btn btn-outline btn-sm" href="<?= kb_e(kb_url('find-worker.php?category=' . urlencode((string)$m['category']))) ?>">Find <?= kb_e((string)$m['category']) ?></a></div>
+                        <div class="conv-cta">
+                          <a class="btn btn-outline btn-sm" href="<?= kb_e(kb_url('find-worker.php?category=' . urlencode((string)$m['category']))) ?>">Find <?= kb_e((string)$m['category']) ?></a>
+                        </div>
                       <?php endif; ?>
                       <span class="msg-time"><?= kb_e(kb_format_datetime($m['created_at'])) ?></span>
                     </div>
@@ -106,8 +111,8 @@ require_once __DIR__ . '/../includes/header.php';
       </div>
 
       <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px">
-          <h2 style="margin:0;font-size:1.2rem">Recent Worker Searches</h2>
+        <div class="panel-head">
+          <h2>Recent Worker Searches</h2>
           <?php if (!empty($searches)): ?>
             <form method="post" action="<?= kb_e(kb_url('user/history.php')) ?>">
               <?= kb_csrf_field() ?>
@@ -118,7 +123,7 @@ require_once __DIR__ . '/../includes/header.php';
         </div>
 
         <?php if (empty($searches)): ?>
-          <p class="hint" style="margin:0">No recent worker searches saved.</p>
+          <p class="hint no-margin">No recent worker searches saved.</p>
         <?php else: ?>
           <div class="table-wrap">
             <table>

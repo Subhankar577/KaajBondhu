@@ -60,53 +60,57 @@ $pageCss = 'assets/css/dashboard.css';
 require_once __DIR__ . '/../includes/header.php';
 ?>
 
-<section class="section" style="padding-top:28px">
+<section class="section dash-section">
   <div class="container dash-layout">
     <aside class="dash-side" aria-label="User dashboard navigation">
-      <a class="active" href="<?= kb_e(kb_url('user/dashboard.php')) ?>">Overview</a>
-      <a href="<?= kb_e(kb_url('user/saved-workers.php')) ?>">Saved Workers (<?= $savedTotal ?>)</a>
-      <a href="<?= kb_e(kb_url('user/history.php')) ?>">AI &amp; Search History</a>
-      <a href="<?= kb_e(kb_url('user/contact-history.php')) ?>">Contact History (<?= $contactTotal ?>)</a>
-      <a href="<?= kb_e(kb_url('user/profile.php')) ?>">Account Settings</a>
-      <a href="<?= kb_e(kb_url('logout.php')) ?>">Logout</a>
+      <div class="dash-side-brand">
+        <span class="dash-role-pill">Resident</span>
+        <strong><?= kb_e($user['name']) ?></strong>
+      </div>
+      <a class="active" href="<?= kb_e(kb_url('user/dashboard.php')) ?>"><?= kb_icon('home', 'ico ico-sm') ?><span>Overview</span></a>
+      <a href="<?= kb_e(kb_url('user/saved-workers.php')) ?>"><?= kb_icon('heart', 'ico ico-sm') ?><span>Saved Workers (<?= $savedTotal ?>)</span></a>
+      <a href="<?= kb_e(kb_url('user/history.php')) ?>"><?= kb_icon('history', 'ico ico-sm') ?><span>AI &amp; Search History</span></a>
+      <a href="<?= kb_e(kb_url('user/contact-history.php')) ?>"><?= kb_icon('message', 'ico ico-sm') ?><span>Contact History (<?= $contactTotal ?>)</span></a>
+      <a href="<?= kb_e(kb_url('user/profile.php')) ?>"><?= kb_icon('settings', 'ico ico-sm') ?><span>Account Settings</span></a>
+      <a class="dash-logout" href="<?= kb_e(kb_url('logout.php')) ?>"><?= kb_icon('logout', 'ico ico-sm') ?><span>Logout</span></a>
     </aside>
 
-    <div>
+    <div class="dash-main">
       <div class="dash-welcome">
-        <div style="flex:1">
-          <h1 style="margin:0;font-size:1.55rem">Hello, <?= kb_e($user['name']) ?>!</h1>
-          <p style="margin:4px 0 0;opacity:.92">Mobile: +91 <?= kb_e($user['mobile']) ?><?= !empty($user['email']) ? ' · ' . kb_e($user['email']) : '' ?></p>
+        <div class="dash-welcome-copy">
+          <h1>Hello, <?= kb_e($user['name']) ?>!</h1>
+          <p>Mobile: +91 <?= kb_e($user['mobile']) ?><?= !empty($user['email']) ? ' &middot; ' . kb_e($user['email']) : '' ?></p>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <a class="btn btn-sm" href="<?= kb_e(kb_url('ai-assistant.php')) ?>">Ask AI Assistant</a>
-          <a class="btn btn-sm" href="<?= kb_e(kb_url('find-worker.php')) ?>">Find Workers</a>
+        <div class="btn-group">
+          <a class="btn btn-accent btn-sm" href="<?= kb_e(kb_url('ai-assistant.php')) ?>"><?= kb_icon('sparkles', 'ico ico-xs') ?><span>Ask AI</span></a>
+          <a class="btn btn-hero-secondary btn-sm" href="<?= kb_e(kb_url('find-worker.php')) ?>"><?= kb_icon('search', 'ico ico-xs') ?><span>Find Workers</span></a>
         </div>
       </div>
 
-      <div class="stat-grid" style="margin-bottom:20px">
-        <div class="stat"><div class="num"><?= $savedTotal ?></div><div class="lbl">Saved Workers</div></div>
-        <div class="stat"><div class="num"><?= count($recentSearches) ?></div><div class="lbl">Recent Searches</div></div>
-        <div class="stat"><div class="num"><?= $convTotal ?></div><div class="lbl">AI Conversations</div></div>
-        <div class="stat"><div class="num"><?= $contactTotal ?></div><div class="lbl">Contact Requests Sent</div></div>
+      <div class="stat-grid">
+        <div class="stat"><div class="stat-ico" aria-hidden="true"><?= kb_icon('heart', 'ico') ?></div><div class="num"><?= $savedTotal ?></div><div class="lbl">Saved Workers</div></div>
+        <div class="stat"><div class="stat-ico" aria-hidden="true"><?= kb_icon('search', 'ico') ?></div><div class="num"><?= count($recentSearches) ?></div><div class="lbl">Recent Searches</div></div>
+        <div class="stat"><div class="stat-ico" aria-hidden="true"><?= kb_icon('sparkles', 'ico') ?></div><div class="num"><?= $convTotal ?></div><div class="lbl">AI Conversations</div></div>
+        <div class="stat"><div class="stat-ico" aria-hidden="true"><?= kb_icon('message', 'ico') ?></div><div class="num"><?= $contactTotal ?></div><div class="lbl">Requests Sent</div></div>
       </div>
 
-      <div class="grid grid-2" style="margin-bottom:20px">
+      <div class="grid grid-2 dash-grid-gap">
         <!-- Saved Workers -->
         <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-            <h2 style="margin:0;font-size:1.18rem">Saved Workers</h2>
+          <div class="panel-head">
+            <h2>Saved Workers</h2>
             <a href="<?= kb_e(kb_url('user/saved-workers.php')) ?>">View All</a>
           </div>
           <?php if (empty($savedWorkers)): ?>
-            <p class="hint" style="margin:0">You have not saved any worker profiles yet.</p>
+            <p class="hint no-margin">You have not saved any worker profiles yet.</p>
           <?php else: ?>
-            <ul style="list-style:none;padding:0;margin:0;display:grid;gap:10px">
+            <ul class="dash-list">
               <?php foreach ($savedWorkers as $sw): ?>
-                <li style="display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--border);padding-bottom:8px">
+                <li class="dash-list-row">
                   <div>
                     <strong><?= kb_e($sw['worker_name']) ?></strong>
-                    <?php if (!empty($sw['is_demo'])): ?><span class="badge badge-pending">Demo</span><?php endif; ?>
-                    <div class="hint"><?= kb_e($sw['category_name'] ?? 'Service') ?> · <?= kb_e(kb_format_wage($sw['daily_wage'])) ?></div>
+                    <?php if (!empty($sw['is_demo'])): ?><span class="badge badge-demo">Demo</span><?php endif; ?>
+                    <div class="hint"><?= kb_e($sw['category_name'] ?? 'Service') ?> &middot; <?= kb_e(kb_format_wage($sw['daily_wage'])) ?></div>
                   </div>
                   <a class="btn btn-outline btn-sm" href="<?= kb_e(kb_url('worker-details.php?id=' . (int)$sw['worker_id'])) ?>">View</a>
                 </li>
@@ -117,17 +121,17 @@ require_once __DIR__ . '/../includes/header.php';
 
         <!-- Recent Searches -->
         <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-            <h2 style="margin:0;font-size:1.18rem">Recent Worker Searches</h2>
+          <div class="panel-head">
+            <h2>Recent Worker Searches</h2>
             <a href="<?= kb_e(kb_url('user/history.php')) ?>">History</a>
           </div>
           <?php if (empty($recentSearches)): ?>
-            <p class="hint" style="margin:0">Your recent searches on Find Workers will appear here.</p>
+            <p class="hint no-margin">Your recent searches on Find Workers will appear here.</p>
           <?php else: ?>
-            <ul style="list-style:none;padding:0;margin:0;display:grid;gap:8px">
+            <ul class="dash-list">
               <?php foreach ($recentSearches as $rs): ?>
-                <li style="display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--border);padding-bottom:6px">
-                  <span style="font-size:.9rem"><?= kb_e($rs['query_summary']) ?></span>
+                <li class="dash-list-row">
+                  <span class="dash-list-text"><?= kb_e($rs['query_summary']) ?></span>
                   <a class="btn btn-outline btn-sm" href="<?= kb_e(kb_url('find-worker.php?' . $rs['query_string'])) ?>">Run</a>
                 </li>
               <?php endforeach; ?>
@@ -139,16 +143,16 @@ require_once __DIR__ . '/../includes/header.php';
       <div class="grid grid-2">
         <!-- Previous AI Conversations -->
         <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-            <h2 style="margin:0;font-size:1.18rem">Previous AI Conversations</h2>
+          <div class="panel-head">
+            <h2>Previous AI Conversations</h2>
             <a href="<?= kb_e(kb_url('user/history.php')) ?>">View All</a>
           </div>
           <?php if (empty($aiConvs)): ?>
-            <p class="hint" style="margin:0">No AI conversations yet. <a href="<?= kb_e(kb_url('ai-assistant.php')) ?>">Ask the AI Assistant</a> about a household issue.</p>
+            <p class="hint no-margin">No AI conversations yet. <a href="<?= kb_e(kb_url('ai-assistant.php')) ?>">Ask the AI Assistant</a> about a household issue.</p>
           <?php else: ?>
-            <ul style="list-style:none;padding:0;margin:0;display:grid;gap:8px">
+            <ul class="dash-list">
               <?php foreach ($aiConvs as $cv): ?>
-                <li style="border-bottom:1px solid var(--border);padding-bottom:6px">
+                <li class="dash-list-item">
                   <a href="<?= kb_e(kb_url('user/history.php?conv=' . (int)$cv['id'])) ?>"><strong><?= kb_e($cv['title'] ?: 'Conversation #' . (int)$cv['id']) ?></strong></a>
                   <div class="hint"><?= kb_e(kb_format_datetime($cv['created_at'])) ?></div>
                 </li>
@@ -159,16 +163,16 @@ require_once __DIR__ . '/../includes/header.php';
 
         <!-- Contact History & Account Settings -->
         <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-            <h2 style="margin:0;font-size:1.18rem">Recent Contact Requests</h2>
+          <div class="panel-head">
+            <h2>Recent Contact Requests</h2>
             <a href="<?= kb_e(kb_url('user/contact-history.php')) ?>">View All</a>
           </div>
           <?php if (empty($contacts)): ?>
             <p class="hint">You have not sent any worker contact requests yet.</p>
           <?php else: ?>
-            <ul style="list-style:none;padding:0;margin:0 0 14px;display:grid;gap:8px">
+            <ul class="dash-list dash-list-spaced">
               <?php foreach ($contacts as $ct): ?>
-                <li style="border-bottom:1px solid var(--border);padding-bottom:6px;display:flex;justify-content:space-between;gap:8px">
+                <li class="dash-list-row">
                   <div>
                     <strong><?= kb_e($ct['worker_name']) ?></strong> (<?= kb_e($ct['category_name'] ?? 'Worker') ?>)
                     <div class="hint"><?= kb_e(kb_format_datetime($ct['created_at'])) ?></div>

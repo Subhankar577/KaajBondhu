@@ -1,61 +1,80 @@
-/* KaajBondhu - Main JS: accessible mobile nav, alert handling, submit guard */
+/* KaajBondhu — Core UI Scripts (no frameworks, minimal footprint) */
 (function () {
-  var toggle = document.getElementById('navToggle');
-  var nav = document.getElementById('mainNav');
-  var header = toggle ? toggle.closest('.site-header') : null;
+  var navToggle = document.getElementById('navToggle');
+  var mainNav = document.getElementById('mainNav');
 
-  function setMenuOpen(open, returnFocus) {
-    if (!toggle || !nav) return;
-    nav.classList.toggle('open', open);
-    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-    toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-    if (!open && returnFocus) toggle.focus();
+  function setNavOpen(open, returnFocus) {
+    if (!navToggle || !mainNav) return;
+    mainNav.classList.toggle('open', open);
+    navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    navToggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    if (!open && returnFocus) navToggle.focus();
   }
 
-  if (toggle && nav) {
-    toggle.addEventListener('click', function () {
-      setMenuOpen(!nav.classList.contains('open'), false);
+  if (navToggle && mainNav) {
+    navToggle.addEventListener('click', function () {
+      setNavOpen(!mainNav.classList.contains('open'), false);
     });
     document.addEventListener('keydown', function (e) {
-      if ((e.key === 'Escape' || e.key === 'Esc') && nav.classList.contains('open')) {
-        setMenuOpen(false, true);
+      if (e.key === 'Escape' && mainNav.classList.contains('open')) {
+        setNavOpen(false, true);
       }
     });
     document.addEventListener('click', function (e) {
-      if (!nav.classList.contains('open')) return;
-      if (header && !header.contains(e.target)) {
-        setMenuOpen(false, false);
+      if (!mainNav.classList.contains('open')) return;
+      if (!mainNav.contains(e.target) && !navToggle.contains(e.target)) {
+        setNavOpen(false, false);
       }
     });
     window.addEventListener('resize', function () {
-      if (window.innerWidth >= 768 && nav.classList.contains('open')) {
-        setMenuOpen(false, false);
+      if (window.innerWidth > 980 && mainNav.classList.contains('open')) {
+        setNavOpen(false, false);
       }
     });
   }
 
-  // Only auto-dismiss transient success flashes explicitly opted in; never auto-hide errors or info notices.
-  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Auto-dismiss ONLY explicitly opted-in success flashes; errors/info always persist.
   document.querySelectorAll('.alert-success[data-auto-dismiss="true"]').forEach(function (el) {
     setTimeout(function () {
-      if (reduceMotion) {
-        el.remove();
-        return;
-      }
-      el.style.transition = 'opacity .16s';
+      el.style.transition = 'opacity .35s ease';
       el.style.opacity = '0';
-      setTimeout(function () { el.remove(); }, 180);
+      setTimeout(function () {
+        if (el.parentNode) el.parentNode.removeChild(el);
+      }, 380);
     }, 6000);
   });
 
-  // Prevent accidental double submit on opted-in POST forms without blocking HTML5 validation.
-  document.querySelectorAll('form[data-submit-once="true"]').forEach(function (form) {
+  // Password visibility toggles (progressive enhancement on Login / Register)
+  var eyeShow = '<svg class="ico ico-sm" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+  var eyeHide = '<svg class="ico ico-sm" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+  document.querySelectorAll('[data-pw-toggle]').forEach(function (btn) {
+    var targetId = btn.getAttribute('data-pw-toggle');
+    var input = targetId ? document.getElementById(targetId) : null;
+    if (!input) return;
+    btn.addEventListener('click', function () {
+      var show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+      btn.setAttribute('aria-pressed', show ? 'true' : 'false');
+      btn.innerHTML = show ? eyeHide : eyeShow;
+    });
+  });
+
+  // Prevent accidental double submission on POST forms marked data-submit-once.
+  document.querySelectorAll('form[data-submit-once]').forEach(function (form) {
     form.addEventListener('submit', function () {
-      var btn = form.querySelector('button[type="submit"]');
-      if (btn) {
-        btn.disabled = true;
-        btn.setAttribute('aria-disabled', 'true');
-      }
+      var btn = form.querySelector('button[type="submit"]:not([disabled])');
+      if (!btn) return;
+      btn.setAttribute('aria-busy', 'true');
+      btn.disabled = true;
+    });
+  });
+
+  // Confirm destructive actions marked with data-confirm (e.g. Delete availability)
+  document.querySelectorAll('[data-confirm]').forEach(function (el) {
+    el.addEventListener('click', function (e) {
+      var msg = el.getAttribute('data-confirm');
+      if (msg && !window.confirm(msg)) e.preventDefault();
     });
   });
 })();

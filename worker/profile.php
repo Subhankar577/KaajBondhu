@@ -104,141 +104,157 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     }
 }
 
+$hasRealPhoto = !empty($worker['profile_photo']);
+$catTheme = kb_cat_theme_class((string)($worker['category_slug'] ?? 'other'));
+
 $pageTitle = 'Edit Worker Profile';
 $pageCss = 'assets/css/dashboard.css';
 require_once __DIR__ . '/../includes/header.php';
 ?>
 
-<section class="section" style="padding-top:28px">
+<section class="section dash-section">
   <div class="container dash-layout">
     <aside class="dash-side" aria-label="Worker navigation">
-      <a href="<?= kb_e(kb_url('worker/dashboard.php')) ?>">Overview</a>
-      <a href="<?= kb_e(kb_url('worker/availability.php')) ?>">Daily Availability</a>
-      <a class="active" href="<?= kb_e(kb_url('worker/profile.php')) ?>">Edit Profile</a>
-      <a href="<?= kb_e(kb_url('worker/my-services.php')) ?>">Manage Services</a>
-      <a href="<?= kb_e(kb_url('worker/contact-requests.php')) ?>">Contact Requests</a>
-      <a href="<?= kb_e(kb_url('worker-details.php?id=' . (int)$worker['id'])) ?>">Public Profile ↗</a>
-      <a href="<?= kb_e(kb_url('logout.php')) ?>">Logout</a>
+      <div class="dash-side-brand">
+        <span class="dash-role-pill">Worker</span>
+        <strong><?= kb_e($user['name']) ?></strong>
+      </div>
+      <a href="<?= kb_e(kb_url('worker/dashboard.php')) ?>"><?= kb_icon('home', 'ico ico-sm') ?><span>Overview</span></a>
+      <a href="<?= kb_e(kb_url('worker/availability.php')) ?>"><?= kb_icon('calendar', 'ico ico-sm') ?><span>Daily Availability</span></a>
+      <a class="active" href="<?= kb_e(kb_url('worker/profile.php')) ?>"><?= kb_icon('user', 'ico ico-sm') ?><span>Edit Profile</span></a>
+      <a href="<?= kb_e(kb_url('worker/my-services.php')) ?>"><?= kb_icon('wrench', 'ico ico-sm') ?><span>Manage Services</span></a>
+      <a href="<?= kb_e(kb_url('worker/contact-requests.php')) ?>"><?= kb_icon('message', 'ico ico-sm') ?><span>Contact Requests</span></a>
+      <a href="<?= kb_e(kb_url('worker-details.php?id=' . (int)$worker['id'])) ?>"><?= kb_icon('external', 'ico ico-sm') ?><span>Public Profile</span></a>
+      <a class="dash-logout" href="<?= kb_e(kb_url('logout.php')) ?>"><?= kb_icon('logout', 'ico ico-sm') ?><span>Logout</span></a>
     </aside>
 
-    <div class="card">
-      <h1 style="margin-top:0">Edit Your Worker Profile</h1>
+    <div class="dash-main">
+      <div class="card">
+        <h1 class="card-heading">Edit Your Worker Profile</h1>
 
-      <?php if (!empty($errors)): ?>
-        <div class="alert alert-error">
-          <ul style="margin:0;padding-left:18px">
-            <?php foreach ($errors as $er): ?><li><?= kb_e($er) ?></li><?php endforeach; ?>
-          </ul>
-        </div>
-      <?php endif; ?>
+        <?php if (!empty($errors)): ?>
+          <div class="alert alert-error" role="alert">
+            <span class="alert-ico" aria-hidden="true"><?= kb_icon('alert', 'ico') ?></span>
+            <div class="alert-body">
+              <ul class="alert-list">
+                <?php foreach ($errors as $er): ?><li><?= kb_e($er) ?></li><?php endforeach; ?>
+              </ul>
+            </div>
+          </div>
+        <?php endif; ?>
 
-      <form method="post" action="<?= kb_e(kb_url('worker/profile.php')) ?>" enctype="multipart/form-data">
-        <?= kb_csrf_field() ?>
-        <div style="display:flex;align-items:center;gap:16px;margin-bottom:18px">
-          <img src="<?= kb_e(kb_worker_photo_url($worker['profile_photo'] ?? null)) ?>" alt="Current profile photograph" style="width:78px;height:78px;border-radius:50%;object-fit:cover;background:var(--green-light)">
-          <div class="field" style="flex:1">
-            <label for="wp_photo">Change Profile Photograph (JPG, PNG, WebP · max 2 MB)</label>
-            <input type="file" id="wp_photo" name="profile_photo" accept="image/jpeg,image/png,image/webp">
-          </div>
-        </div>
-
-        <div class="form-grid">
-          <div class="field">
-            <label for="wp_name">Full Name *</label>
-            <input type="text" id="wp_name" name="name" required maxlength="120" value="<?= kb_e($user['name']) ?>">
-          </div>
-          <div class="field">
-            <label for="wp_mob">Mobile Number *</label>
-            <input type="tel" id="wp_mob" name="mobile" required maxlength="14" value="<?= kb_e($user['mobile']) ?>">
-          </div>
-          <div class="field">
-            <label for="wp_em">Email Address</label>
-            <input type="email" id="wp_em" name="email" maxlength="190" value="<?= kb_e((string)($user['email'] ?? '')) ?>">
-          </div>
-          <div class="field">
-            <label for="wp_pw">New Password (leave blank to keep current)</label>
-            <input type="password" id="wp_pw" name="new_password" minlength="8" autocomplete="new-password">
+        <form method="post" action="<?= kb_e(kb_url('worker/profile.php')) ?>" enctype="multipart/form-data" data-submit-once="true">
+          <?= kb_csrf_field() ?>
+          <div class="photo-upload-row">
+            <?php if ($hasRealPhoto): ?>
+              <img src="<?= kb_e(kb_worker_photo_url($worker['profile_photo'])) ?>" alt="Current profile photograph" class="profile-preview-avatar">
+            <?php else: ?>
+              <div class="profile-preview-initials <?= kb_e($catTheme) ?>" aria-hidden="true"><?= kb_e(kb_initials((string)$user['name'])) ?></div>
+            <?php endif; ?>
+            <div class="field photo-upload-field">
+              <label for="wp_photo">Change Profile Photograph (JPG, PNG, WebP &middot; max 2 MB)</label>
+              <input type="file" id="wp_photo" name="profile_photo" accept="image/jpeg,image/png,image/webp">
+            </div>
           </div>
 
-          <div class="field">
-            <label for="wp_cat">Work Category *</label>
-            <select id="wp_cat" name="category_id" required>
-              <?php foreach ($categories as $cat): ?>
-                <option value="<?= (int)$cat['id'] ?>" <?= (int)$cat['id'] === (int)$worker['category_id'] ? 'selected' : '' ?>>
-                  <?= kb_e($cat['category_name']) ?>
-                </option>
-              <?php endforeach; ?>
-            </select>
-          </div>
-          <div class="field">
-            <label for="wp_other">Other Category Specification</label>
-            <input type="text" id="wp_other" name="other_category" maxlength="120" value="<?= kb_e((string)($worker['other_category'] ?? '')) ?>">
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="wp_name">Full Name *</label>
+              <input type="text" id="wp_name" name="name" required maxlength="120" value="<?= kb_e($user['name']) ?>">
+            </div>
+            <div class="field">
+              <label for="wp_mob">Mobile Number *</label>
+              <input type="tel" id="wp_mob" name="mobile" required maxlength="14" value="<?= kb_e($user['mobile']) ?>">
+            </div>
+            <div class="field">
+              <label for="wp_em">Email Address</label>
+              <input type="email" id="wp_em" name="email" maxlength="190" value="<?= kb_e((string)($user['email'] ?? '')) ?>">
+            </div>
+            <div class="field">
+              <label for="wp_pw">New Password (leave blank to keep current)</label>
+              <input type="password" id="wp_pw" name="new_password" minlength="8" autocomplete="new-password">
+            </div>
+
+            <div class="field">
+              <label for="wp_cat">Work Category *</label>
+              <select id="wp_cat" name="category_id" required>
+                <?php foreach ($categories as $cat): ?>
+                  <option value="<?= (int)$cat['id'] ?>" <?= (int)$cat['id'] === (int)$worker['category_id'] ? 'selected' : '' ?>>
+                    <?= kb_e($cat['category_name']) ?>
+                  </option>
+                <?php endforeach; ?>
+              </select>
+            </div>
+            <div class="field">
+              <label for="wp_other">Other Category Specification</label>
+              <input type="text" id="wp_other" name="other_category" maxlength="120" value="<?= kb_e((string)($worker['other_category'] ?? '')) ?>">
+            </div>
+
+            <div class="field">
+              <label for="wp_vil">Village *</label>
+              <input type="text" id="wp_vil" name="village" maxlength="120" value="<?= kb_e((string)($worker['village'] ?? '')) ?>">
+            </div>
+            <div class="field">
+              <label for="wp_po">Post Office</label>
+              <input type="text" id="wp_po" name="post_office" maxlength="120" value="<?= kb_e((string)($worker['post_office'] ?? '')) ?>">
+            </div>
+
+            <div class="field">
+              <label for="wp_pin">PIN Code *</label>
+              <input type="text" id="wp_pin" name="pin_code" required maxlength="6" value="<?= kb_e((string)($worker['pin_code'] ?? '')) ?>">
+            </div>
+            <div class="field">
+              <label for="wp_blk">Block</label>
+              <input type="text" id="wp_blk" name="block" maxlength="120" value="<?= kb_e((string)($worker['block'] ?? '')) ?>">
+            </div>
+
+            <div class="field">
+              <label for="wp_twn">Town</label>
+              <input type="text" id="wp_twn" name="town" maxlength="120" value="<?= kb_e((string)($worker['town'] ?? '')) ?>">
+            </div>
+            <div class="field">
+              <label for="wp_dst">District *</label>
+              <input type="text" id="wp_dst" name="district" required maxlength="120" value="<?= kb_e((string)($worker['district'] ?? '')) ?>">
+            </div>
+
+            <div class="field">
+              <label for="wp_st">State *</label>
+              <input type="text" id="wp_st" name="state" required maxlength="120" value="<?= kb_e((string)($worker['state'] ?? '')) ?>">
+            </div>
+            <div class="field">
+              <label for="wp_exp">Experience (Years) *</label>
+              <input type="number" id="wp_exp" name="experience" required min="0" max="70" value="<?= (int)$worker['experience'] ?>">
+            </div>
+
+            <div class="field">
+              <label for="wp_wage">Expected Daily Wage (₹) *</label>
+              <input type="number" id="wp_wage" name="daily_wage" required min="50" max="100000" step="10" value="<?= kb_e((string)$worker['daily_wage']) ?>">
+            </div>
+            <div class="field">
+              <label for="wp_vis">Contact Visibility *</label>
+              <select id="wp_vis" name="contact_visibility">
+                <option value="request_only" <?= $worker['contact_visibility'] === 'request_only' ? 'selected' : '' ?>>Contact Request Only (Recommended)</option>
+                <option value="public" <?= $worker['contact_visibility'] === 'public' ? 'selected' : '' ?>>Show Direct Call &amp; WhatsApp Publicly</option>
+                <option value="hidden" <?= $worker['contact_visibility'] === 'hidden' ? 'selected' : '' ?>>Hidden (Pause requests)</option>
+              </select>
+            </div>
+
+            <div class="field full">
+              <label for="wp_sk">Skills</label>
+              <input type="text" id="wp_sk" name="skills" maxlength="1000" value="<?= kb_e((string)($worker['skills'] ?? '')) ?>">
+            </div>
+
+            <div class="field full">
+              <label for="wp_ds">Description</label>
+              <textarea id="wp_ds" name="description" rows="4" maxlength="2000"><?= kb_e((string)($worker['description'] ?? '')) ?></textarea>
+            </div>
           </div>
 
-          <div class="field">
-            <label for="wp_vil">Village *</label>
-            <input type="text" id="wp_vil" name="village" maxlength="120" value="<?= kb_e((string)($worker['village'] ?? '')) ?>">
+          <div class="form-actions-top">
+            <button type="submit" class="btn btn-primary">Save Profile Changes</button>
           </div>
-          <div class="field">
-            <label for="wp_po">Post Office</label>
-            <input type="text" id="wp_po" name="post_office" maxlength="120" value="<?= kb_e((string)($worker['post_office'] ?? '')) ?>">
-          </div>
-
-          <div class="field">
-            <label for="wp_pin">PIN Code *</label>
-            <input type="text" id="wp_pin" name="pin_code" required maxlength="6" value="<?= kb_e((string)($worker['pin_code'] ?? '')) ?>">
-          </div>
-          <div class="field">
-            <label for="wp_blk">Block</label>
-            <input type="text" id="wp_blk" name="block" maxlength="120" value="<?= kb_e((string)($worker['block'] ?? '')) ?>">
-          </div>
-
-          <div class="field">
-            <label for="wp_twn">Town</label>
-            <input type="text" id="wp_twn" name="town" maxlength="120" value="<?= kb_e((string)($worker['town'] ?? '')) ?>">
-          </div>
-          <div class="field">
-            <label for="wp_dst">District *</label>
-            <input type="text" id="wp_dst" name="district" required maxlength="120" value="<?= kb_e((string)($worker['district'] ?? '')) ?>">
-          </div>
-
-          <div class="field">
-            <label for="wp_st">State *</label>
-            <input type="text" id="wp_st" name="state" required maxlength="120" value="<?= kb_e((string)($worker['state'] ?? '')) ?>">
-          </div>
-          <div class="field">
-            <label for="wp_exp">Experience (Years) *</label>
-            <input type="number" id="wp_exp" name="experience" required min="0" max="70" value="<?= (int)$worker['experience'] ?>">
-          </div>
-
-          <div class="field">
-            <label for="wp_wage">Expected Daily Wage (₹) *</label>
-            <input type="number" id="wp_wage" name="daily_wage" required min="50" max="100000" step="10" value="<?= kb_e((string)$worker['daily_wage']) ?>">
-          </div>
-          <div class="field">
-            <label for="wp_vis">Contact Visibility *</label>
-            <select id="wp_vis" name="contact_visibility">
-              <option value="request_only" <?= $worker['contact_visibility'] === 'request_only' ? 'selected' : '' ?>>Contact Request Only (Recommended)</option>
-              <option value="public" <?= $worker['contact_visibility'] === 'public' ? 'selected' : '' ?>>Show Direct Call &amp; WhatsApp Publicly</option>
-              <option value="hidden" <?= $worker['contact_visibility'] === 'hidden' ? 'selected' : '' ?>>Hidden (Pause requests)</option>
-            </select>
-          </div>
-
-          <div class="field full">
-            <label for="wp_sk">Skills</label>
-            <input type="text" id="wp_sk" name="skills" maxlength="1000" value="<?= kb_e((string)($worker['skills'] ?? '')) ?>">
-          </div>
-
-          <div class="field full">
-            <label for="wp_ds">Description</label>
-            <textarea id="wp_ds" name="description" rows="4" maxlength="2000"><?= kb_e((string)($worker['description'] ?? '')) ?></textarea>
-          </div>
-        </div>
-
-        <div style="margin-top:18px">
-          <button type="submit" class="btn btn-primary">Save Profile Changes</button>
-        </div>
-      </form>
+        </form>
+      </div>
     </div>
   </div>
 </section>

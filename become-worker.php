@@ -122,128 +122,181 @@ $pageTitle = 'Become a Worker';
 require_once __DIR__ . '/includes/header.php';
 ?>
 
-<section class="section">
+<section class="page-banner">
   <div class="container">
-    <div class="form-card" style="max-width:780px">
-      <h1 style="margin-top:0">Register as a Local Worker</h1>
-      <p class="hint">Create your worker profile to display your skills, expected daily wage, and date-wise availability. New profiles are marked <strong>Pending Verification</strong> until reviewed by an administrator.</p>
+    <span class="eyebrow">Free Worker Listing</span>
+    <h1>Register as a Local Worker</h1>
+    <p class="hint page-subtitle">Showcase your trade, set your expected daily wage, control your phone privacy, and publish daily availability. New profiles remain <strong>Pending Verification</strong> until reviewed by an administrator.</p>
+  </div>
+</section>
 
-      <?php if (!empty($errors)): ?>
-        <div class="alert alert-error">
-          <ul style="margin:0;padding-left:18px">
-            <?php foreach ($errors as $er): ?><li><?= kb_e($er) ?></li><?php endforeach; ?>
-          </ul>
+<section class="section section-compact-top">
+  <div class="container">
+    <div class="onboard-layout">
+      <div class="form-card onboard-form">
+        <ol class="onboard-stepper" aria-label="Registration sections">
+          <li><span>1</span>Account</li>
+          <li><span>2</span>Trade</li>
+          <li><span>3</span>Location</li>
+          <li><span>4</span>Rates &amp; Privacy</li>
+        </ol>
+
+        <?php if (!empty($errors)): ?>
+          <div class="alert alert-error" role="alert">
+            <span class="alert-ico" aria-hidden="true"><?= kb_icon('alert', 'ico') ?></span>
+            <div class="alert-body">
+              <ul class="alert-list">
+                <?php foreach ($errors as $er): ?><li><?= kb_e($er) ?></li><?php endforeach; ?>
+              </ul>
+            </div>
+          </div>
+        <?php endif; ?>
+
+        <form method="post" action="<?= kb_e(kb_url('become-worker.php')) ?>" enctype="multipart/form-data" data-submit-once="true">
+          <?= kb_csrf_field() ?>
+
+          <fieldset class="form-section">
+            <legend>1. Account Details</legend>
+            <div class="form-grid-2">
+              <div class="field">
+                <label for="w_name">Full Name *</label>
+                <input type="text" id="w_name" name="name" required maxlength="120" value="<?= kb_e($old['name']) ?>">
+              </div>
+              <div class="field">
+                <label for="w_mobile">Mobile Number (10-digit Indian) *</label>
+                <input type="tel" id="w_mobile" name="mobile" required maxlength="14" inputmode="numeric" placeholder="98XXXXXXXX" value="<?= kb_e($old['mobile']) ?>">
+              </div>
+              <div class="field">
+                <label for="w_email">Email Address (Optional)</label>
+                <input type="email" id="w_email" name="email" maxlength="190" value="<?= kb_e($old['email']) ?>">
+              </div>
+              <div class="field">
+                <label for="w_pass">Password * (min 8 chars, letter + number)</label>
+                <div class="pw-wrap">
+                  <input type="password" id="w_pass" name="password" required minlength="8" autocomplete="new-password">
+                  <button type="button" class="pw-toggle" data-pw-toggle="w_pass" aria-label="Show password" aria-pressed="false">
+                    <?= kb_icon('eye', 'ico ico-sm') ?>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="form-section">
+            <legend>2. Trade &amp; Experience</legend>
+            <div class="form-grid-2">
+              <div class="field">
+                <label for="w_cat">Professional Category *</label>
+                <select id="w_cat" name="category_id" required>
+                  <option value="">Select category…</option>
+                  <?php foreach ($categories as $cat): ?>
+                    <option value="<?= (int)$cat['id'] ?>" <?= (string)$cat['id'] === $old['category_id'] ? 'selected' : '' ?>>
+                      <?= kb_e($cat['category_name']) ?>
+                    </option>
+                  <?php endforeach; ?>
+                </select>
+              </div>
+              <div class="field">
+                <label for="w_other">Other Category (if Other Services)</label>
+                <input type="text" id="w_other" name="other_category" maxlength="120" value="<?= kb_e($old['other_category']) ?>" placeholder="e.g. Borewell Technician">
+              </div>
+              <div class="field">
+                <label for="w_exp">Experience (Years) *</label>
+                <input type="number" id="w_exp" name="experience" required min="0" max="70" value="<?= kb_e($old['experience']) ?>">
+              </div>
+              <div class="field">
+                <label for="w_photo">Profile Photograph (JPG/PNG/WebP · max 2 MB)</label>
+                <input type="file" id="w_photo" name="profile_photo" accept="image/jpeg,image/png,image/webp">
+              </div>
+              <div class="field full">
+                <label for="w_skills">Skills (comma-separated)</label>
+                <input type="text" id="w_skills" name="skills" maxlength="1000" placeholder="e.g. Tap repair, PVC pipe fitting, water motor fitting" value="<?= kb_e($old['skills']) ?>">
+              </div>
+              <div class="field full">
+                <label for="w_desc">Short Description</label>
+                <textarea id="w_desc" name="description" rows="3" maxlength="2000" placeholder="Tell local residents about your work experience and service area…"><?= kb_e($old['description']) ?></textarea>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="form-section">
+            <legend>3. Service Location</legend>
+            <div class="form-grid-2">
+              <div class="field">
+                <label for="w_village">Village *</label>
+                <input type="text" id="w_village" name="village" maxlength="120" value="<?= kb_e($old['village']) ?>" placeholder="Village name">
+              </div>
+              <div class="field">
+                <label for="w_po">Post Office</label>
+                <input type="text" id="w_po" name="post_office" maxlength="120" value="<?= kb_e($old['post_office']) ?>">
+              </div>
+              <div class="field">
+                <label for="w_pin">PIN Code *</label>
+                <input type="text" id="w_pin" name="pin_code" required maxlength="6" inputmode="numeric" placeholder="721126" value="<?= kb_e($old['pin_code']) ?>">
+              </div>
+              <div class="field">
+                <label for="w_block">Block</label>
+                <input type="text" id="w_block" name="block" maxlength="120" value="<?= kb_e($old['block']) ?>">
+              </div>
+              <div class="field">
+                <label for="w_town">Nearest Town (Optional)</label>
+                <input type="text" id="w_town" name="town" maxlength="120" value="<?= kb_e($old['town']) ?>">
+              </div>
+              <div class="field">
+                <label for="w_dist">District *</label>
+                <input type="text" id="w_dist" name="district" required maxlength="120" value="<?= kb_e($old['district']) ?>">
+              </div>
+              <div class="field full">
+                <label for="w_state">State *</label>
+                <input type="text" id="w_state" name="state" required maxlength="120" value="<?= kb_e($old['state']) ?>">
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="form-section">
+            <legend>4. Wage &amp; Contact Privacy</legend>
+            <div class="form-grid-2">
+              <div class="field">
+                <label for="w_wage">Expected Daily Wage (₹ INR) *</label>
+                <input type="number" id="w_wage" name="daily_wage" required min="50" max="100000" step="10" placeholder="e.g. 550" value="<?= kb_e($old['daily_wage']) ?>">
+              </div>
+              <div class="field">
+                <label for="w_vis">Contact Privacy Preference *</label>
+                <select id="w_vis" name="contact_visibility">
+                  <option value="request_only" <?= $old['contact_visibility'] === 'request_only' ? 'selected' : '' ?>>Contact Request Only (Recommended)</option>
+                  <option value="public" <?= $old['contact_visibility'] === 'public' ? 'selected' : '' ?>>Show Direct Call &amp; WhatsApp</option>
+                  <option value="hidden" <?= $old['contact_visibility'] === 'hidden' ? 'selected' : '' ?>>Hidden (Pause new requests)</option>
+                </select>
+              </div>
+            </div>
+          </fieldset>
+
+          <button type="submit" class="btn btn-primary btn-block btn-lg">Create Worker Account</button>
+
+          <p class="hint form-foot-note">
+            Already have an account? <a href="<?= kb_e(kb_url('login.php')) ?>">Log in here</a> &middot; Looking to hire instead? <a href="<?= kb_e(kb_url('register.php')) ?>">Register as a Resident</a>
+          </p>
+        </form>
+      </div>
+
+      <aside class="onboard-aside" aria-label="Benefits of registering as a worker">
+        <div class="onboard-art-card">
+          <img src="<?= kb_e(kb_url('assets/images/worker-onboard.jpg')) ?>"
+               width="720" height="894"
+               loading="lazy"
+               decoding="async"
+               alt="Confident local tradesperson holding tools and a mobile phone">
+          <div class="onboard-art-body">
+            <h2>Grow your local work directly</h2>
+            <ul class="onboard-perks">
+              <li><?= kb_icon('check-circle', 'ico ico-sm') ?><span>100% free profile with zero commission</span></li>
+              <li><?= kb_icon('calendar', 'ico ico-sm') ?><span>Update availability date by date in seconds</span></li>
+              <li><?= kb_icon('lock', 'ico ico-sm') ?><span>You control whether your phone number is public</span></li>
+              <li><?= kb_icon('shield', 'ico ico-sm') ?><span>Earn an Admin Verified badge after review</span></li>
+            </ul>
+          </div>
         </div>
-      <?php endif; ?>
-
-      <form method="post" action="<?= kb_e(kb_url('become-worker.php')) ?>" enctype="multipart/form-data">
-        <?= kb_csrf_field() ?>
-        <div class="form-grid">
-          <div class="field">
-            <label for="w_name">Full Name *</label>
-            <input type="text" id="w_name" name="name" required maxlength="120" value="<?= kb_e($old['name']) ?>">
-          </div>
-          <div class="field">
-            <label for="w_mobile">Mobile Number (10-digit Indian) *</label>
-            <input type="tel" id="w_mobile" name="mobile" required maxlength="14" inputmode="numeric" placeholder="98XXXXXXXX" value="<?= kb_e($old['mobile']) ?>">
-          </div>
-          <div class="field">
-            <label for="w_email">Email Address (Optional)</label>
-            <input type="email" id="w_email" name="email" maxlength="190" value="<?= kb_e($old['email']) ?>">
-          </div>
-          <div class="field">
-            <label for="w_pass">Password * (min 8 chars, letter + number)</label>
-            <input type="password" id="w_pass" name="password" required minlength="8" autocomplete="new-password">
-          </div>
-
-          <div class="field">
-            <label for="w_cat">Professional Category *</label>
-            <select id="w_cat" name="category_id" required>
-              <option value="">Select category…</option>
-              <?php foreach ($categories as $cat): ?>
-                <option value="<?= (int)$cat['id'] ?>" <?= (string)$cat['id'] === $old['category_id'] ? 'selected' : '' ?>>
-                  <?= kb_e($cat['category_name']) ?>
-                </option>
-              <?php endforeach; ?>
-            </select>
-          </div>
-          <div class="field">
-            <label for="w_other">Other Category (if selecting Other Services)</label>
-            <input type="text" id="w_other" name="other_category" maxlength="120" value="<?= kb_e($old['other_category']) ?>" placeholder="e.g. Borewell Technician">
-          </div>
-
-          <div class="field">
-            <label for="w_village">Village *</label>
-            <input type="text" id="w_village" name="village" maxlength="120" value="<?= kb_e($old['village']) ?>" placeholder="Village name">
-          </div>
-          <div class="field">
-            <label for="w_po">Post Office</label>
-            <input type="text" id="w_po" name="post_office" maxlength="120" value="<?= kb_e($old['post_office']) ?>">
-          </div>
-
-          <div class="field">
-            <label for="w_pin">PIN Code *</label>
-            <input type="text" id="w_pin" name="pin_code" required maxlength="6" inputmode="numeric" placeholder="721126" value="<?= kb_e($old['pin_code']) ?>">
-          </div>
-          <div class="field">
-            <label for="w_block">Block</label>
-            <input type="text" id="w_block" name="block" maxlength="120" value="<?= kb_e($old['block']) ?>">
-          </div>
-
-          <div class="field">
-            <label for="w_town">Nearest Town (Optional)</label>
-            <input type="text" id="w_town" name="town" maxlength="120" value="<?= kb_e($old['town']) ?>">
-          </div>
-          <div class="field">
-            <label for="w_dist">District *</label>
-            <input type="text" id="w_dist" name="district" required maxlength="120" value="<?= kb_e($old['district']) ?>">
-          </div>
-
-          <div class="field">
-            <label for="w_state">State *</label>
-            <input type="text" id="w_state" name="state" required maxlength="120" value="<?= kb_e($old['state']) ?>">
-          </div>
-          <div class="field">
-            <label for="w_exp">Experience (Years) *</label>
-            <input type="number" id="w_exp" name="experience" required min="0" max="70" value="<?= kb_e($old['experience']) ?>">
-          </div>
-
-          <div class="field">
-            <label for="w_wage">Expected Daily Wage (₹ INR) *</label>
-            <input type="number" id="w_wage" name="daily_wage" required min="50" max="100000" step="10" placeholder="e.g. 550" value="<?= kb_e($old['daily_wage']) ?>">
-          </div>
-          <div class="field">
-            <label for="w_vis">Contact Privacy Preference *</label>
-            <select id="w_vis" name="contact_visibility">
-              <option value="request_only" <?= $old['contact_visibility'] === 'request_only' ? 'selected' : '' ?>>Contact Request Only (Recommended privacy)</option>
-              <option value="public" <?= $old['contact_visibility'] === 'public' ? 'selected' : '' ?>>Show Direct Call &amp; WhatsApp Publicly</option>
-              <option value="hidden" <?= $old['contact_visibility'] === 'hidden' ? 'selected' : '' ?>>Hidden (Pause new requests)</option>
-            </select>
-          </div>
-
-          <div class="field full">
-            <label for="w_photo">Profile Photograph (JPG, PNG, WebP · max 2 MB)</label>
-            <input type="file" id="w_photo" name="profile_photo" accept="image/jpeg,image/png,image/webp">
-          </div>
-
-          <div class="field full">
-            <label for="w_skills">Skills (comma-separated)</label>
-            <input type="text" id="w_skills" name="skills" maxlength="1000" placeholder="e.g. Tap repair, PVC pipe fitting, water motor fitting" value="<?= kb_e($old['skills']) ?>">
-          </div>
-
-          <div class="field full">
-            <label for="w_desc">Short Description</label>
-            <textarea id="w_desc" name="description" rows="3" maxlength="2000" placeholder="Tell local residents about your work experience and service area…"><?= kb_e($old['description']) ?></textarea>
-          </div>
-        </div>
-
-        <div style="margin-top:20px">
-          <button type="submit" class="btn btn-primary btn-block">Create Worker Account</button>
-        </div>
-        <p class="hint" style="text-align:center;margin-top:14px">
-          Already have an account? <a href="<?= kb_e(kb_url('login.php')) ?>">Log in here</a> · Looking to hire instead? <a href="<?= kb_e(kb_url('register.php')) ?>">Register as a User</a>
-        </p>
-      </form>
+      </aside>
     </div>
   </div>
 </section>

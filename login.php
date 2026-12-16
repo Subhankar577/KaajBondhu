@@ -54,32 +54,63 @@ $pageTitle = 'Login';
 require_once __DIR__ . '/includes/header.php';
 ?>
 
-<section class="section">
+<section class="section auth-section">
   <div class="container">
-    <div class="form-card" style="max-width:460px">
-      <h1 style="margin-top:0">Log In to KaajBondhu</h1>
-      <p class="hint">Access your user, worker, or administrator dashboard.</p>
-
-      <?php if ($error): ?>
-        <div class="alert alert-error"><?= kb_e($error) ?></div>
-      <?php endif; ?>
-
-      <form method="post" action="<?= kb_e(kb_url('login.php')) ?>">
-        <?= kb_csrf_field() ?>
-        <div class="field" style="margin-bottom:14px">
-          <label for="login_id">Mobile Number or Email</label>
-          <input type="text" id="login_id" name="identifier" required autocomplete="username" value="<?= kb_e($identifier) ?>" placeholder="10-digit mobile or email">
+    <div class="auth-shell">
+      <div class="auth-media">
+        <img src="<?= kb_e(kb_url('assets/images/auth-home.jpg')) ?>"
+             width="760" height="760"
+             loading="eager"
+             decoding="async"
+             alt="Warm welcoming rural Indian cottage home surrounded by greenery">
+        <div class="auth-media-caption">
+          <span class="auth-eyebrow">Trusted Local Network</span>
+          <h2>Welcome back to KaajBondhu</h2>
+          <p>Manage your saved workers, availability updates, contact requests, and AI repair guidance in one safe place.</p>
         </div>
-        <div class="field" style="margin-bottom:18px">
-          <label for="login_pw">Password</label>
-          <input type="password" id="login_pw" name="password" required autocomplete="current-password">
-        </div>
-        <button type="submit" class="btn btn-primary btn-block">Log In</button>
-      </form>
+      </div>
 
-      <p class="hint" style="text-align:center;margin-top:16px">
-        New here? <a href="<?= kb_e(kb_url('register.php')) ?>">Register as User</a> · <a href="<?= kb_e(kb_url('become-worker.php')) ?>">Register as Worker</a>
-      </p>
+      <div class="auth-card">
+        <span class="eyebrow">Account Sign In</span>
+        <h1>Log In to KaajBondhu</h1>
+        <p class="hint">Access your resident, worker, or administrator dashboard.</p>
+
+        <?php if ($error): ?>
+          <div class="alert alert-error" role="alert">
+            <span class="alert-ico" aria-hidden="true"><?= kb_icon('alert', 'ico') ?></span>
+            <div class="alert-body"><?= kb_e($error) ?></div>
+          </div>
+        <?php endif; ?>
+
+        <form method="post" action="<?= kb_e(kb_url('login.php')) ?>" data-submit-once="true">
+          <?= kb_csrf_field() ?>
+          <div class="field field-spaced">
+            <label for="login_id">Mobile Number or Email</label>
+            <input type="text" id="login_id" name="identifier" required autocomplete="username" value="<?= kb_e($identifier) ?>" placeholder="10-digit mobile or email">
+          </div>
+          <div class="field field-spaced-lg">
+            <label for="login_pw">Password</label>
+            <div class="pw-wrap">
+              <input type="password" id="login_pw" name="password" required autocomplete="current-password" placeholder="Enter your password">
+              <button type="button" class="pw-toggle" data-pw-toggle="login_pw" aria-label="Show password" aria-pressed="false">
+                <?= kb_icon('eye', 'ico ico-sm') ?>
+              </button>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block btn-lg">
+            <span>Log In</span>
+            <?= kb_icon('arrow-right', 'ico ico-xs') ?>
+          </button>
+        </form>
+
+        <div class="auth-footer-links">
+          <p class="hint">New to KaajBondhu?</p>
+          <div class="btn-group btn-group-center">
+            <a class="btn btn-outline btn-sm" href="<?= kb_e(kb_url('register.php')) ?>">Register as Resident</a>
+            <a class="btn btn-outline btn-sm" href="<?= kb_e(kb_url('become-worker.php')) ?>">Register as Worker</a>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </section>

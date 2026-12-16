@@ -69,26 +69,30 @@ $pageCss = 'assets/css/admin.css';
 require_once __DIR__ . '/../includes/header.php';
 ?>
 
-<section class="section" style="padding-top:28px">
+<section class="section dash-section">
   <div class="container dash-layout">
     <aside class="dash-side" aria-label="Admin navigation">
-      <a href="<?= kb_e(kb_url('admin/dashboard.php')) ?>">Dashboard</a>
-      <a href="<?= kb_e(kb_url('admin/workers.php')) ?>">Workers</a>
-      <a href="<?= kb_e(kb_url('admin/users.php')) ?>">Users</a>
-      <a class="active" href="<?= kb_e(kb_url('admin/categories.php')) ?>">Categories</a>
-      <a href="<?= kb_e(kb_url('admin/reports.php')) ?>">Reports</a>
-      <a href="<?= kb_e(kb_url('admin/settings.php')) ?>">Settings</a>
-      <a href="<?= kb_e(kb_url('admin/admin-logs.php')) ?>">Admin Logs</a>
-      <a href="<?= kb_e(kb_url('logout.php')) ?>">Logout</a>
+      <div class="dash-side-brand">
+        <span class="dash-role-pill">Administrator</span>
+        <strong>Control Panel</strong>
+      </div>
+      <a href="<?= kb_e(kb_url('admin/dashboard.php')) ?>"><?= kb_icon('home', 'ico ico-sm') ?><span>Dashboard</span></a>
+      <a href="<?= kb_e(kb_url('admin/workers.php')) ?>"><?= kb_icon('hardhat', 'ico ico-sm') ?><span>Workers</span></a>
+      <a href="<?= kb_e(kb_url('admin/users.php')) ?>"><?= kb_icon('users', 'ico ico-sm') ?><span>Users</span></a>
+      <a class="active" href="<?= kb_e(kb_url('admin/categories.php')) ?>"><?= kb_icon('grid', 'ico ico-sm') ?><span>Categories</span></a>
+      <a href="<?= kb_e(kb_url('admin/reports.php')) ?>"><?= kb_icon('flag', 'ico ico-sm') ?><span>Reports</span></a>
+      <a href="<?= kb_e(kb_url('admin/settings.php')) ?>"><?= kb_icon('settings', 'ico ico-sm') ?><span>Settings</span></a>
+      <a href="<?= kb_e(kb_url('admin/admin-logs.php')) ?>"><?= kb_icon('history', 'ico ico-sm') ?><span>Admin Logs</span></a>
+      <a class="dash-logout" href="<?= kb_e(kb_url('logout.php')) ?>"><?= kb_icon('logout', 'ico ico-sm') ?><span>Logout</span></a>
     </aside>
 
-    <div>
-      <div class="card" style="margin-bottom:20px">
-        <h1 style="margin-top:0;font-size:1.35rem">Add New Service Category</h1>
+    <div class="dash-main">
+      <div class="card card-spaced">
+        <h1 class="card-heading">Add New Service Category</h1>
         <form method="post" action="<?= kb_e(kb_url('admin/categories.php')) ?>">
           <?= kb_csrf_field() ?>
           <input type="hidden" name="op" value="create">
-          <div class="form-grid">
+          <div class="form-grid-2">
             <div class="field">
               <label for="cat_name">Category Name *</label>
               <input type="text" id="cat_name" name="category_name" required maxlength="100" placeholder="e.g. Solar Technician">
@@ -102,12 +106,14 @@ require_once __DIR__ . '/../includes/header.php';
               <input type="text" id="cat_desc" name="description" maxlength="500" placeholder="Brief description shown on category cards">
             </div>
           </div>
-          <div style="margin-top:14px"><button type="submit" class="btn btn-primary btn-sm">Add Category</button></div>
+          <div class="form-actions-top">
+            <button type="submit" class="btn btn-primary btn-sm">Add Category</button>
+          </div>
         </form>
       </div>
 
       <div class="card">
-        <h2 style="margin-top:0;font-size:1.2rem">Existing Categories</h2>
+        <h2 class="card-heading">Existing Categories</h2>
         <div class="table-wrap">
           <table>
             <thead><tr><th>Name &amp; Description</th><th>Slug</th><th>Status</th><th>Actions</th></tr></thead>
@@ -115,19 +121,19 @@ require_once __DIR__ . '/../includes/header.php';
               <?php foreach ($categories as $c): ?>
                 <tr>
                   <td>
-                    <form method="post" action="<?= kb_e(kb_url('admin/categories.php')) ?>" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+                    <form method="post" action="<?= kb_e(kb_url('admin/categories.php')) ?>" class="cat-edit-form">
                       <?= kb_csrf_field() ?>
                       <input type="hidden" name="op" value="update">
                       <input type="hidden" name="category_id" value="<?= (int)$c['id'] ?>">
-                      <input type="text" name="category_name" value="<?= kb_e($c['category_name']) ?>" required style="width:160px;padding:6px 8px" aria-label="Category name">
-                      <input type="text" name="description" value="<?= kb_e((string)($c['description'] ?? '')) ?>" style="width:240px;padding:6px 8px" aria-label="Category description">
+                      <input type="text" name="category_name" value="<?= kb_e($c['category_name']) ?>" required class="input-compact-sm" aria-label="Category name">
+                      <input type="text" name="description" value="<?= kb_e((string)($c['description'] ?? '')) ?>" class="input-compact-md" aria-label="Category description">
                       <button type="submit" class="btn btn-outline btn-sm">Save</button>
                     </form>
                   </td>
                   <td><code><?= kb_e($c['slug']) ?></code></td>
                   <td><span class="admin-badge <?= $c['status'] === 'active' ? 'verified' : 'suspended' ?>"><?= kb_e(ucfirst($c['status'])) ?></span></td>
                   <td>
-                    <form method="post" action="<?= kb_e(kb_url('admin/categories.php')) ?>" style="display:inline">
+                    <form method="post" action="<?= kb_e(kb_url('admin/categories.php')) ?>" class="inline-form">
                       <?= kb_csrf_field() ?>
                       <input type="hidden" name="op" value="toggle">
                       <input type="hidden" name="category_id" value="<?= (int)$c['id'] ?>">

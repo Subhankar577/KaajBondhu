@@ -1,6 +1,32 @@
-/* KaajBondhu - Admin extras */
-.admin-badge{font-size:.75rem;font-weight:800;padding:3px 9px;border-radius:999px;background:#E2E8F0;color:#334155}
-.admin-badge.verified{background:#DCFCE7;color:#166534}
-.admin-badge.pending{background:#FEF3C7;color:#92400E}
-.admin-badge.rejected,.admin-badge.suspended{background:#FEE2E2;color:#991B1B}
-.log-list{font-size:.88rem;color:var(--muted)}
+/* KaajBondhu — Admin Panel extras (layered cleanly on dashboard.css) */
+@import url('dashboard.css');
+
+.admin-badge{
+  display:inline-flex;align-items:center;gap:4px;
+  font-size:.74rem;font-weight:800;padding:3px 10px;border-radius:var(--radius-pill);
+  background:var(--surface-muted);color:var(--text-soft);border:1px solid var(--border-strong);
+  white-space:nowrap;
+}
+.admin-badge.verified{background:var(--success-bg);color:var(--success-text);border-color:var(--success-border)}
+.admin-badge.pending{background:var(--warn-bg);color:var(--warn-text);border-color:var(--warn-border)}
+.admin-badge.rejected,.admin-badge.suspended{background:var(--danger-bg);color:var(--danger-text);border-color:var(--danger-border)}
+
+.filter-pills{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.log-list{list-style:none;padding:0;margin:0;display:grid;gap:10px;font-size:.89rem;color:var(--text-soft)}
+.log-list li{padding:10px 12px;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-xs)}
+.log-list li strong{color:var(--green-dark)}
+
+.cat-edit-form{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.cat-edit-name{width:160px;min-height:44px;padding:8px 10px}
+.cat-edit-desc{width:240px;min-height:44px;padding:8px 10px}
+
+.report-review-form{display:grid;gap:8px;min-width:170px}
+.report-review-select{min-height:44px;padding:8px 10px;font-size:.86rem}
+.status-select-sm{min-height:44px;padding:8px 10px;font-size:.86rem;width:auto}
+
+.demo-setting-box{
+  background:var(--green-light);
+  border:1px solid var(--green-border);
+  border-radius:var(--radius-sm);
+  padding:16px;
+}

@@ -108,35 +108,42 @@ $pageJs = 'assets/js/availability.js';
 require_once __DIR__ . '/../includes/header.php';
 ?>
 
-<section class="section" style="padding-top:28px">
+<section class="section dash-section">
   <div class="container dash-layout">
     <aside class="dash-side" aria-label="Worker navigation">
-      <a href="<?= kb_e(kb_url('worker/dashboard.php')) ?>">Overview</a>
-      <a class="active" href="<?= kb_e(kb_url('worker/availability.php')) ?>">Daily Availability</a>
-      <a href="<?= kb_e(kb_url('worker/profile.php')) ?>">Edit Profile</a>
-      <a href="<?= kb_e(kb_url('worker/my-services.php')) ?>">Manage Services</a>
-      <a href="<?= kb_e(kb_url('worker/contact-requests.php')) ?>">Contact Requests</a>
-      <a href="<?= kb_e(kb_url('worker-details.php?id=' . $workerId)) ?>">Public Profile ↗</a>
-      <a href="<?= kb_e(kb_url('logout.php')) ?>">Logout</a>
+      <div class="dash-side-brand">
+        <span class="dash-role-pill">Worker</span>
+        <strong><?= kb_e($user['name']) ?></strong>
+      </div>
+      <a href="<?= kb_e(kb_url('worker/dashboard.php')) ?>"><?= kb_icon('home', 'ico ico-sm') ?><span>Overview</span></a>
+      <a class="active" href="<?= kb_e(kb_url('worker/availability.php')) ?>"><?= kb_icon('calendar', 'ico ico-sm') ?><span>Daily Availability</span></a>
+      <a href="<?= kb_e(kb_url('worker/profile.php')) ?>"><?= kb_icon('user', 'ico ico-sm') ?><span>Edit Profile</span></a>
+      <a href="<?= kb_e(kb_url('worker/my-services.php')) ?>"><?= kb_icon('wrench', 'ico ico-sm') ?><span>Manage Services</span></a>
+      <a href="<?= kb_e(kb_url('worker/contact-requests.php')) ?>"><?= kb_icon('message', 'ico ico-sm') ?><span>Contact Requests</span></a>
+      <a href="<?= kb_e(kb_url('worker-details.php?id=' . $workerId)) ?>"><?= kb_icon('external', 'ico ico-sm') ?><span>Public Profile</span></a>
+      <a class="dash-logout" href="<?= kb_e(kb_url('logout.php')) ?>"><?= kb_icon('logout', 'ico ico-sm') ?><span>Logout</span></a>
     </aside>
 
-    <div>
-      <div class="card" style="margin-bottom:20px">
-        <h1 style="margin-top:0">Set or Edit Daily Availability</h1>
-        <p class="hint">Select today or any future date to update your working status, hours, and expected daily wage. Updating an existing date automatically overwrites the previous entry for that date.</p>
+    <div class="dash-main">
+      <div class="card card-spaced">
+        <h1 class="card-heading">Set or Edit Daily Availability</h1>
+        <p class="hint">Select today or any future date to update your working status, hours, and expected daily wage. Updating an existing date automatically replaces the previous entry.</p>
 
         <?php if (!empty($errors)): ?>
-          <div class="alert alert-error">
-            <ul style="margin:0;padding-left:18px">
-              <?php foreach ($errors as $er): ?><li><?= kb_e($er) ?></li><?php endforeach; ?>
-            </ul>
+          <div class="alert alert-error" role="alert">
+            <span class="alert-ico" aria-hidden="true"><?= kb_icon('alert', 'ico') ?></span>
+            <div class="alert-body">
+              <ul class="alert-list">
+                <?php foreach ($errors as $er): ?><li><?= kb_e($er) ?></li><?php endforeach; ?>
+              </ul>
+            </div>
           </div>
         <?php endif; ?>
 
         <form id="availabilityForm" method="post" action="<?= kb_e(kb_url('worker/availability.php')) ?>">
           <?= kb_csrf_field() ?>
           <input type="hidden" name="action" value="upsert">
-          <div class="form-grid">
+          <div class="form-grid-2">
             <div class="field">
               <label for="av_date">Date *</label>
               <input type="date" id="av_date" name="available_date" required min="<?= kb_e(kb_today()) ?>"
@@ -172,7 +179,7 @@ require_once __DIR__ . '/../includes/header.php';
             </div>
           </div>
 
-          <div style="margin-top:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <div class="form-actions-top">
             <button type="submit" class="btn btn-primary">Save Availability</button>
             <?php if ($editingRec): ?>
               <span class="hint">Last updated for <?= kb_e(kb_format_date($selectedDate)) ?>: <?= kb_e(kb_format_datetime($editingRec['updated_at'])) ?></span>
@@ -182,8 +189,8 @@ require_once __DIR__ . '/../includes/header.php';
       </div>
 
       <!-- 14-day quick calendar -->
-      <div class="card" style="margin-bottom:20px">
-        <h2 style="margin-top:0;font-size:1.2rem">Next 14 Days Quick Calendar (Click Any Day to Edit)</h2>
+      <div class="card card-spaced">
+        <h2 class="card-heading">Next 14 Days Quick Calendar (Click Any Day to Edit)</h2>
         <div class="avail-calendar">
           <?php for ($d = 0; $d < 14; $d++):
               $iso = date('Y-m-d', strtotime("+{$d} days"));
@@ -192,15 +199,15 @@ require_once __DIR__ . '/../includes/header.php';
               $cls = in_array($st, ['available', 'partial', 'not_available'], true) ? $st : '';
               $lbl = match ($st) {
                   'available' => 'Available',
-                  'partial' => 'Partially Available',
-                  'not_available' => 'Not Available',
+                  'partial' => 'Partial',
+                  'not_available' => 'Unavailable',
                   default => 'Unconfirmed',
               };
           ?>
-            <a class="avail-day <?= kb_e($cls) ?>" style="color:inherit;text-decoration:none"
+            <a class="avail-day avail-day-link <?= kb_e($cls) ?>"
                href="<?= kb_e(kb_url('worker/availability.php?edit_date=' . $iso)) ?>">
               <strong><?= kb_e(date('D, d M', strtotime($iso))) ?></strong>
-              <div style="margin-top:4px;font-weight:700"><?= kb_e($lbl) ?></div>
+              <div class="avail-day-status"><?= kb_e($lbl) ?></div>
               <?php if ($r && $r['start_time'] && $r['end_time'] && $st !== 'not_available'): ?>
                 <div class="hint"><?= kb_e(substr($r['start_time'], 0, 5)) ?>–<?= kb_e(substr($r['end_time'], 0, 5)) ?></div>
               <?php endif; ?>
@@ -211,9 +218,9 @@ require_once __DIR__ . '/../includes/header.php';
 
       <!-- Upcoming Scheduled Dates Table -->
       <div class="card">
-        <h2 style="margin-top:0;font-size:1.2rem">Scheduled Availability Entries</h2>
+        <h2 class="card-heading">Scheduled Availability Entries</h2>
         <?php if (empty($upcomingRows)): ?>
-          <p class="hint" style="margin:0">You have no scheduled availability entries from today onwards. Dates without an entry default to unavailable/unconfirmed.</p>
+          <p class="hint no-margin">You have no scheduled availability entries from today onwards. Dates without an entry default to unconfirmed.</p>
         <?php else: ?>
           <div class="table-wrap">
             <table>
@@ -232,18 +239,18 @@ require_once __DIR__ . '/../includes/header.php';
                     <td>
                       <?= ($row['status'] !== 'not_available' && $row['start_time'] && $row['end_time'])
                           ? kb_e(substr($row['start_time'], 0, 5) . ' – ' . substr($row['end_time'], 0, 5))
-                          : '—' ?>
+                          : '&mdash;' ?>
                     </td>
                     <td><?= kb_e(kb_format_wage($row['daily_wage'])) ?></td>
                     <td><?= kb_e((string)($row['note'] ?? '—')) ?></td>
                     <td><?= kb_e(kb_format_datetime($row['updated_at'])) ?></td>
-                    <td style="white-space:nowrap">
+                    <td class="cell-nowrap">
                       <a class="btn btn-outline btn-sm" href="<?= kb_e(kb_url('worker/availability.php?edit_date=' . $row['available_date'])) ?>">Edit</a>
                       <form method="post" action="<?= kb_e(kb_url('worker/availability.php')) ?>" class="inline-form">
                         <?= kb_csrf_field() ?>
                         <input type="hidden" name="action" value="delete">
                         <input type="hidden" name="availability_id" value="<?= (int)$row['id'] ?>">
-                        <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Delete availability for <?= kb_e(kb_format_date($row['available_date'])) ?>?')">Delete</button>
+                        <button type="submit" class="btn btn-danger btn-sm" data-confirm="Delete availability for <?= kb_e(kb_format_date($row['available_date'])) ?>?">Delete</button>
                       </form>
                     </td>
                   </tr>

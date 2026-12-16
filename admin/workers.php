@@ -72,27 +72,30 @@ $workers = $stmt->fetchAll();
 
 $pageTitle = 'Manage Workers';
 $pageCss = 'assets/css/admin.css';
-$pageJs = 'assets/js/dashboard.js';
 require_once __DIR__ . '/../includes/header.php';
 ?>
 
-<section class="section" style="padding-top:28px">
+<section class="section dash-section">
   <div class="container dash-layout">
     <aside class="dash-side" aria-label="Admin navigation">
-      <a href="<?= kb_e(kb_url('admin/dashboard.php')) ?>">Dashboard</a>
-      <a class="active" href="<?= kb_e(kb_url('admin/workers.php')) ?>">Workers</a>
-      <a href="<?= kb_e(kb_url('admin/users.php')) ?>">Users</a>
-      <a href="<?= kb_e(kb_url('admin/categories.php')) ?>">Categories</a>
-      <a href="<?= kb_e(kb_url('admin/reports.php')) ?>">Reports</a>
-      <a href="<?= kb_e(kb_url('admin/settings.php')) ?>">Settings</a>
-      <a href="<?= kb_e(kb_url('admin/admin-logs.php')) ?>">Admin Logs</a>
-      <a href="<?= kb_e(kb_url('logout.php')) ?>">Logout</a>
+      <div class="dash-side-brand">
+        <span class="dash-role-pill">Administrator</span>
+        <strong>Control Panel</strong>
+      </div>
+      <a href="<?= kb_e(kb_url('admin/dashboard.php')) ?>"><?= kb_icon('home', 'ico ico-sm') ?><span>Dashboard</span></a>
+      <a class="active" href="<?= kb_e(kb_url('admin/workers.php')) ?>"><?= kb_icon('hardhat', 'ico ico-sm') ?><span>Workers</span></a>
+      <a href="<?= kb_e(kb_url('admin/users.php')) ?>"><?= kb_icon('users', 'ico ico-sm') ?><span>Users</span></a>
+      <a href="<?= kb_e(kb_url('admin/categories.php')) ?>"><?= kb_icon('grid', 'ico ico-sm') ?><span>Categories</span></a>
+      <a href="<?= kb_e(kb_url('admin/reports.php')) ?>"><?= kb_icon('flag', 'ico ico-sm') ?><span>Reports</span></a>
+      <a href="<?= kb_e(kb_url('admin/settings.php')) ?>"><?= kb_icon('settings', 'ico ico-sm') ?><span>Settings</span></a>
+      <a href="<?= kb_e(kb_url('admin/admin-logs.php')) ?>"><?= kb_icon('history', 'ico ico-sm') ?><span>Admin Logs</span></a>
+      <a class="dash-logout" href="<?= kb_e(kb_url('logout.php')) ?>"><?= kb_icon('logout', 'ico ico-sm') ?><span>Logout</span></a>
     </aside>
 
-    <div>
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px">
-        <h1 style="margin:0">Worker Verification &amp; Moderation</h1>
-        <div style="display:flex;gap:6px;flex-wrap:wrap">
+    <div class="dash-main">
+      <div class="panel-head-wrap admin-page-head">
+        <h1 class="no-margin">Worker Verification &amp; Moderation</h1>
+        <div class="btn-group">
           <a class="btn <?= $statusFilter === '' ? 'btn-primary' : 'btn-outline' ?> btn-sm" href="<?= kb_e(kb_url('admin/workers.php')) ?>">All</a>
           <a class="btn <?= $statusFilter === 'pending' ? 'btn-primary' : 'btn-outline' ?> btn-sm" href="<?= kb_e(kb_url('admin/workers.php?status=pending')) ?>">Pending</a>
           <a class="btn <?= $statusFilter === 'verified' ? 'btn-primary' : 'btn-outline' ?> btn-sm" href="<?= kb_e(kb_url('admin/workers.php?status=verified')) ?>">Verified</a>
@@ -101,7 +104,10 @@ require_once __DIR__ . '/../includes/header.php';
       </div>
 
       <?php if (empty($workers)): ?>
-        <div class="empty-state"><h3>No Worker Records Match</h3></div>
+        <div class="empty-state">
+          <div class="empty-ico" aria-hidden="true"><?= kb_icon('hardhat', 'ico ico-xl') ?></div>
+          <h3>No Worker Records Match</h3>
+        </div>
       <?php else: ?>
         <div class="table-wrap">
           <table>
@@ -122,9 +128,9 @@ require_once __DIR__ . '/../includes/header.php';
                   <td><?= kb_e(kb_format_wage($w['daily_wage'])) ?></td>
                   <td><span class="admin-badge <?= kb_e($w['verification_status']) ?>"><?= kb_e(ucfirst($w['verification_status'])) ?></span></td>
                   <td><span class="admin-badge <?= $w['user_status'] === 'suspended' ? 'suspended' : 'verified' ?>"><?= kb_e(ucfirst($w['user_status'])) ?></span></td>
-                  <td style="white-space:nowrap">
+                  <td class="cell-nowrap">
                     <?php if (empty($w['is_demo']) && $w['verification_status'] !== 'verified'): ?>
-                      <form method="post" class="inline-form" style="display:inline">
+                      <form method="post" class="inline-form">
                         <?= kb_csrf_field() ?>
                         <input type="hidden" name="worker_id" value="<?= (int)$w['id'] ?>">
                         <input type="hidden" name="op" value="verify">
@@ -132,14 +138,14 @@ require_once __DIR__ . '/../includes/header.php';
                       </form>
                     <?php endif; ?>
                     <?php if ($w['verification_status'] !== 'rejected'): ?>
-                      <form method="post" class="inline-form" style="display:inline">
+                      <form method="post" class="inline-form">
                         <?= kb_csrf_field() ?>
                         <input type="hidden" name="worker_id" value="<?= (int)$w['id'] ?>">
                         <input type="hidden" name="op" value="reject">
                         <button type="submit" class="btn btn-outline btn-sm" data-confirm="Reject this worker application?">Reject</button>
                       </form>
                     <?php else: ?>
-                      <form method="post" class="inline-form" style="display:inline">
+                      <form method="post" class="inline-form">
                         <?= kb_csrf_field() ?>
                         <input type="hidden" name="worker_id" value="<?= (int)$w['id'] ?>">
                         <input type="hidden" name="op" value="pending">
@@ -148,14 +154,14 @@ require_once __DIR__ . '/../includes/header.php';
                     <?php endif; ?>
 
                     <?php if ($w['user_status'] === 'active'): ?>
-                      <form method="post" class="inline-form" style="display:inline">
+                      <form method="post" class="inline-form">
                         <?= kb_csrf_field() ?>
                         <input type="hidden" name="worker_id" value="<?= (int)$w['id'] ?>">
                         <input type="hidden" name="op" value="suspend">
                         <button type="submit" class="btn btn-danger btn-sm" data-confirm="Suspend this worker account?">Suspend</button>
                       </form>
                     <?php else: ?>
-                      <form method="post" class="inline-form" style="display:inline">
+                      <form method="post" class="inline-form">
                         <?= kb_csrf_field() ?>
                         <input type="hidden" name="worker_id" value="<?= (int)$w['id'] ?>">
                         <input type="hidden" name="op" value="activate">

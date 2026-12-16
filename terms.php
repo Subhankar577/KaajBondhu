@@ -8,12 +8,17 @@ $pageTitle = 'Terms and Conditions';
 require_once __DIR__ . '/includes/header.php';
 ?>
 
-<section class="section">
-  <div class="container">
-    <div class="card">
-      <h1 style="margin-top:0">Terms &amp; Conditions</h1>
-      <p class="hint">Last updated: <?= date('d F Y') ?></p>
+<section class="page-banner">
+  <div class="container prose-wrap">
+    <span class="eyebrow">Platform Guidelines</span>
+    <h1>Terms &amp; Conditions</h1>
+    <p class="hint">Last updated: <?= date('d F Y') ?></p>
+  </div>
+</section>
 
+<section class="section section-compact-top">
+  <div class="container prose-wrap">
+    <article class="card prose-card">
       <h2>1. Role of KaajBondhu</h2>
       <p>KaajBondhu is an informational discovery platform connecting residents and independent local workers. KaajBondhu does not employ listed workers, guarantee work quality, or process wages/payments in this MVP.</p>
 
@@ -28,7 +33,7 @@ require_once __DIR__ . '/includes/header.php';
 
       <h2>5. Verification Disclaimer</h2>
       <p>An “Admin Verified” badge indicates administrative review of profile details on KaajBondhu only; it does not represent formal trade licensing or criminal background clearance unless explicitly stated in future verified tiers.</p>
-    </div>
+    </article>
   </div>
 </section>
 

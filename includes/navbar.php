@@ -1,39 +1,57 @@
 <?php
-/** KaajBondhu - Navigation bar (included by header.php) */
+/**
+ * KaajBondhu - Navigation Bar (includes/navbar.php)
+ */
 declare(strict_types=1);
-$user = kb_current_user();
-$current = basename($_SERVER['SCRIPT_NAME'] ?? '');
-function kb_nav_active(string $file): string {
-    global $current;
-    return $current === $file ? ' active' : '';
-}
-function kb_nav_current(string $file): string {
-    global $current;
-    return $current === $file ? ' aria-current="page"' : '';
+
+$kbUser = kb_current_user();
+$kbActive = basename($_SERVER['SCRIPT_NAME'] ?? 'index.php');
+
+if (!function_exists('kb_nav_current')) {
+    function kb_nav_current(string $target, string $active): string {
+        return $target === $active ? ' class="active" aria-current="page"' : '';
+    }
 }
 ?>
 <header class="site-header">
-  <div class="container nav-wrap">
-    <a class="brand" href="<?= kb_e(kb_url('index.php')) ?>" aria-label="KaajBondhu home">
-      <span class="brand-mark" aria-hidden="true">K</span>
-      <span class="brand-text">Kaaj<span>Bondhu</span></span>
+  <div class="container nav-inner">
+    <a class="brand" href="<?= kb_e(kb_url('index.php')) ?>">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 10.5L12 3l9 7.5"/>
+          <path d="M5 10v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V10"/>
+          <path d="M9.5 16l2 2 3.5-4"/>
+        </svg>
+      </span>
+      <span class="brand-wordmark">Kaaj<span class="brand-accent">Bondhu</span></span>
     </a>
+
     <button class="nav-toggle" id="navToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mainNav">
-      <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
+      <span class="nav-toggle-open" aria-hidden="true"><?= kb_icon('menu') ?></span>
+      <span class="nav-toggle-close" aria-hidden="true"><?= kb_icon('x') ?></span>
     </button>
-    <nav class="main-nav" id="mainNav" aria-label="Main navigation">
-      <a class="<?= kb_nav_active('index.php') ?>"<?= kb_nav_current('index.php') ?> href="<?= kb_e(kb_url('index.php')) ?>">Home</a>
-      <a class="<?= kb_nav_active('about.php') ?>"<?= kb_nav_current('about.php') ?> href="<?= kb_e(kb_url('about.php')) ?>">About</a>
-      <a class="<?= kb_nav_active('find-worker.php') ?>"<?= kb_nav_current('find-worker.php') ?> href="<?= kb_e(kb_url('find-worker.php')) ?>">Find Workers</a>
-      <a class="<?= kb_nav_active('ai-assistant.php') ?>"<?= kb_nav_current('ai-assistant.php') ?> href="<?= kb_e(kb_url('ai-assistant.php')) ?>">AI Assistant</a>
-      <a class="<?= kb_nav_active('become-worker.php') ?>"<?= kb_nav_current('become-worker.php') ?> href="<?= kb_e(kb_url('become-worker.php')) ?>">Become a Worker</a>
-      <?php if ($user): ?>
-        <a href="<?= kb_e(kb_url(kb_dashboard_url_for_role($user['role']))) ?>">Dashboard</a>
-        <a href="<?= kb_e(kb_url('logout.php')) ?>">Logout</a>
-      <?php else: ?>
-        <a class="<?= kb_nav_active('login.php') ?>"<?= kb_nav_current('login.php') ?> href="<?= kb_e(kb_url('login.php')) ?>">Login</a>
-        <a class="btn btn-primary btn-sm"<?= kb_nav_current('register.php') ?> href="<?= kb_e(kb_url('register.php')) ?>">Register</a>
-      <?php endif; ?>
+
+    <nav class="main-nav" id="mainNav" aria-label="Primary navigation">
+      <div class="nav-links">
+        <a href="<?= kb_e(kb_url('index.php')) ?>"<?= kb_nav_current('index.php', $kbActive) ?>>Home</a>
+        <a href="<?= kb_e(kb_url('find-worker.php')) ?>"<?= kb_nav_current('find-worker.php', $kbActive) ?>>Find Workers</a>
+        <a href="<?= kb_e(kb_url('ai-assistant.php')) ?>"<?= kb_nav_current('ai-assistant.php', $kbActive) ?>>AI Assistant</a>
+        <a href="<?= kb_e(kb_url('about.php')) ?>"<?= kb_nav_current('about.php', $kbActive) ?>>About Us</a>
+        <a href="<?= kb_e(kb_url('become-worker.php')) ?>"<?= kb_nav_current('become-worker.php', $kbActive) ?>>Become a Worker</a>
+      </div>
+
+      <div class="nav-actions">
+        <?php if ($kbUser): ?>
+          <a href="<?= kb_e(kb_url(kb_dashboard_url_for_role($kbUser['role']))) ?>" class="btn btn-primary btn-sm">
+            <?= kb_icon('user', 'ico ico-sm') ?>
+            <span>Dashboard</span>
+          </a>
+          <a href="<?= kb_e(kb_url('logout.php')) ?>" class="btn btn-outline btn-sm">Logout</a>
+        <?php else: ?>
+          <a href="<?= kb_e(kb_url('login.php')) ?>" class="btn btn-outline btn-sm"<?= $kbActive === 'login.php' ? ' aria-current="page"' : '' ?>>Log In</a>
+          <a href="<?= kb_e(kb_url('register.php')) ?>" class="btn btn-primary btn-sm"<?= $kbActive === 'register.php' ? ' aria-current="page"' : '' ?>>Register</a>
+        <?php endif; ?>
+      </div>
     </nav>
   </div>
 </header>

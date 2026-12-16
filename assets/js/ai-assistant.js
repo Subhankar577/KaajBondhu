@@ -1,4 +1,4 @@
-/* KaajBondhu - AI Assistant Frontend Logic */
+/* KaajBondhu — AI Assistant Frontend Logic (zero inline styles) */
 (function () {
   var chatForm = document.getElementById('aiChatForm');
   var chatMessages = document.getElementById('chatMessages');
@@ -29,7 +29,7 @@
 
   function resetPreview() {
     if (imageInput) imageInput.value = '';
-    if (imagePreviewWrap) imagePreviewWrap.style.display = 'none';
+    if (imagePreviewWrap) imagePreviewWrap.classList.remove('is-open');
     if (imagePreviewEl) imagePreviewEl.removeAttribute('src');
     if (imagePreviewName) imagePreviewName.textContent = '';
   }
@@ -53,15 +53,13 @@
       reader.onload = function (ev) {
         if (imagePreviewEl) imagePreviewEl.src = ev.target.result;
         if (imagePreviewName) imagePreviewName.textContent = f.name + ' (' + Math.round(f.size / 1024) + ' KB)';
-        if (imagePreviewWrap) imagePreviewWrap.style.display = 'flex';
+        if (imagePreviewWrap) imagePreviewWrap.classList.add('is-open');
       };
       reader.readAsDataURL(f);
     });
   }
 
-  if (removeImgBtn) {
-    removeImgBtn.addEventListener('click', resetPreview);
-  }
+  if (removeImgBtn) removeImgBtn.addEventListener('click', resetPreview);
 
   document.querySelectorAll('[data-suggest]').forEach(function (chip) {
     chip.addEventListener('click', function () {
@@ -131,8 +129,7 @@
 
     if (payload.configured === false) {
       var notice = document.createElement('div');
-      notice.className = 'alert alert-info';
-      notice.style.margin = '0 0 8px 0';
+      notice.className = 'alert alert-info ai-notice';
       notice.textContent = payload.config_notice || 'AI API is not configured on this server. No live AI response was generated.';
       box.appendChild(notice);
     }
@@ -147,7 +144,7 @@
       var warn = document.createElement('div');
       warn.className = 'safety-box';
       var strong = document.createElement('strong');
-      strong.textContent = '⚠ Safety Precaution: ';
+      strong.textContent = 'Safety Precaution: ';
       warn.appendChild(strong);
       warn.appendChild(document.createTextNode(payload.safety_warning));
       box.appendChild(warn);
@@ -157,8 +154,7 @@
       var cta = document.createElement('div');
       cta.className = 'ai-cta';
       var heading = document.createElement('div');
-      heading.style.fontWeight = '700';
-      heading.style.marginBottom = '6px';
+      heading.className = 'ai-cta-title';
       heading.textContent = payload.professional_help ? 'Need Professional Help?' : 'Browse Local Workers:';
       var btn = document.createElement('a');
       btn.className = 'btn btn-primary btn-sm';
@@ -192,15 +188,9 @@
     var fd = new FormData();
     fd.append('message', text);
     fd.append('csrf_token', csrfToken);
-    if (locationInput && locationInput.value.trim()) {
-      fd.append('location', locationInput.value.trim());
-    }
-    if (conversationIdInput && conversationIdInput.value) {
-      fd.append('conversation_id', conversationIdInput.value);
-    }
-    if (file) {
-      fd.append('problem_image', file);
-    }
+    if (locationInput && locationInput.value.trim()) fd.append('location', locationInput.value.trim());
+    if (conversationIdInput && conversationIdInput.value) fd.append('conversation_id', conversationIdInput.value);
+    if (file) fd.append('problem_image', file);
 
     if (messageInput) messageInput.value = '';
     resetPreview();

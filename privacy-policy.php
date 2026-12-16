@@ -8,12 +8,17 @@ $pageTitle = 'Privacy Policy';
 require_once __DIR__ . '/includes/header.php';
 ?>
 
-<section class="section">
-  <div class="container">
-    <div class="card">
-      <h1 style="margin-top:0">Privacy Policy</h1>
-      <p class="hint">Last updated: <?= date('d F Y') ?></p>
+<section class="page-banner">
+  <div class="container prose-wrap">
+    <span class="eyebrow">Trust &amp; Data Protection</span>
+    <h1>Privacy Policy</h1>
+    <p class="hint">Last updated: <?= date('d F Y') ?></p>
+  </div>
+</section>
 
+<section class="section section-compact-top">
+  <div class="container prose-wrap">
+    <article class="card prose-card">
       <h2>1. Information We Collect</h2>
       <p>KaajBondhu collects only the minimum information required to connect residents with local workers:</p>
       <ul>
@@ -35,11 +40,11 @@ require_once __DIR__ . '/includes/header.php';
       <p>When AI functionality is enabled on the server, problem descriptions and attached photos are transmitted over HTTPS to the configured AI provider solely to generate initial guidance and identify a service category. Do not upload photos containing sensitive personal documents or faces.</p>
 
       <h2>4. Verification &amp; Demo Profiles</h2>
-      <p>Admin verification checks basic profile completeness and community reports—it does not constitute a government police or background check. Any fictional profiles used during competition demonstrations are clearly marked <em>“Fictional Demo Profile – Not a Real Service Provider”</em>.</p>
+      <p>Admin verification checks basic profile completeness and community reports—it does not constitute a government police or background check. Any fictional profiles used during competition demonstrations are clearly marked <em>“Fictional Demo Profile &ndash; Not a Real Service Provider”</em>.</p>
 
       <h2>5. Security &amp; Your Choices</h2>
       <p>We protect accounts using password hashing, prepared SQL statements, CSRF tokens, upload MIME validation, and access controls. You may update your profile or visibility settings at any time from your dashboard, or contact us via <a href="<?= kb_e(kb_url('contact.php')) ?>">Contact Us</a> to request account removal.</p>
-    </div>
+    </article>
   </div>
 </section>
 
