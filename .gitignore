@@ -1,0 +1,11 @@
+# KaajBondhu - Git Ignore
+config/ai-config.php
+config/database.php
+logs/*.log
+uploads/worker-photos/*
+!uploads/worker-photos/.gitkeep
+uploads/problem-images/*
+!uploads/problem-images/.gitkeep
+.DS_Store
+Thumbs.db
+*.zip
