@@ -34,51 +34,80 @@ require_once __DIR__ . '/includes/header.php';
 $supportEmail = kb_setting('contact_email', 'support@kaajbondhu.example');
 ?>
 
-<section class="section">
+<section class="page-banner">
   <div class="container">
-    <div class="grid grid-2">
-      <div class="card">
-        <h1 style="margin-top:0">Contact KaajBondhu</h1>
-        <p class="hint">Have questions about worker registration, community partnerships in Paschim Medinipur, or platform safety? Reach out to our team.</p>
+    <span class="eyebrow">Get In Touch</span>
+    <h1>Contact KaajBondhu</h1>
+    <p class="hint page-subtitle">Questions about worker registration, community partnerships in Paschim Medinipur, or platform safety? Send us a message.</p>
+  </div>
+</section>
 
-        <h3>Pilot Coordination</h3>
-        <p>Debra &amp; nearby villages<br>Paschim Medinipur, West Bengal, India</p>
-
-        <h3>Support Email</h3>
-        <p><?= kb_e($supportEmail) ?></p>
-
-        <h3>Reporting a Profile?</h3>
-        <p class="hint">To report a specific worker profile, open that worker's page and use the <strong>Report Profile</strong> form so administrators receive the exact profile reference.</p>
+<section class="section section-compact-top">
+  <div class="container">
+    <div class="contact-layout">
+      <div class="contact-info-stack">
+        <div class="card contact-info-card">
+          <div class="feature-ico" aria-hidden="true"><?= kb_icon('pin', 'ico') ?></div>
+          <div>
+            <h2>Pilot Coordination</h2>
+            <p class="hint">Debra &amp; nearby villages<br>Paschim Medinipur, West Bengal, India</p>
+          </div>
+        </div>
+        <div class="card contact-info-card">
+          <div class="feature-ico" aria-hidden="true"><?= kb_icon('mail', 'ico') ?></div>
+          <div>
+            <h2>Support Email</h2>
+            <p class="hint"><?= kb_e($supportEmail) ?></p>
+          </div>
+        </div>
+        <div class="card contact-info-card">
+          <div class="feature-ico" aria-hidden="true"><?= kb_icon('flag', 'ico') ?></div>
+          <div>
+            <h2>Reporting a Profile?</h2>
+            <p class="hint">Open the worker's profile page and use the <strong>Report Profile</strong> form so administrators receive the exact profile reference.</p>
+          </div>
+        </div>
       </div>
 
       <div class="card">
-        <h2 style="margin-top:0">Send Us a Message</h2>
+        <h2 class="card-heading">Send Us a Message</h2>
         <?php if ($submitted): ?>
-          <div class="alert alert-success">Thank you! Your message has been recorded and our team will review it shortly.</div>
+          <div class="alert alert-success" role="status">
+            <span class="alert-ico" aria-hidden="true"><?= kb_icon('check-circle', 'ico') ?></span>
+            <div class="alert-body">Thank you! Your message has been recorded and our team will review it shortly.</div>
+          </div>
         <?php endif; ?>
         <?php if ($error): ?>
-          <div class="alert alert-error"><?= kb_e($error) ?></div>
+          <div class="alert alert-error" role="alert">
+            <span class="alert-ico" aria-hidden="true"><?= kb_icon('alert', 'ico') ?></span>
+            <div class="alert-body"><?= kb_e($error) ?></div>
+          </div>
         <?php endif; ?>
 
-        <form method="post" action="<?= kb_e(kb_url('contact.php')) ?>">
+        <form method="post" action="<?= kb_e(kb_url('contact.php')) ?>" data-submit-once="true">
           <?= kb_csrf_field() ?>
-          <div class="field" style="margin-bottom:12px">
-            <label for="c_name">Your Name *</label>
-            <input type="text" id="c_name" name="name" required maxlength="120" value="<?= kb_e($old['name']) ?>">
+          <div class="form-grid-2">
+            <div class="field field-spaced">
+              <label for="c_name">Your Name *</label>
+              <input type="text" id="c_name" name="name" required maxlength="120" value="<?= kb_e($old['name']) ?>">
+            </div>
+            <div class="field field-spaced">
+              <label for="c_contact">Mobile Number or Email *</label>
+              <input type="text" id="c_contact" name="contact" required maxlength="120" value="<?= kb_e($old['contact']) ?>">
+            </div>
           </div>
-          <div class="field" style="margin-bottom:12px">
-            <label for="c_contact">Mobile Number or Email *</label>
-            <input type="text" id="c_contact" name="contact" required maxlength="120" value="<?= kb_e($old['contact']) ?>">
-          </div>
-          <div class="field" style="margin-bottom:12px">
+          <div class="field field-spaced">
             <label for="c_sub">Subject</label>
             <input type="text" id="c_sub" name="subject" maxlength="150" value="<?= kb_e($old['subject']) ?>">
           </div>
-          <div class="field" style="margin-bottom:16px">
+          <div class="field field-spaced">
             <label for="c_msg">Message *</label>
-            <textarea id="c_msg" name="message" rows="4" required minlength="10" maxlength="2000"><?= kb_e($old['message']) ?></textarea>
+            <textarea id="c_msg" name="message" rows="5" required minlength="10" maxlength="2000"><?= kb_e($old['message']) ?></textarea>
           </div>
-          <button type="submit" class="btn btn-primary">Send Message</button>
+          <button type="submit" class="btn btn-primary">
+            <span>Send Message</span>
+            <?= kb_icon('send', 'ico ico-xs') ?>
+          </button>
         </form>
       </div>
     </div>

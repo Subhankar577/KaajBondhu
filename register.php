@@ -53,51 +53,82 @@ $pageTitle = 'Create User Account';
 require_once __DIR__ . '/includes/header.php';
 ?>
 
-<section class="section">
+<section class="section auth-section">
   <div class="container">
-    <div class="form-card" style="max-width:520px">
-      <h1 style="margin-top:0">Create a Resident / User Account</h1>
-      <p class="hint">Save trusted local workers, track AI conversations, and send contact requests.</p>
+    <div class="auth-shell">
+      <div class="auth-media">
+        <img src="<?= kb_e(kb_url('assets/images/auth-community.jpg')) ?>"
+             width="720" height="894"
+             loading="eager"
+             decoding="async"
+             alt="Smiling local family outside their home in rural Bengal daylight">
+        <div class="auth-media-caption">
+          <span class="auth-eyebrow">Free Resident Account</span>
+          <h2>Find trusted help with confidence</h2>
+          <p>Save skilled workers near your village, send privacy-safe contact requests, and revisit past AI guidance whenever you need it.</p>
+        </div>
+      </div>
 
-      <?php if (!empty($errors)): ?>
-        <div class="alert alert-error">
-          <ul style="margin:0;padding-left:18px">
-            <?php foreach ($errors as $er): ?><li><?= kb_e($er) ?></li><?php endforeach; ?>
-          </ul>
-        </div>
-      <?php endif; ?>
+      <div class="auth-card">
+        <span class="eyebrow">Join KaajBondhu</span>
+        <h1>Create a Resident Account</h1>
+        <p class="hint">Free forever for households, farmers, and small shops.</p>
 
-      <form method="post" action="<?= kb_e(kb_url('register.php')) ?>">
-        <?= kb_csrf_field() ?>
-        <div class="field" style="margin-bottom:14px">
-          <label for="u_name">Full Name *</label>
-          <input type="text" id="u_name" name="name" required maxlength="120" value="<?= kb_e($old['name']) ?>">
-        </div>
-        <div class="field" style="margin-bottom:14px">
-          <label for="u_mobile">Mobile Number (10-digit Indian) *</label>
-          <input type="tel" id="u_mobile" name="mobile" required maxlength="14" inputmode="numeric" placeholder="98XXXXXXXX" value="<?= kb_e($old['mobile']) ?>">
-        </div>
-        <div class="field" style="margin-bottom:14px">
-          <label for="u_email">Email Address (Optional)</label>
-          <input type="email" id="u_email" name="email" maxlength="190" value="<?= kb_e($old['email']) ?>">
-        </div>
-        <div class="form-grid" style="margin-bottom:18px">
-          <div class="field">
-            <label for="u_pw">Password *</label>
-            <input type="password" id="u_pw" name="password" required minlength="8" autocomplete="new-password">
+        <?php if (!empty($errors)): ?>
+          <div class="alert alert-error" role="alert">
+            <span class="alert-ico" aria-hidden="true"><?= kb_icon('alert', 'ico') ?></span>
+            <div class="alert-body">
+              <ul class="alert-list">
+                <?php foreach ($errors as $er): ?><li><?= kb_e($er) ?></li><?php endforeach; ?>
+              </ul>
+            </div>
           </div>
-          <div class="field">
-            <label for="u_pw2">Confirm Password *</label>
-            <input type="password" id="u_pw2" name="password_confirm" required minlength="8" autocomplete="new-password">
-          </div>
-        </div>
-        <button type="submit" class="btn btn-primary btn-block">Create Account</button>
-      </form>
+        <?php endif; ?>
 
-      <p class="hint" style="text-align:center;margin-top:16px">
-        Want to offer skilled or daily-wage work instead? <a href="<?= kb_e(kb_url('become-worker.php')) ?>">Register as a Worker</a><br>
-        Already registered? <a href="<?= kb_e(kb_url('login.php')) ?>">Log In</a>
-      </p>
+        <form method="post" action="<?= kb_e(kb_url('register.php')) ?>" data-submit-once="true">
+          <?= kb_csrf_field() ?>
+          <div class="field field-spaced">
+            <label for="u_name">Full Name *</label>
+            <input type="text" id="u_name" name="name" required maxlength="120" value="<?= kb_e($old['name']) ?>" placeholder="Enter your full name">
+          </div>
+          <div class="field field-spaced">
+            <label for="u_mobile">Mobile Number (10-digit Indian) *</label>
+            <input type="tel" id="u_mobile" name="mobile" required maxlength="14" inputmode="numeric" placeholder="98XXXXXXXX" value="<?= kb_e($old['mobile']) ?>">
+          </div>
+          <div class="field field-spaced">
+            <label for="u_email">Email Address (Optional)</label>
+            <input type="email" id="u_email" name="email" maxlength="190" value="<?= kb_e($old['email']) ?>" placeholder="you@example.com">
+          </div>
+          <div class="form-grid-2 field-spaced-lg">
+            <div class="field">
+              <label for="u_pw">Password *</label>
+              <div class="pw-wrap">
+                <input type="password" id="u_pw" name="password" required minlength="8" autocomplete="new-password" placeholder="Min 8 chars">
+                <button type="button" class="pw-toggle" data-pw-toggle="u_pw" aria-label="Show password" aria-pressed="false">
+                  <?= kb_icon('eye', 'ico ico-sm') ?>
+                </button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="u_pw2">Confirm Password *</label>
+              <div class="pw-wrap">
+                <input type="password" id="u_pw2" name="password_confirm" required minlength="8" autocomplete="new-password" placeholder="Re-enter">
+                <button type="button" class="pw-toggle" data-pw-toggle="u_pw2" aria-label="Show password" aria-pressed="false">
+                  <?= kb_icon('eye', 'ico ico-sm') ?>
+                </button>
+              </div>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block btn-lg">Create Account</button>
+        </form>
+
+        <div class="auth-footer-links">
+          <p class="hint">
+            Want to offer skilled or daily-wage work? <a href="<?= kb_e(kb_url('become-worker.php')) ?>">Register as a Worker</a><br>
+            Already registered? <a href="<?= kb_e(kb_url('login.php')) ?>">Log In</a>
+          </p>
+        </div>
+      </div>
     </div>
   </div>
 </section>

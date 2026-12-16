@@ -1,0 +1,14 @@
+import { chromium as pw } from 'playwright-core';
+import chromium from '@sparticuz/chromium';
+const [route, out, wStr, hStr] = process.argv.slice(2);
+const w = parseInt(wStr||'390'), h = parseInt(hStr||'844');
+const browser = await pw.launch({ executablePath: await chromium.executablePath(), args: chromium.args, headless: true });
+const page = await browser.newPage({ viewport:{width:w,height:h}, deviceScaleFactor:2 });
+const errs=[];
+page.on('console', m=>{ if(m.type()==='error') errs.push(m.text().slice(0,150)); });
+page.on('pageerror', e=>errs.push('PAGEERROR '+String(e).slice(0,150)));
+const resp = await page.goto('http://127.0.0.1:8080'+route, {waitUntil:'networkidle', timeout:30000});
+const m = await page.evaluate(()=>({overflow:Math.max(0,document.documentElement.scrollWidth-document.documentElement.clientWidth)}));
+await page.screenshot({path:out, fullPage:true});
+console.log(JSON.stringify({status:resp.status(), overflow:m.overflow, errors:errs}));
+await browser.close();

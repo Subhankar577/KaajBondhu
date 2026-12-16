@@ -1,6 +1,6 @@
 # AI assistant design — safe data contract and boundaries
 
-**Status:** design proposal only. No model/provider change, prompt change or AI feature is authorized by this document. The current repo contains an AI helper/API/config surface; Phase 0 must audit its actual code and data handling before reuse.
+**Status:** design proposal only. No model/provider change, prompt change or AI feature is authorized by this document. **Update 2026-12-16:** the owner directed the provider to be the **Google Gemini API**; the concrete integration design (endpoint, auth, structured output, safety settings, fallbacks) is specified in `docs/phases/07-ai-assistant.md` and remains unauthorized until that phase is approved — this document's data contract still governs. The current repo contains an AI helper/API/config surface; Phase 0 must audit its actual code and data handling before reuse.
 
 ## 1. Intended job
 

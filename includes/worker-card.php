@@ -1,57 +1,110 @@
 <?php
-/** KaajBondhu - Reusable worker card. Expects $worker array. */
+/**
+ * KaajBondhu - Flat Utility Worker Card (includes/worker-card.php)
+ * Zero nested boxes: crisp hairline hierarchy inspired by modern service marketplaces.
+ */
 declare(strict_types=1);
-$w = $worker;
-$isDemo = kb_is_demo_worker($w);
-$verified = !$isDemo && (($w['verification_status'] ?? '') === 'verified');
-$avail = $w['avail_status'] ?? null;
-$availLabel = match ($avail) {
-    'available' => 'Available',
-    'partial' => 'Partially Available',
-    'not_available' => 'Not Available',
-    default => 'Availability not confirmed',
-};
-$availClass = match ($avail) {
-    'available' => 'ok',
-    'partial' => 'warn',
-    default => 'muted',
-};
-$wage = $w['avail_wage'] ?? ($w['daily_wage'] ?? null);
-$catLabel = $w['category_name'] ?? 'General Services';
-if (($w['category_slug'] ?? '') === 'other' && !empty($w['other_category'])) {
-    $catLabel .= ' (' . $w['other_category'] . ')';
+
+$wId = (int)$worker['id'];
+$wName = (string)($worker['user_name'] ?? 'Local Worker');
+$wSlug = (string)($worker['category_slug'] ?? 'other');
+$wCat = (string)($worker['category_name'] ?? 'Local Service');
+if ($wSlug === 'other' && !empty($worker['other_category'])) {
+    $wCat .= ' (' . $worker['other_category'] . ')';
 }
-$lastUpdated = $w['avail_updated_at'] ?? ($w['updated_at'] ?? null);
+$wLoc = kb_location_label($worker);
+$wPin = (string)($worker['pin_code'] ?? '');
+$wExp = (int)($worker['experience'] ?? 0);
+$wWage = $worker['avail_wage'] ?? $worker['daily_wage'] ?? null;
+$wHasPhoto = !empty($worker['profile_photo']);
+$wPhoto = kb_worker_photo_url($worker['profile_photo'] ?? null);
+$wDemo = kb_is_demo_worker($worker);
+$wVer = (string)($worker['verification_status'] ?? 'pending');
+$wAvail = (string)($worker['avail_status'] ?? '');
+$wAvailDate = (string)($worker['avail_date'] ?? kb_today());
+$wStart = $worker['start_time'] ?? null;
+$wEnd = $worker['end_time'] ?? null;
+$wUpdated = $worker['avail_updated_at'] ?? $worker['updated_at'] ?? null;
+$wTheme = kb_cat_theme_class($wSlug);
+
+$availClass = 'avail-muted';
+$availText = 'Not confirmed';
+if ($wAvail === 'available') {
+    $availClass = 'avail-ok';
+    $availText = 'Available';
+} elseif ($wAvail === 'partial') {
+    $availClass = 'avail-warn';
+    $availText = 'Partial';
+} elseif ($wAvail === 'not_available') {
+    $availClass = 'avail-off';
+    $availText = 'Unavailable';
+}
+$wHours = ($wStart && $wEnd && $wAvail !== 'not_available')
+    ? substr((string)$wStart, 0, 5) . '–' . substr((string)$wEnd, 0, 5)
+    : '';
+$wWageRaw = kb_format_wage($wWage);
+$wWageMain = preg_replace('/\s*\/\s*day$/i', '', $wWageRaw) ?: $wWageRaw;
+$wWageUnit = preg_match('/\/\s*day$/i', $wWageRaw) ? '/day' : '';
 ?>
 <article class="worker-card">
   <div class="worker-card-top">
-    <img src="<?= kb_e(kb_worker_photo_url($w['profile_photo'] ?? null)) ?>" alt="Profile photo of <?= kb_e($w['user_name'] ?? 'worker') ?>" loading="lazy" class="worker-photo">
+    <?php if ($wHasPhoto): ?>
+      <img src="<?= kb_e($wPhoto) ?>" width="48" height="48" alt="Profile photo of <?= kb_e($wName) ?>" loading="lazy" class="worker-photo">
+    <?php else: ?>
+      <div class="worker-initials <?= kb_e($wTheme) ?>" aria-hidden="true"><?= kb_e(kb_initials($wName)) ?></div>
+    <?php endif; ?>
+
     <div class="worker-head">
-      <h3><?= kb_e($w['user_name'] ?? 'Worker') ?></h3>
-      <p class="worker-cat"><?= kb_e($catLabel) ?></p>
-      <p class="worker-loc"><?= kb_e(kb_location_label($w)) ?><?= !empty($w['pin_code']) ? ' · PIN ' . kb_e($w['pin_code']) : '' ?></p>
+      <h3><a href="<?= kb_e(kb_url('worker-details.php?id=' . $wId)) ?>"><?= kb_e($wName) ?></a></h3>
+      <p class="worker-cat">
+        <span><?= kb_e($wCat) ?></span>
+        <?php if ($wExp > 0): ?>
+          <span class="worker-sep" aria-hidden="true">&middot;</span>
+          <span><?= $wExp ?> <?= $wExp === 1 ? 'yr exp' : 'yrs exp' ?></span>
+        <?php endif; ?>
+      </p>
     </div>
-    <span class="badge <?= $verified ? 'badge-verified' : 'badge-pending' ?>">
-      <?= $verified ? '✓ Verified' : ($isDemo ? 'Demo Profile' : 'Unverified') ?>
-    </span>
+
+    <div class="worker-price" aria-label="Expected daily wage">
+      <span class="worker-price-val"><?= kb_e($wWageMain) ?></span>
+      <?php if ($wWageUnit !== ''): ?>
+        <span class="worker-price-unit"><?= kb_e($wWageUnit) ?></span>
+      <?php endif; ?>
+    </div>
   </div>
-  <?php if ($isDemo): ?>
-    <p class="demo-label">Fictional Demo Profile – Not a Real Service Provider</p>
+
+  <div class="worker-status-line">
+    <span class="avail-pill <?= kb_e($availClass) ?>">
+      <span class="avail-dot" aria-hidden="true"></span>
+      <span><?= kb_e($availText) ?></span>
+    </span>
+    <?php if ($wHours !== ''): ?>
+      <span class="worker-time"><?= kb_e($wHours) ?></span>
+    <?php elseif ($wAvail !== ''): ?>
+      <span class="worker-time"><?= kb_e(kb_format_date($wAvailDate)) ?></span>
+    <?php endif; ?>
+    <?php if ($wDemo): ?>
+      <span class="badge badge-demo">Demo</span>
+    <?php elseif ($wVer === 'verified'): ?>
+      <span class="badge badge-verified"><?= kb_icon('check', 'ico ico-xs') ?> Verified</span>
+    <?php elseif ($wVer === 'pending'): ?>
+      <span class="badge badge-pending">Pending</span>
+    <?php endif; ?>
+  </div>
+
+  <p class="worker-loc">
+    <?= kb_icon('pin', 'ico ico-xs') ?>
+    <span><?= kb_e($wLoc) ?><?= $wPin !== '' ? ' &middot; ' . kb_e($wPin) : '' ?></span>
+  </p>
+
+  <?php if ($wDemo): ?>
+    <p class="demo-inline-note">Fictional demo profile &ndash; not a real service provider</p>
+  <?php elseif ($wUpdated): ?>
+    <p class="worker-updated">Updated <?= kb_e(kb_format_datetime($wUpdated)) ?></p>
   <?php endif; ?>
-  <ul class="worker-meta">
-    <li><strong>Experience:</strong> <?= (int)($w['experience'] ?? 0) ?> yr<?= (int)($w['experience'] ?? 0) === 1 ? '' : 's' ?></li>
-    <li><strong>Expected wage:</strong> <?= kb_e(kb_format_wage($wage)) ?></li>
-    <li><strong>Availability:</strong> <span class="avail avail-<?= $availClass ?>"><?= kb_e($availLabel) ?></span>
-      <?php if (!empty($w['avail_date'])): ?> (<?= kb_e(kb_format_date($w['avail_date'])) ?>)<?php endif; ?></li>
-    <?php if (($avail === 'available' || $avail === 'partial') && (!empty($w['start_time']) || !empty($w['end_time']))): ?>
-      <li><strong>Hours:</strong> <?= kb_e(substr((string)$w['start_time'], 0, 5)) ?> – <?= kb_e(substr((string)$w['end_time'], 0, 5)) ?></li>
-    <?php endif; ?>
-    <?php if ($lastUpdated): ?>
-      <li class="hint">Updated: <?= kb_e(kb_format_datetime($lastUpdated)) ?></li>
-    <?php endif; ?>
-  </ul>
+
   <div class="card-actions">
-    <a class="btn btn-primary btn-sm" href="<?= kb_e(kb_url('worker-details.php?id=' . (int)$w['id'])) ?>">View Profile</a>
-    <a class="btn btn-outline btn-sm" href="<?= kb_e(kb_url('worker-details.php?id=' . (int)$w['id'] . '#contact')) ?>">Contact Worker</a>
+    <a class="btn btn-primary btn-sm" href="<?= kb_e(kb_url('worker-details.php?id=' . $wId)) ?>">View profile</a>
+    <a class="btn btn-outline btn-sm" href="<?= kb_e(kb_url('worker-details.php?id=' . $wId . '#contact')) ?>">Contact</a>
   </div>
 </article>

@@ -67,9 +67,15 @@ function kb_require_role(array $roles, string $redirect = 'login.php'): void {
         $dashUrl = htmlspecialchars(kb_url(kb_dashboard_url_for_role($u['role'])), ENT_QUOTES, 'UTF-8');
         $homeUrl = htmlspecialchars(kb_url('index.php'), ENT_QUOTES, 'UTF-8');
         echo '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unauthorized Access | KaajBondhu</title>'
-           . '<style>body{margin:0;font-family:system-ui,sans-serif;background:#F8FAFC;color:#172B26;display:grid;place-items:center;min-height:100vh;padding:20px}.box{background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:32px;max-width:480px;text-align:center;box-shadow:0 4px 18px rgba(23,43,38,.08)}a.btn{display:inline-block;margin:8px 6px 0;padding:10px 18px;border-radius:10px;background:#176B55;color:#fff;text-decoration:none;font-weight:700}</style></head>'
-           . '<body><div class="box"><h1>403 – Unauthorized Access</h1><p>Your account does not have permission to access this section.</p>'
-           . '<a class="btn" href="' . $dashUrl . '">Go to Your Dashboard</a> <a class="btn" style="background:#64748B" href="' . $homeUrl . '">Home</a></div></body></html>';
+           . '<style>body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#F8F7F2;color:#202B27;display:grid;place-items:center;min-height:100vh;padding:20px}'
+           . '.box{background:#fff;border:1px solid #E5E8E3;border-radius:18px;padding:36px 28px;max-width:480px;text-align:center;box-shadow:0 12px 32px rgba(7,61,44,.08)}'
+           . '.kicker{display:inline-block;padding:4px 12px;border-radius:999px;background:#FDF5E3;color:#8A5208;font-size:.78rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin-bottom:10px}'
+           . 'h1{margin:4px 0 10px;font-size:1.55rem;color:#073D2C}p{margin:0 0 22px;color:#505C56;line-height:1.55}'
+           . '.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}'
+           . 'a.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:12px;background:#145C43;color:#fff;text-decoration:none;font-weight:700;font-size:.94rem}'
+           . 'a.btn-alt{background:#fff;color:#145C43;border:1.5px solid #145C43}</style></head>'
+           . '<body><div class="box"><span class="kicker">Error 403</span><h1>Unauthorized Access</h1><p>Your account does not have permission to access this section.</p>'
+           . '<div class="actions"><a class="btn" href="' . $dashUrl . '">Go to Your Dashboard</a><a class="btn btn-alt" href="' . $homeUrl . '">Back Home</a></div></div></body></html>';
         exit;
     }
 }

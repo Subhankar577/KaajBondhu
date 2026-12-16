@@ -15,8 +15,8 @@ $prefillLocation = kb_clean((string)($_GET['location'] ?? ''), 120);
 
 $suggestedQuestions = [
     'My bathroom tap is leaking.',
-    'My bulb is not working.',
     'My ceiling fan has stopped.',
+    'My electric switch is not working.',
     'I need a plumber.',
     'I need an electrician.',
     'My door is damaged.',
@@ -24,31 +24,43 @@ $suggestedQuestions = [
 ];
 ?>
 
-<section class="section" style="padding-top:32px">
+<section class="section section-compact-top">
   <div class="container">
-    <div class="section-title" style="margin-bottom:18px">
-      <h1 style="margin:0">KaajBondhu AI Assistant</h1>
-      <p>Describe an everyday household or repair problem (or attach a photo) to receive safe initial precautions and connect with the right local worker.</p>
+    <div class="ai-header-card">
+      <img src="<?= kb_e(kb_url('assets/images/ai-mascot.jpg')) ?>"
+           width="420" height="420"
+           loading="eager"
+           decoding="async"
+           class="ai-mascot-img"
+           alt="Friendly KaajBondhu AI helper illustration">
+      <div class="ai-header-copy">
+        <span class="eyebrow">Instant Guidance &amp; Safety Steps</span>
+        <h1>KaajBondhu AI Assistant</h1>
+        <p class="hint">Describe an everyday household or repair problem in English or Bengali—or attach a photo—to receive safe initial precautions and connect with the right local worker.</p>
+      </div>
     </div>
 
     <?php if (!$aiConfigured): ?>
-      <div class="alert alert-info" style="max-width:860px;margin:0 auto 16px">
-        <strong>AI Configuration Notice:</strong> No OpenAI API key is currently set in <code>config/ai-config.php</code> (or <code>KB_AI_API_KEY</code>). Live AI generation and photo vision analysis are inactive until configured, though safety alerts and category worker matching remain available.
+      <div class="alert alert-info ai-config-banner" role="status">
+        <span class="alert-ico" aria-hidden="true"><?= kb_icon('info', 'ico') ?></span>
+        <div class="alert-body">
+          <strong>AI Configuration Notice:</strong> No OpenAI API key is currently set in <code>config/ai-config.php</code> (or <code>KB_AI_API_KEY</code>). Live AI generation and photo vision analysis are inactive until configured, though safety alerts and category worker matching remain available.
+        </div>
       </div>
     <?php endif; ?>
 
     <div class="chat-shell">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:12px 18px;border-bottom:1px solid var(--border);background:#fff">
-        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-          <label for="aiLocationInput" style="font-size:.88rem">Your Village / PIN (optional):</label>
-          <input type="text" id="aiLocationInput" value="<?= kb_e($prefillLocation) ?>" placeholder="e.g. Debra or 721126" style="width:210px;padding:7px 10px;font-size:.9rem">
+      <div class="chat-topbar">
+        <div class="chat-loc-field">
+          <label for="aiLocationInput"><?= kb_icon('pin', 'ico ico-xs') ?> Your Village / PIN (optional)</label>
+          <input type="text" id="aiLocationInput" value="<?= kb_e($prefillLocation) ?>" placeholder="e.g. Debra or 721126">
         </div>
         <button type="button" id="clearChatBtn" class="btn btn-outline btn-sm">Clear Conversation</button>
       </div>
 
       <div class="chat-messages" id="chatMessages" aria-live="polite">
         <div class="msg msg-ai">
-          <div>Namaskar! Describe your household or local repair problem in simple words (English or Bengali), or attach a clear photograph of the issue. I will share safe initial precautions and direct you to relevant available workers.</div>
+          <div>Namaskar! Describe your household or local repair problem and I'll help you understand possible solutions and find the right professional.</div>
           <span class="msg-time"><?= date('h:i A') ?></span>
         </div>
       </div>
@@ -61,7 +73,7 @@ $suggestedQuestions = [
 
       <div class="img-preview" id="imgPreviewWrap">
         <img id="imgPreviewEl" alt="Selected problem preview">
-        <span id="imgPreviewName" class="hint" style="flex:1"></span>
+        <span id="imgPreviewName" class="hint img-preview-name"></span>
         <button type="button" id="removeImgBtn" class="btn btn-outline btn-sm">Remove Photo</button>
       </div>
 
@@ -69,20 +81,25 @@ $suggestedQuestions = [
         <?= kb_csrf_field() ?>
         <input type="hidden" id="aiConversationId" name="conversation_id" value="">
 
-        <label for="aiImageInput" class="btn btn-outline btn-sm" style="cursor:pointer;margin:0" title="Attach problem photo (JPG, PNG, WebP up to 2 MB)">
-          📷 Photo
+        <label for="aiImageInput" class="btn btn-outline btn-sm chat-upload-btn" title="Attach problem photo (JPG, PNG, WebP up to 2 MB)">
+          <?= kb_icon('camera', 'ico ico-xs') ?>
+          <span>Photo</span>
         </label>
         <input type="file" id="aiImageInput" name="problem_image" accept="image/jpeg,image/png,image/webp" class="sr-only">
 
         <label class="sr-only" for="aiMessageInput">Describe your problem</label>
         <input type="text" id="aiMessageInput" name="message" maxlength="2000" placeholder="Type your problem here (e.g. My bathroom tap is leaking)…">
 
-        <button type="submit" id="aiSendBtn" class="btn btn-primary btn-sm">Send</button>
+        <button type="submit" id="aiSendBtn" class="btn btn-primary btn-sm">
+          <span>Send</span>
+          <?= kb_icon('send', 'ico ico-xs') ?>
+        </button>
       </form>
     </div>
 
-    <p class="hint" style="max-width:860px;margin:12px auto 0;text-align:center">
-      <strong>Safety Disclaimer:</strong> AI guidance is general informational assistance and is never a substitute for professional inspection. Never touch live electrical wires, ignore gas odours, or enter structurally unsafe spaces.
+    <p class="hint ai-disclaimer">
+      <?= kb_icon('shield', 'ico ico-xs') ?>
+      <span><strong>Safety Disclaimer:</strong> AI guidance is general information and is not a professional inspection or diagnosis. For electrical, gas, fire and structural hazards, prioritise safety: never touch live electrical wires, leave if you smell gas, and evacuate unsafe spaces — then contact an appropriate professional.</span>
     </p>
   </div>
 </section>

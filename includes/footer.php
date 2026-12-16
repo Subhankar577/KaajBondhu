@@ -1,36 +1,67 @@
-<?php /** KaajBondhu - Footer */ declare(strict_types=1); ?>
+<?php
+/**
+ * KaajBondhu - Shared Footer (includes/footer.php)
+ */
+declare(strict_types=1);
+
+$kbFooterLocation = kb_setting('pilot_location', 'Debra');
+$kbFooterDistrict = kb_setting('pilot_district', KB_PILOT_DISTRICT);
+$kbFooterState = kb_setting('pilot_state', KB_PILOT_STATE);
+?>
 </main>
 <footer class="site-footer">
-  <div class="container footer-grid">
-    <div>
-      <div class="brand"><span class="brand-mark" aria-hidden="true">K</span><span class="brand-text light">Kaaj<span>Bondhu</span></span></div>
-      <p class="footer-tag">Find Solutions. Connect Locally. Work Together.</p>
-      <p class="footer-note">AI guidance is general information, not a professional diagnosis. Availability depends on each worker's latest update.</p>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand brand-footer" href="<?= kb_e(kb_url('index.php')) ?>">
+          <span class="brand-mark brand-mark-light" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 10.5L12 3l9 7.5"/>
+              <path d="M5 10v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V10"/>
+              <path d="M9.5 16l2 2 3.5-4"/>
+            </svg>
+          </span>
+          <span class="brand-wordmark">Kaaj<span class="brand-accent">Bondhu</span></span>
+        </a>
+        <p class="footer-tagline"><?= kb_e(KB_APP_TAGLINE) ?></p>
+        <p class="footer-note">AI guidance is general information, not a professional diagnosis. Worker availability depends on each worker&rsquo;s latest update.</p>
+      </div>
+
+      <div>
+        <h2>Explore</h2>
+        <ul>
+          <li><a href="<?= kb_e(kb_url('about.php')) ?>">About Us</a></li>
+          <li><a href="<?= kb_e(kb_url('find-worker.php')) ?>">Find Workers</a></li>
+          <li><a href="<?= kb_e(kb_url('ai-assistant.php')) ?>">AI Assistant</a></li>
+          <li><a href="<?= kb_e(kb_url('become-worker.php')) ?>">Become a Worker</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h2>Legal &amp; Support</h2>
+        <ul>
+          <li><a href="<?= kb_e(kb_url('privacy-policy.php')) ?>">Privacy Policy</a></li>
+          <li><a href="<?= kb_e(kb_url('terms.php')) ?>">Terms &amp; Conditions</a></li>
+          <li><a href="<?= kb_e(kb_url('contact.php')) ?>">Contact Us</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h2>Pilot Region</h2>
+        <p class="footer-loc"><?= kb_e($kbFooterLocation) ?> &amp; nearby villages<br><?= kb_e($kbFooterDistrict) ?>, <?= kb_e($kbFooterState) ?>, India</p>
+        <p class="footer-meta">Currency: <?= kb_e(KB_CURRENCY) ?> (<?= kb_e(KB_CURRENCY_SYMBOL) ?>) &middot; Timezone: <?= kb_e(date_default_timezone_get()) ?></p>
+      </div>
     </div>
-    <nav aria-label="Footer">
-      <h3>Explore</h3>
-      <a href="<?= kb_e(kb_url('about.php')) ?>">About Us</a>
-      <a href="<?= kb_e(kb_url('find-worker.php')) ?>">Find Workers</a>
-      <a href="<?= kb_e(kb_url('ai-assistant.php')) ?>">AI Assistant</a>
-      <a href="<?= kb_e(kb_url('become-worker.php')) ?>">Become a Worker</a>
-    </nav>
-    <nav aria-label="Legal">
-      <h3>Legal</h3>
-      <a href="<?= kb_e(kb_url('privacy-policy.php')) ?>">Privacy Policy</a>
-      <a href="<?= kb_e(kb_url('terms.php')) ?>">Terms &amp; Conditions</a>
-      <a href="<?= kb_e(kb_url('contact.php')) ?>">Contact</a>
-    </nav>
-    <div>
-      <h3>Pilot Region</h3>
-      <p>Debra &amp; nearby villages<br>Paschim Medinipur, West Bengal, India</p>
-      <p class="footer-note">Currency: INR (₹) · Timezone: Asia/Kolkata</p>
+
+    <div class="footer-bottom">
+      <span>&copy; <?= date('Y') ?> <?= kb_e(kb_setting('app_name', KB_APP_NAME)) ?>. Built for local communities.</span>
+      <span class="footer-pill">No ads &middot; No trackers &middot; Privacy-first</span>
     </div>
-  </div>
-  <div class="container footer-bottom">
-    <span>© <?= date('Y') ?> KaajBondhu. Built for local communities.</span>
   </div>
 </footer>
 <script src="<?= kb_e(kb_url('assets/js/main.js')) ?>"></script>
-<?php if (!empty($pageJs)): ?><script src="<?= kb_e(kb_url($pageJs)) ?>"></script><?php endif; ?>
+<?php if (!empty($pageJs)): ?>
+  <script src="<?= kb_e(kb_url($pageJs)) ?>"></script>
+<?php endif; ?>
 </body>
 </html>

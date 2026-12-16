@@ -1,0 +1,340 @@
+/* KaajBondhu — Homepage sections (Page 01 of the 2026-12-16 redesign brief).
+ * Mobile-first. Uses shared tokens/components from style.css only — no new palettes.
+ * Motion: transform/opacity only, ≤180ms, hover-capable pointers only, reduced-motion safe.
+ */
+
+/* ===== C. Hero ===== */
+.hero{
+  background:#F3F7F4;
+  border-bottom:1px solid var(--border);
+  padding:26px 0 22px;
+}
+.hero-grid{display:grid;gap:20px;align-items:center}
+.hero-copy{min-width:0}
+.hero-title{
+  margin:0 0 10px;
+  font-size:clamp(1.65rem,5.6vw,2.6rem);
+  line-height:1.16;
+  letter-spacing:-.03em;
+  color:var(--green-dark);
+}
+.hero-accent{color:#B45309} /* AA-passing amber for text on light surfaces */
+.hero-lead{
+  margin:0 0 16px;
+  font-size:clamp(.95rem,2.4vw,1.08rem);
+  color:var(--muted);
+  max-width:52ch;
+  line-height:1.55;
+}
+.hero-search{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  background:var(--white);
+  border:1.5px solid var(--border-strong);
+  border-radius:var(--radius-pill);
+  padding:5px 5px 5px 16px;
+  box-shadow:var(--shadow-sm);
+  max-width:560px;
+  transition:border-color .14s var(--ease),box-shadow .14s var(--ease);
+}
+.hero-search:focus-within{border-color:var(--green);box-shadow:0 0 0 3px rgba(20,92,67,.14)}
+.hero-search-ico{display:inline-flex;color:var(--green);flex:none}
+.hero-search input{
+  flex:1 1 auto;
+  min-width:0;
+  border:0;
+  outline:none;
+  background:transparent;
+  font:inherit;
+  font-size:.95rem;
+  color:var(--text);
+  padding:10px 4px;
+}
+.hero-search input::placeholder{color:#8A948F}
+.hero-search-btn{
+  flex:none;
+  width:46px;
+  height:46px;
+  min-height:46px;
+  padding:0;
+  border-radius:50%;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+}
+.hero-ctas{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;max-width:560px}
+.hero-ctas .btn{flex:1 1 140px;justify-content:center;gap:6px;font-size:.8rem;padding:0 9px;white-space:nowrap}
+.hero-media{min-width:0}
+.hero-media img{
+  width:100%;
+  height:240px;
+  object-fit:cover;
+  object-position:center 22%;
+  border-radius:var(--radius-lg);
+  border:1px solid var(--border);
+  box-shadow:var(--shadow-md);
+}
+
+/* D. Trust strip */
+.trust-strip{
+  list-style:none;
+  margin:18px 0 0;
+  padding:0;
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  background:var(--white);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  overflow:hidden;
+}
+.trust-item{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  padding:14px 8px;
+  text-align:center;
+  min-width:0;
+}
+.trust-item + .trust-item{border-left:1px solid var(--border)}
+.trust-ico{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:36px;height:36px;
+  border-radius:10px;
+  background:var(--green-light);
+  color:var(--green);
+}
+.trust-label{
+  font-size:.78rem;
+  font-weight:800;
+  color:var(--green-dark);
+  line-height:1.25;
+}
+
+/* ===== E. Service category cards ===== */
+.section-cats .section-title h2{margin-bottom:4px}
+.cat-grid-v3{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:4px;
+}
+.cat-card{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:7px;
+  text-align:center;
+  text-decoration:none;
+  background:var(--white);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:12px 2px;
+  min-height:96px;
+  transition:border-color .14s var(--ease),box-shadow .14s var(--ease),transform .14s var(--ease);
+}
+.cat-card-ico{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:38px;height:38px;
+  border-radius:11px;
+  background:var(--green-light);
+  color:var(--green);
+}
+.cat-card-name{
+  font-size:.62rem;
+  font-weight:800;
+  line-height:1.22;
+  letter-spacing:-.01em;
+  color:var(--green-dark);
+  overflow-wrap:break-word;
+  word-break:normal;
+  hyphens:auto;
+  max-width:100%;
+}
+.cat-card-desc{
+  display:none;
+  font-size:.74rem;
+  line-height:1.35;
+  color:var(--muted);
+  overflow-wrap:anywhere;
+}
+@media (hover:hover) and (pointer:fine){
+  .cat-card:hover{
+    border-color:var(--green);
+    box-shadow:var(--shadow-sm);
+    transform:translateY(-2px);
+  }
+}
+.cat-card:focus-visible{outline-offset:2px}
+
+@media (max-width:374px){
+  .cat-grid-v3{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .cat-card-name{font-size:.64rem}
+}
+
+/* ===== H. Become-a-worker promo banner ===== */
+.worker-promo{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:16px;
+  background:var(--green);
+  border-radius:var(--radius-lg);
+  padding:20px;
+  box-shadow:var(--shadow-md);
+}
+.worker-promo-img{
+  width:92px;height:92px;
+  object-fit:cover;
+  object-position:center top;
+  border-radius:14px;
+  border:2px solid rgba(255,255,255,.55);
+  background:#F5F0E6;
+  flex:none;
+}
+.worker-promo-copy{flex:1 1 220px;min-width:0}
+.worker-promo-copy h2{
+  margin:0 0 6px;
+  color:#fff;
+  font-size:clamp(1.15rem,3.4vw,1.55rem);
+  letter-spacing:-.02em;
+}
+.promo-accent{color:var(--accent-light)}
+.worker-promo-copy p{
+  margin:0;
+  color:rgba(255,255,255,.88);
+  font-size:.92rem;
+  line-height:1.5;
+}
+.worker-promo-cta{
+  flex:1 1 100%;
+  justify-content:center;
+  gap:8px;
+}
+.worker-promo-cta.btn-accent{
+  color:#202B27;
+  box-shadow:0 4px 14px rgba(7,61,44,.28);
+}
+
+/* ===== F. How it works ===== */
+.how-head{
+  display:flex;
+  align-items:center;
+  gap:16px;
+  justify-content:center;
+  margin-bottom:26px;
+}
+.how-head h2{margin:0;white-space:nowrap}
+.how-rule{flex:1 1 auto;height:1px;background:var(--border);max-width:220px}
+.how-steps{
+  list-style:none;
+  margin:0;padding:0;
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:22px 14px;
+}
+.how-step{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  text-align:center;
+  gap:8px;
+  min-width:0;
+}
+.how-step:not(:last-child)::after{
+  content:"\2192";
+  position:absolute;
+  top:26px;
+  right:-14px;
+  color:var(--green);
+  font-weight:800;
+  font-size:1rem;
+}
+.how-step-top{position:relative;display:inline-flex}
+.how-ico{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:52px;height:52px;
+  border-radius:50%;
+  background:var(--green-light);
+  color:var(--green);
+  border:1.5px solid var(--green-border);
+}
+.how-num{
+  position:absolute;
+  top:-7px;left:-9px;
+  width:22px;height:22px;
+  border-radius:50%;
+  background:var(--green);
+  color:#fff;
+  font-size:.72rem;
+  font-weight:800;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  border:2px solid var(--white);
+}
+.how-step h3{
+  margin:2px 0 0;
+  font-size:.86rem;
+  font-weight:800;
+  line-height:1.3;
+  color:var(--green-dark);
+}
+.how-step p{
+  margin:0;
+  font-size:.76rem;
+  line-height:1.45;
+  color:var(--muted);
+}
+
+/* ===== Worker preview & why (shared V2 patterns live in style.css) ===== */
+.home-workers-grid{margin-top:4px}
+
+/* ===== Responsive: tablet & desktop ===== */
+@media (min-width:480px){
+  .cat-grid-v3{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+  .cat-card{padding:12px 3px}
+  .cat-card-name{font-size:.58rem}
+}
+
+@media (min-width:640px){
+  .hero-media img{height:300px}
+  .cat-card{padding:14px 8px;min-height:118px;gap:9px}
+  .cat-card-name{font-size:.7rem;letter-spacing:0}
+  .cat-card-ico{width:44px;height:44px}
+  .how-step h3{font-size:.98rem}
+  .how-step p{font-size:.84rem}
+  .worker-promo{flex-wrap:nowrap;padding:24px 28px;gap:24px}
+  .worker-promo-img{width:132px;height:132px;border-radius:16px}
+  .worker-promo-cta{flex:0 0 auto}
+}
+
+@media (min-width:900px){
+  .hero{padding:44px 0 34px}
+  .hero-grid{grid-template-columns:1.08fr .92fr;gap:36px}
+  .hero-title{font-size:clamp(2.1rem,3.2vw,2.7rem)}
+  .hero-media img{height:100%;min-height:360px;max-height:440px;object-position:center 20%}
+  .hero-search-btn{width:52px;height:52px}
+  .trust-item{flex-direction:row;gap:10px;padding:16px 14px;text-align:left}
+  .trust-label{font-size:.9rem}
+  .trust-ico{width:38px;height:38px}
+  .cat-card{min-height:150px;padding:18px 12px}
+  .cat-card-name{font-size:.88rem}
+  .cat-card-desc{display:block;-webkit-line-clamp:3;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
+  .how-steps{gap:28px 34px}
+  .how-step:not(:last-child)::after{right:-24px;font-size:1.15rem;top:30px}
+  .how-ico{width:60px;height:60px}
+  .how-step h3{font-size:1.06rem}
+  .how-step p{font-size:.9rem}
+  .how-rule{max-width:290px}
+  .worker-promo-img{width:160px;height:160px}
+  .worker-promo-copy h2{font-size:1.6rem}
+}

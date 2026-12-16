@@ -6,7 +6,7 @@
 
 - Project: KaajBondhu — local worker discovery/contact platform.
 - Repository already contains a PHP/MySQL application; preserve it unless a measured need and owner approval justify a migration.
-- Current session branch: `arena/5f96c09a-kaajbondhu`; work only on the current assigned branch.
+- Current session branch: `arena/42d1b0bf-kaajbondhu` (branched from `01af8233f9f39f672e96359b488e6dbbacacbda6` on `main`, PR #1 merge); work only on the current assigned branch.
 - Languages chosen: English, Bengali, Hindi.
 - Monetization: none. Analytics: none.
 - Geographic intent needs confirmation; working assumption is urban and rural users in India, with a bounded pilot and no unsupported coverage claims.
@@ -17,7 +17,7 @@
 ## 2. Approval and safety gates
 
 - Discuss and document before feature edits. Read `docs/DECISIONS.md` and the current phase brief before starting an implementation phase.
-- The present authorization is for planning documentation only. It is not approval to implement location collection, modify schema, change hosting, deploy, purchase a domain, add analytics, or make legal/privacy decisions.
+- Owner direction (2026-12-16): execute Phase 1 (responsive UI foundation and core discovery screens) using an **available-tools-first** workflow — use all available tools, accept and explicitly record unavailable tools/runtimes rather than blocking indefinitely. Later phases (1.5+) still require approval. No schema, authentication, AI, GPS/location collection, hosting, deploy, domain purchase, analytics, or legal/privacy change is authorized by Phase 1.
 - Ask explicit owner permission before production deploy, DNS/domain changes, paid services, tracker/analytics installation, changing recorded owner decisions, licensing claims, or decisions that materially change user-data collection/retention.
 - Never create/switch branches, push `main`, force-push, or reset hard. Follow the assigned session branch. Do not commit or push unless the owner asks.
 - Before any commit, verify Git author and committer identity with `git var`; never guess an identity or use an agent personal address.
@@ -37,9 +37,9 @@
 1. Verify `git status`, branch, recent history, and current repository facts.
 2. Work one approved roadmap phase at a time; no unrelated feature creep.
 3. Scan for lawful reuse before adding any dependency. Record candidate, version, licence, activity date, verdict and reason in `docs/RESEARCH.md`/phase record and shipped licence in `docs/DECISIONS.md`.
-4. Each phase requires tests/checks for its risk, plus an owner-openable preview URL. Preview is not production authorization. No phase is complete until check evidence and actual URL are recorded.
+4. Each phase requires tests/checks for its risk using all available tools. When a runtime, database, browser, or preview host is unavailable in the current environment, accept the limitation, run the strongest available surrogate checks, and explicitly label what remains unverified (do not block indefinitely and never fabricate a pass). Record any owner-openable preview URL once one exists. Preview is not production authorization.
 5. Update the phase record, roadmap status, decisions and `site-prompt.md` with the same phase delivery.
-6. Stop before any approval gate; report what was actually checked, not what is assumed.
+6. Stop before any approval gate; report what was actually checked, what was unavailable/unverified, and not what is assumed.
 
 ## 5. Quality baseline
 
@@ -61,4 +61,4 @@
 
 ## 7. Definition of done
 
-Approved phase scope complete · relevant automated checks green · privacy/security checks pass · phase record and decisions updated · roadmap status accurate · real preview URL recorded and owner-openable · continuation prompt current · report states verified facts · stop at any next approval gate.
+Approved phase scope complete · relevant automated checks available in the workspace green · privacy/security checks pass · unavailable runtimes/checks explicitly listed as unverified (available-tools-first workflow) · phase record and decisions updated · roadmap status accurate · preview URL recorded when available (or explicitly noted as pending/unverified) · continuation prompt current · report states verified facts · stop at any next approval gate.

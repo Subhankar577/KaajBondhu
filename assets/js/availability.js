@@ -1,4 +1,4 @@
-/* KaajBondhu - Availability form helpers */
+/* KaajBondhu — Availability form helpers */
 (function () {
   var form = document.getElementById('availabilityForm');
   if (!form) return;
@@ -10,10 +10,11 @@
     [start, end].forEach(function (el) { if (el) el.disabled = !!disabled; });
   }
   if (status) { status.addEventListener('change', sync); sync(); }
-  form.addEventListener('submit', function () {
-    if (start && end && start.value && end.value && start.value >= end.value) {
+  form.addEventListener('submit', function (e) {
+    if (status && status.value !== 'not_available' && start && end && start.value && end.value && start.value >= end.value) {
+      e.preventDefault();
       alert('End time must be after start time.');
-      return false;
+      end.focus();
     }
   });
 })();

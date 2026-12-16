@@ -35,62 +35,70 @@ $recentLogs = $pdo->query(
 
 $pageTitle = 'Admin Control Panel';
 $pageCss = 'assets/css/admin.css';
-$pageJs = 'assets/js/dashboard.js';
 require_once __DIR__ . '/../includes/header.php';
 ?>
 
-<section class="section" style="padding-top:28px">
+<section class="section dash-section">
   <div class="container dash-layout">
     <aside class="dash-side" aria-label="Admin navigation">
-      <a class="active" href="<?= kb_e(kb_url('admin/dashboard.php')) ?>">Dashboard</a>
-      <a href="<?= kb_e(kb_url('admin/workers.php')) ?>">Workers</a>
-      <a href="<?= kb_e(kb_url('admin/users.php')) ?>">Users</a>
-      <a href="<?= kb_e(kb_url('admin/categories.php')) ?>">Categories</a>
-      <a href="<?= kb_e(kb_url('admin/reports.php')) ?>">Reports<?= $reportedProfiles > 0 ? ' (' . $reportedProfiles . ')' : '' ?></a>
-      <a href="<?= kb_e(kb_url('admin/settings.php')) ?>">Settings</a>
-      <a href="<?= kb_e(kb_url('admin/admin-logs.php')) ?>">Admin Logs</a>
-      <a href="<?= kb_e(kb_url('logout.php')) ?>">Logout</a>
+      <div class="dash-side-brand">
+        <span class="dash-role-pill">Administrator</span>
+        <strong>Control Panel</strong>
+      </div>
+      <a class="active" href="<?= kb_e(kb_url('admin/dashboard.php')) ?>"><?= kb_icon('home', 'ico ico-sm') ?><span>Dashboard</span></a>
+      <a href="<?= kb_e(kb_url('admin/workers.php')) ?>"><?= kb_icon('hardhat', 'ico ico-sm') ?><span>Workers</span></a>
+      <a href="<?= kb_e(kb_url('admin/users.php')) ?>"><?= kb_icon('users', 'ico ico-sm') ?><span>Users</span></a>
+      <a href="<?= kb_e(kb_url('admin/categories.php')) ?>"><?= kb_icon('grid', 'ico ico-sm') ?><span>Categories</span></a>
+      <a href="<?= kb_e(kb_url('admin/reports.php')) ?>"><?= kb_icon('flag', 'ico ico-sm') ?><span>Reports<?= $reportedProfiles > 0 ? ' (' . $reportedProfiles . ')' : '' ?></span></a>
+      <a href="<?= kb_e(kb_url('admin/settings.php')) ?>"><?= kb_icon('settings', 'ico ico-sm') ?><span>Settings</span></a>
+      <a href="<?= kb_e(kb_url('admin/admin-logs.php')) ?>"><?= kb_icon('history', 'ico ico-sm') ?><span>Admin Logs</span></a>
+      <a class="dash-logout" href="<?= kb_e(kb_url('logout.php')) ?>"><?= kb_icon('logout', 'ico ico-sm') ?><span>Logout</span></a>
     </aside>
 
-    <div>
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:18px">
+    <div class="dash-main">
+      <div class="panel-head-wrap admin-page-head">
         <div>
-          <h1 style="margin:0">Administrator Dashboard</h1>
-          <p class="hint" style="margin:4px 0 0">Mode: <strong><?= $demoMode ? 'Competition Demo Mode' : 'Live Production Mode' ?></strong></p>
+          <span class="eyebrow">Operations Overview</span>
+          <h1>Administrator Dashboard</h1>
+          <p class="hint no-margin">Mode: <strong><?= $demoMode ? 'Competition Demo Mode' : 'Live Production Mode' ?></strong></p>
         </div>
-        <a class="btn btn-outline btn-sm" href="<?= kb_e(kb_url('admin/settings.php')) ?>">Platform Settings</a>
+        <a class="btn btn-outline btn-sm" href="<?= kb_e(kb_url('admin/settings.php')) ?>">
+          <?= kb_icon('settings', 'ico ico-xs') ?>
+          <span>Platform Settings</span>
+        </a>
       </div>
 
-      <div class="stat-grid" style="margin-bottom:14px">
-        <div class="stat"><div class="num"><?= $totalUsers ?></div><div class="lbl">Total Users</div></div>
-        <div class="stat"><div class="num"><?= $totalWorkers ?></div><div class="lbl">Total Workers</div></div>
-        <div class="stat"><div class="num"><?= $verifiedWorkers ?></div><div class="lbl">Verified Workers</div></div>
-        <div class="stat"><div class="num"><?= $pendingWorkers ?></div><div class="lbl">Pending Verification</div></div>
+      <div class="stat-grid stat-grid-tight">
+        <div class="stat"><div class="stat-ico" aria-hidden="true"><?= kb_icon('users', 'ico') ?></div><div class="num"><?= $totalUsers ?></div><div class="lbl">Total Users</div></div>
+        <div class="stat"><div class="stat-ico" aria-hidden="true"><?= kb_icon('hardhat', 'ico') ?></div><div class="num"><?= $totalWorkers ?></div><div class="lbl">Total Workers</div></div>
+        <div class="stat"><div class="stat-ico" aria-hidden="true"><?= kb_icon('check-circle', 'ico') ?></div><div class="num"><?= $verifiedWorkers ?></div><div class="lbl">Verified Workers</div></div>
+        <div class="stat"><div class="stat-ico stat-ico-warn" aria-hidden="true"><?= kb_icon('clock', 'ico') ?></div><div class="num"><?= $pendingWorkers ?></div><div class="lbl">Pending Review</div></div>
       </div>
-      <div class="stat-grid" style="margin-bottom:22px">
-        <div class="stat"><div class="num"><?= $availToday ?></div><div class="lbl">Available Workers Today</div></div>
-        <div class="stat"><div class="num"><?= $reportedProfiles ?></div><div class="lbl">Open Reported Profiles</div></div>
-        <div class="stat"><div class="num"><?= $totalAiRequests ?></div><div class="lbl">Total AI Requests</div></div>
-        <div class="stat"><div class="num"><?= count(kb_get_categories(true)) ?></div><div class="lbl">Active Categories</div></div>
+
+      <div class="stat-grid">
+        <div class="stat"><div class="stat-ico" aria-hidden="true"><?= kb_icon('calendar', 'ico') ?></div><div class="num"><?= $availToday ?></div><div class="lbl">Available Today</div></div>
+        <div class="stat"><div class="stat-ico stat-ico-danger" aria-hidden="true"><?= kb_icon('flag', 'ico') ?></div><div class="num"><?= $reportedProfiles ?></div><div class="lbl">Open Reports</div></div>
+        <div class="stat"><div class="stat-ico" aria-hidden="true"><?= kb_icon('sparkles', 'ico') ?></div><div class="num"><?= $totalAiRequests ?></div><div class="lbl">Total AI Requests</div></div>
+        <div class="stat"><div class="stat-ico" aria-hidden="true"><?= kb_icon('grid', 'ico') ?></div><div class="num"><?= count(kb_get_categories(true)) ?></div><div class="lbl">Active Categories</div></div>
       </div>
 
       <div class="grid grid-2">
         <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-            <h2 style="margin:0;font-size:1.18rem">Workers Awaiting Review</h2>
+          <div class="panel-head">
+            <h2>Workers Awaiting Review</h2>
             <a href="<?= kb_e(kb_url('admin/workers.php?status=pending')) ?>">Manage All</a>
           </div>
           <?php if (empty($pendingList)): ?>
-            <p class="hint" style="margin:0">No pending worker applications right now.</p>
+            <p class="hint no-margin">No pending worker applications right now.</p>
           <?php else: ?>
-            <div class="table-wrap">
-              <table style="min-width:400px">
+            <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable table">
+              <table class="table-compact">
                 <thead><tr><th>Name</th><th>Category</th><th>Area</th><th>Action</th></tr></thead>
                 <tbody>
                   <?php foreach ($pendingList as $pw): ?>
                     <tr>
                       <td>
-                        <?= kb_e($pw['name']) ?>
+                        <strong><?= kb_e($pw['name']) ?></strong>
                         <?php if (!empty($pw['is_demo'])): ?><span class="admin-badge pending">Demo</span><?php endif; ?>
                       </td>
                       <td><?= kb_e($pw['category_name'] ?? '—') ?></td>
@@ -105,18 +113,18 @@ require_once __DIR__ . '/../includes/header.php';
         </div>
 
         <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-            <h2 style="margin:0;font-size:1.18rem">Recent Admin Activity</h2>
+          <div class="panel-head">
+            <h2>Recent Admin Activity</h2>
             <a href="<?= kb_e(kb_url('admin/admin-logs.php')) ?>">Full Log</a>
           </div>
           <?php if (empty($recentLogs)): ?>
-            <p class="hint" style="margin:0">No administrative actions logged yet.</p>
+            <p class="hint no-margin">No administrative actions logged yet.</p>
           <?php else: ?>
-            <ul class="log-list" style="padding-left:18px;margin:0;display:grid;gap:6px">
+            <ul class="log-list">
               <?php foreach ($recentLogs as $lg): ?>
                 <li>
                   <strong><?= kb_e($lg['admin_name']) ?>:</strong> <?= kb_e($lg['action']) ?>
-                  (<?= kb_e(kb_format_datetime($lg['created_at'])) ?>)
+                  <span class="hint">&middot; <?= kb_e(kb_format_datetime($lg['created_at'])) ?></span>
                 </li>
               <?php endforeach; ?>
             </ul>

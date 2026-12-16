@@ -27,47 +27,53 @@ $pageCss = 'assets/css/dashboard.css';
 require_once __DIR__ . '/../includes/header.php';
 ?>
 
-<section class="section" style="padding-top:28px">
+<section class="section dash-section">
   <div class="container dash-layout">
     <aside class="dash-side" aria-label="User dashboard navigation">
-      <a href="<?= kb_e(kb_url('user/dashboard.php')) ?>">Overview</a>
-      <a href="<?= kb_e(kb_url('user/saved-workers.php')) ?>">Saved Workers</a>
-      <a href="<?= kb_e(kb_url('user/history.php')) ?>">AI &amp; Search History</a>
-      <a class="active" href="<?= kb_e(kb_url('user/contact-history.php')) ?>">Contact History</a>
-      <a href="<?= kb_e(kb_url('user/profile.php')) ?>">Account Settings</a>
-      <a href="<?= kb_e(kb_url('logout.php')) ?>">Logout</a>
+      <div class="dash-side-brand">
+        <span class="dash-role-pill">Resident</span>
+        <strong><?= kb_e($user['name']) ?></strong>
+      </div>
+      <a href="<?= kb_e(kb_url('user/dashboard.php')) ?>"><?= kb_icon('home', 'ico ico-sm') ?><span>Overview</span></a>
+      <a href="<?= kb_e(kb_url('user/saved-workers.php')) ?>"><?= kb_icon('heart', 'ico ico-sm') ?><span>Saved Workers</span></a>
+      <a href="<?= kb_e(kb_url('user/history.php')) ?>"><?= kb_icon('history', 'ico ico-sm') ?><span>AI &amp; Search History</span></a>
+      <a class="active" href="<?= kb_e(kb_url('user/contact-history.php')) ?>"><?= kb_icon('message', 'ico ico-sm') ?><span>Contact History</span></a>
+      <a href="<?= kb_e(kb_url('user/profile.php')) ?>"><?= kb_icon('settings', 'ico ico-sm') ?><span>Account Settings</span></a>
+      <a class="dash-logout" href="<?= kb_e(kb_url('logout.php')) ?>"><?= kb_icon('logout', 'ico ico-sm') ?><span>Logout</span></a>
     </aside>
 
-    <div class="card">
-      <h1 style="margin-top:0">My Sent Contact Requests</h1>
-      <?php if (empty($rows)): ?>
-        <div class="empty-state">
-          <div class="big">📨</div>
-          <h3>No Contact Requests Sent</h3>
-          <p class="hint">When you contact a worker through KaajBondhu, your request and its status appear here.</p>
-          <a class="btn btn-primary btn-sm" href="<?= kb_e(kb_url('find-worker.php')) ?>">Find Workers</a>
-        </div>
-      <?php else: ?>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Sent On</th><th>Worker</th><th>Category</th><th>Message</th><th>Status</th></tr></thead>
-            <tbody>
-              <?php foreach ($rows as $r): ?>
-                <tr>
-                  <td><?= kb_e(kb_format_datetime($r['created_at'])) ?></td>
-                  <td>
-                    <a href="<?= kb_e(kb_url('worker-details.php?id=' . (int)$r['wid'])) ?>"><strong><?= kb_e($r['worker_name']) ?></strong></a>
-                    <?php if (!empty($r['is_demo'])): ?><span class="badge badge-pending">Demo</span><?php endif; ?>
-                  </td>
-                  <td><?= kb_e($r['category_name'] ?? 'General') ?></td>
-                  <td><?= kb_e((string)$r['message']) ?></td>
-                  <td><span class="badge <?= $r['status'] === 'replied' ? 'badge-verified' : 'badge-pending' ?>"><?= kb_e(ucfirst($r['status'])) ?></span></td>
-                </tr>
-              <?php endforeach; ?>
-            </tbody>
-          </table>
-        </div>
-      <?php endif; ?>
+    <div class="dash-main">
+      <div class="card">
+        <h1 class="card-heading">My Sent Contact Requests</h1>
+        <?php if (empty($rows)): ?>
+          <div class="empty-state">
+            <div class="empty-ico" aria-hidden="true"><?= kb_icon('message', 'ico ico-xl') ?></div>
+            <h3>No Contact Requests Sent</h3>
+            <p class="hint empty-state-copy">When you contact a worker through KaajBondhu, your request and its status appear here.</p>
+            <a class="btn btn-primary btn-sm" href="<?= kb_e(kb_url('find-worker.php')) ?>">Find Workers</a>
+          </div>
+        <?php else: ?>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable table">
+            <table>
+              <thead><tr><th>Sent On</th><th>Worker</th><th>Category</th><th>Message</th><th>Status</th></tr></thead>
+              <tbody>
+                <?php foreach ($rows as $r): ?>
+                  <tr>
+                    <td><?= kb_e(kb_format_datetime($r['created_at'])) ?></td>
+                    <td>
+                      <a href="<?= kb_e(kb_url('worker-details.php?id=' . (int)$r['wid'])) ?>"><strong><?= kb_e($r['worker_name']) ?></strong></a>
+                      <?php if (!empty($r['is_demo'])): ?><span class="badge badge-demo">Demo</span><?php endif; ?>
+                    </td>
+                    <td><?= kb_e($r['category_name'] ?? 'General') ?></td>
+                    <td><?= kb_e((string)$r['message']) ?></td>
+                    <td><span class="badge <?= $r['status'] === 'replied' ? 'badge-verified' : 'badge-pending' ?>"><?= kb_e(ucfirst($r['status'])) ?></span></td>
+                  </tr>
+                <?php endforeach; ?>
+              </tbody>
+            </table>
+          </div>
+        <?php endif; ?>
+      </div>
     </div>
   </div>
 </section>

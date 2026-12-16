@@ -19,41 +19,47 @@ $pageCss = 'assets/css/admin.css';
 require_once __DIR__ . '/../includes/header.php';
 ?>
 
-<section class="section" style="padding-top:28px">
+<section class="section dash-section">
   <div class="container dash-layout">
     <aside class="dash-side" aria-label="Admin navigation">
-      <a href="<?= kb_e(kb_url('admin/dashboard.php')) ?>">Dashboard</a>
-      <a href="<?= kb_e(kb_url('admin/workers.php')) ?>">Workers</a>
-      <a href="<?= kb_e(kb_url('admin/users.php')) ?>">Users</a>
-      <a href="<?= kb_e(kb_url('admin/categories.php')) ?>">Categories</a>
-      <a href="<?= kb_e(kb_url('admin/reports.php')) ?>">Reports</a>
-      <a href="<?= kb_e(kb_url('admin/settings.php')) ?>">Settings</a>
-      <a class="active" href="<?= kb_e(kb_url('admin/admin-logs.php')) ?>">Admin Logs</a>
-      <a href="<?= kb_e(kb_url('logout.php')) ?>">Logout</a>
+      <div class="dash-side-brand">
+        <span class="dash-role-pill">Administrator</span>
+        <strong>Control Panel</strong>
+      </div>
+      <a href="<?= kb_e(kb_url('admin/dashboard.php')) ?>"><?= kb_icon('home', 'ico ico-sm') ?><span>Dashboard</span></a>
+      <a href="<?= kb_e(kb_url('admin/workers.php')) ?>"><?= kb_icon('hardhat', 'ico ico-sm') ?><span>Workers</span></a>
+      <a href="<?= kb_e(kb_url('admin/users.php')) ?>"><?= kb_icon('users', 'ico ico-sm') ?><span>Users</span></a>
+      <a href="<?= kb_e(kb_url('admin/categories.php')) ?>"><?= kb_icon('grid', 'ico ico-sm') ?><span>Categories</span></a>
+      <a href="<?= kb_e(kb_url('admin/reports.php')) ?>"><?= kb_icon('flag', 'ico ico-sm') ?><span>Reports</span></a>
+      <a href="<?= kb_e(kb_url('admin/settings.php')) ?>"><?= kb_icon('settings', 'ico ico-sm') ?><span>Settings</span></a>
+      <a class="active" href="<?= kb_e(kb_url('admin/admin-logs.php')) ?>"><?= kb_icon('history', 'ico ico-sm') ?><span>Admin Logs</span></a>
+      <a class="dash-logout" href="<?= kb_e(kb_url('logout.php')) ?>"><?= kb_icon('logout', 'ico ico-sm') ?><span>Logout</span></a>
     </aside>
 
-    <div class="card">
-      <h1 style="margin-top:0">Administrator Audit Logs</h1>
-      <?php if (empty($logs)): ?>
-        <p class="hint">No administrative actions have been recorded yet.</p>
-      <?php else: ?>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Log ID</th><th>Timestamp</th><th>Administrator</th><th>Action</th><th>Target</th></tr></thead>
-            <tbody>
-              <?php foreach ($logs as $lg): ?>
-                <tr>
-                  <td>#<?= (int)$lg['id'] ?></td>
-                  <td><?= kb_e(kb_format_datetime($lg['created_at'])) ?></td>
-                  <td><?= kb_e($lg['admin_name']) ?></td>
-                  <td><?= kb_e($lg['action']) ?></td>
-                  <td><?= kb_e(($lg['target_type'] ?? '—') . ($lg['target_id'] ? ' #' . (int)$lg['target_id'] : '')) ?></td>
-                </tr>
-              <?php endforeach; ?>
-            </tbody>
-          </table>
-        </div>
-      <?php endif; ?>
+    <div class="dash-main">
+      <div class="card">
+        <h1 class="card-heading">Administrator Audit Logs</h1>
+        <?php if (empty($logs)): ?>
+          <p class="hint no-margin">No administrative actions have been recorded yet.</p>
+        <?php else: ?>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable table">
+            <table>
+              <thead><tr><th>Log ID</th><th>Timestamp</th><th>Administrator</th><th>Action</th><th>Target</th></tr></thead>
+              <tbody>
+                <?php foreach ($logs as $lg): ?>
+                  <tr>
+                    <td>#<?= (int)$lg['id'] ?></td>
+                    <td><?= kb_e(kb_format_datetime($lg['created_at'])) ?></td>
+                    <td><strong><?= kb_e($lg['admin_name']) ?></strong></td>
+                    <td><?= kb_e($lg['action']) ?></td>
+                    <td><?= kb_e(($lg['target_type'] ?? '—') . ($lg['target_id'] ? ' #' . (int)$lg['target_id'] : '')) ?></td>
+                  </tr>
+                <?php endforeach; ?>
+              </tbody>
+            </table>
+          </div>
+        <?php endif; ?>
+      </div>
     </div>
   </div>
 </section>

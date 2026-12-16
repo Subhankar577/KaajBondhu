@@ -13,7 +13,7 @@ if (!$worker || ($worker['user_status'] ?? 'active') !== 'active' || ($worker['v
     http_response_code(404);
     $pageTitle = 'Worker Not Found';
     require_once __DIR__ . '/includes/header.php';
-    echo '<section class="section"><div class="container"><div class="empty-state"><div class="big">👷</div><h2>Worker Profile Not Found</h2><p class="hint">This worker profile may have been removed or is not publicly available.</p><a class="btn btn-primary" href="' . kb_e(kb_url('find-worker.php')) . '">Back to Find Workers</a></div></div></section>';
+    echo '<section class="section"><div class="container"><div class="empty-state"><div class="empty-ico" aria-hidden="true">' . kb_icon('hardhat', 'ico ico-xl') . '</div><h1>Worker Profile Not Found</h1><p class="hint empty-state-copy">This worker profile may have been removed or is not publicly available.</p><div class="btn-group btn-group-center"><a class="btn btn-primary" href="' . kb_e(kb_url('find-worker.php')) . '">Back to Find Workers</a></div></div></div></section>';
     require_once __DIR__ . '/includes/footer.php';
     exit;
 }
@@ -85,10 +85,16 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 
 $isDemo = kb_is_demo_worker($worker);
 $verified = !$isDemo && ($worker['verification_status'] === 'verified');
+$catSlug = (string)($worker['category_slug'] ?? 'other');
+$catIcon = kb_cat_icon_name($catSlug);
+$catTheme = kb_cat_theme_class($catSlug);
 $catLabel = $worker['category_name'] ?? 'General Services';
-if (($worker['category_slug'] ?? '') === 'other' && !empty($worker['other_category'])) {
+if ($catSlug === 'other' && !empty($worker['other_category'])) {
     $catLabel .= ' (' . $worker['other_category'] . ')';
 }
+
+$hasRealPhoto = !empty($worker['profile_photo']);
+$photoUrl = kb_worker_photo_url($worker['profile_photo'] ?? null);
 
 $todayAvail = kb_availability_on($workerId, kb_today());
 $schedule = kb_worker_upcoming_availability($workerId, 14);
@@ -114,40 +120,59 @@ $pageTitle = $worker['user_name'] . ' – ' . $catLabel;
 require_once __DIR__ . '/includes/header.php';
 ?>
 
-<section class="section" style="padding-top:32px">
+<section class="section section-compact-top">
   <div class="container">
-    <p style="margin:0 0 14px"><a href="<?= kb_e(kb_url('find-worker.php')) ?>">← Back to Find Workers</a></p>
+    <p class="back-link">
+      <a href="<?= kb_e(kb_url('find-worker.php')) ?>">
+        <?= kb_icon('arrow-left', 'ico ico-xs') ?>
+        <span>Back to Find Workers</span>
+      </a>
+    </p>
 
     <?php if ($isDemo): ?>
-      <div class="demo-label" style="font-size:.95rem;padding:12px 16px;margin-bottom:18px">
-        Fictional Demo Profile – Not a Real Service Provider. This profile exists solely for competition demonstration; phone/WhatsApp links are disabled.
+      <div class="demo-label demo-label-lg" role="note">
+        <?= kb_icon('info', 'ico ico-sm') ?>
+        <span>Fictional Demo Profile &ndash; Not a Real Service Provider. This profile exists solely for demonstration; phone and WhatsApp links are disabled.</span>
       </div>
     <?php endif; ?>
 
-    <div class="card" style="margin-bottom:22px">
+    <!-- Profile Hero Card -->
+    <div class="card profile-card card-spaced">
       <div class="profile-hero">
-        <img src="<?= kb_e(kb_worker_photo_url($worker['profile_photo'] ?? null)) ?>" alt="Profile photograph of <?= kb_e($worker['user_name']) ?>">
-        <div style="flex:1;min-width:240px">
-          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-            <h1 style="margin:0;font-size:1.8rem"><?= kb_e($worker['user_name']) ?></h1>
-            <span class="badge <?= $verified ? 'badge-verified' : 'badge-pending' ?>">
-              <?= $verified ? '✓ Admin Verified Profile' : ($isDemo ? 'Fictional Demo Profile' : 'Pending Verification') ?>
+        <?php if ($hasRealPhoto): ?>
+          <img src="<?= kb_e($photoUrl) ?>" width="112" height="112" class="profile-avatar" alt="Profile photograph of <?= kb_e($worker['user_name']) ?>">
+        <?php else: ?>
+          <div class="profile-initials <?= kb_e($catTheme) ?>" aria-hidden="true"><?= kb_e(kb_initials((string)$worker['user_name'])) ?></div>
+        <?php endif; ?>
+
+        <div class="profile-hero-body">
+          <div class="profile-title-row">
+            <h1 class="profile-name"><?= kb_e($worker['user_name']) ?></h1>
+            <span class="badge <?= $verified ? 'badge-verified' : ($isDemo ? 'badge-demo' : 'badge-pending') ?>">
+              <?= $verified ? kb_icon('check', 'ico ico-xs') . ' Verified Profile' : ($isDemo ? 'Demo Profile' : 'Pending Verification') ?>
             </span>
           </div>
-          <p class="worker-cat" style="font-size:1.1rem;margin:4px 0"><?= kb_e($catLabel) ?></p>
+          <p class="worker-cat profile-cat">
+            <?= kb_icon($catIcon, 'ico ico-sm') ?>
+            <span><?= kb_e($catLabel) ?></span>
+          </p>
           <p class="worker-loc">
-            <?= kb_e(kb_location_label($worker)) ?>
-            <?= !empty($worker['post_office']) ? ' · PO: ' . kb_e($worker['post_office']) : '' ?>
-            <?= !empty($worker['pin_code']) ? ' · PIN: ' . kb_e($worker['pin_code']) : '' ?>
+            <?= kb_icon('pin', 'ico ico-xs') ?>
+            <span>
+              <?= kb_e(kb_location_label($worker)) ?>
+              <?= !empty($worker['post_office']) ? ' &middot; PO: ' . kb_e($worker['post_office']) : '' ?>
+              <?= !empty($worker['pin_code']) ? ' &middot; PIN: ' . kb_e($worker['pin_code']) : '' ?>
+            </span>
           </p>
         </div>
 
-        <div style="display:flex;gap:10px;flex-wrap:wrap">
-          <form method="post" action="<?= kb_e(kb_url('worker-details.php?id=' . $workerId)) ?>" class="inline-form">
+        <div class="btn-group">
+          <form method="post" action="<?= kb_e(kb_url('worker-details.php?id=' . $workerId)) ?>" class="inline-form" data-submit-once="true">
             <?= kb_csrf_field() ?>
             <input type="hidden" name="form_action" value="save_worker">
             <button type="submit" class="btn <?= $isSaved ? 'btn-accent' : 'btn-outline' ?> btn-sm">
-              <?= $isSaved ? '★ Saved' : '☆ Save Worker' ?>
+              <?= kb_icon('heart', 'ico ico-xs') ?>
+              <span><?= $isSaved ? 'Saved' : 'Save Worker' ?></span>
             </button>
           </form>
           <a class="btn btn-primary btn-sm" href="#contact">Contact Worker</a>
@@ -155,59 +180,68 @@ require_once __DIR__ . '/includes/header.php';
         </div>
       </div>
 
-      <hr style="border:0;border-top:1px solid var(--border);margin:20px 0">
+      <!-- Anchor Navigation Tabs -->
+      <nav class="profile-tabs" aria-label="Profile sections">
+        <a href="#overview">Overview</a>
+        <a href="#availability">14-Day Availability</a>
+        <a href="#contact">Contact</a>
+        <a href="#report">Report Profile</a>
+      </nav>
 
-      <div class="grid grid-3">
-        <div>
-          <strong>Experience</strong>
-          <p style="margin:4px 0 0"><?= (int)$worker['experience'] ?> year(s)</p>
+      <!-- KPI Strip -->
+      <div id="overview" class="profile-stats-grid">
+        <div class="profile-stat-tile">
+          <span class="profile-stat-label"><?= kb_icon('briefcase', 'ico ico-xs') ?> Experience</span>
+          <strong class="profile-stat-val"><?= (int)$worker['experience'] ?> <?= (int)$worker['experience'] === 1 ? 'year' : 'years' ?></strong>
         </div>
-        <div>
-          <strong>Expected Daily Wage</strong>
-          <p style="margin:4px 0 0"><?= kb_e(kb_format_wage($worker['daily_wage'])) ?></p>
+        <div class="profile-stat-tile">
+          <span class="profile-stat-label"><?= kb_icon('tag', 'ico ico-xs') ?> Expected Daily Wage</span>
+          <strong class="profile-stat-val profile-stat-wage"><?= kb_e(kb_format_wage($worker['daily_wage'])) ?></strong>
         </div>
-        <div>
-          <strong>Today's Status (<?= kb_e(kb_format_date(kb_today())) ?>)</strong>
-          <p style="margin:4px 0 0">
+        <div class="profile-stat-tile">
+          <span class="profile-stat-label"><?= kb_icon('calendar', 'ico ico-xs') ?> Today (<?= kb_e(kb_format_date(kb_today())) ?>)</span>
+          <strong class="profile-stat-val">
             <?php if ($todayAvail && $todayAvail['status'] === 'available'): ?>
               <span class="avail-ok">Available Today</span>
               <?php if ($todayAvail['start_time'] && $todayAvail['end_time']): ?>
-                (<?= kb_e(substr($todayAvail['start_time'], 0, 5)) ?> – <?= kb_e(substr($todayAvail['end_time'], 0, 5)) ?>)
+                <span class="profile-stat-sub"><?= kb_e(substr($todayAvail['start_time'], 0, 5)) ?>–<?= kb_e(substr($todayAvail['end_time'], 0, 5)) ?></span>
               <?php endif; ?>
             <?php elseif ($todayAvail && $todayAvail['status'] === 'partial'): ?>
-              <span class="avail-warn">Partially Available Today</span>
+              <span class="avail-warn">Partially Available</span>
               <?php if ($todayAvail['start_time'] && $todayAvail['end_time']): ?>
-                (<?= kb_e(substr($todayAvail['start_time'], 0, 5)) ?> – <?= kb_e(substr($todayAvail['end_time'], 0, 5)) ?>)
+                <span class="profile-stat-sub"><?= kb_e(substr($todayAvail['start_time'], 0, 5)) ?>–<?= kb_e(substr($todayAvail['end_time'], 0, 5)) ?></span>
               <?php endif; ?>
             <?php elseif ($todayAvail && $todayAvail['status'] === 'not_available'): ?>
-              <span class="avail-muted">Marked Not Available Today</span>
+              <span class="avail-muted">Not Available Today</span>
             <?php else: ?>
-              <span class="avail-muted">No availability confirmed for today</span>
+              <span class="avail-muted">Not Confirmed Yet</span>
             <?php endif; ?>
-          </p>
+          </strong>
         </div>
       </div>
 
-      <div style="margin-top:18px">
-        <h3>Skills &amp; Services</h3>
-        <p><?= !empty($worker['skills']) ? nl2br(kb_e($worker['skills'])) : '<span class="hint">No specific skills listed yet.</span>' ?></p>
-      </div>
+      <div class="profile-details-grid">
+        <div class="profile-block">
+          <h2>Skills &amp; Services</h2>
+          <p><?= !empty($worker['skills']) ? nl2br(kb_e($worker['skills'])) : '<span class="hint">No specific skills listed yet.</span>' ?></p>
+        </div>
 
-      <div style="margin-top:14px">
-        <h3>About This Worker</h3>
-        <p><?= !empty($worker['description']) ? nl2br(kb_e($worker['description'])) : '<span class="hint">No additional description provided.</span>' ?></p>
+        <div class="profile-block">
+          <h2>About This Worker</h2>
+          <p><?= !empty($worker['description']) ? nl2br(kb_e($worker['description'])) : '<span class="hint">No additional description provided.</span>' ?></p>
+        </div>
       </div>
     </div>
 
     <!-- Availability Schedule (Next 14 Days) -->
-    <div class="card" style="margin-bottom:22px">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:14px">
-        <h2 style="margin:0;font-size:1.35rem">14-Day Availability Schedule</h2>
+    <div id="availability" class="card card-spaced">
+      <div class="section-row">
+        <h2><?= kb_icon('calendar', 'ico ico-sm') ?> 14-Day Availability Schedule</h2>
         <span class="hint">
-          <?= $latestAvailUpdate ? 'Last availability update: ' . kb_e(kb_format_datetime($latestAvailUpdate)) : 'No recent availability updates recorded' ?>
+          <?= $latestAvailUpdate ? 'Last updated: ' . kb_e(kb_format_datetime($latestAvailUpdate)) : 'No recent updates recorded' ?>
         </span>
       </div>
-      <p class="hint" style="margin-top:0">Dates without an explicit update default to unconfirmed/unavailable. Always confirm timing and wage directly before work begins.</p>
+      <p class="hint no-top-margin">Dates without an explicit update default to unconfirmed. Always confirm timing and wage directly before work begins.</p>
 
       <div class="avail-calendar">
         <?php for ($d = 0; $d < 14; $d++):
@@ -218,13 +252,13 @@ require_once __DIR__ . '/includes/header.php';
             $lbl = match ($st) {
                 'available' => 'Available',
                 'partial' => 'Partial',
-                'not_available' => 'Not Available',
+                'not_available' => 'Unavailable',
                 default => 'Not Confirmed',
             };
         ?>
           <div class="avail-day <?= kb_e($cls) ?>">
             <strong><?= kb_e(date('D, d M', strtotime($iso))) ?></strong>
-            <div style="margin-top:4px;font-weight:700"><?= kb_e($lbl) ?></div>
+            <div class="avail-day-status"><?= kb_e($lbl) ?></div>
             <?php if ($rec && ($st === 'available' || $st === 'partial')): ?>
               <?php if ($rec['start_time'] && $rec['end_time']): ?>
                 <div class="hint"><?= kb_e(substr($rec['start_time'], 0, 5)) ?>–<?= kb_e(substr($rec['end_time'], 0, 5)) ?></div>
@@ -241,53 +275,72 @@ require_once __DIR__ . '/includes/header.php';
       </div>
     </div>
 
-    <!-- Contact Section -->
-    <div id="contact" class="grid grid-2" style="margin-bottom:22px">
+    <!-- Contact & Report Section -->
+    <div id="contact" class="grid grid-2 card-spaced">
       <div class="card">
-        <h2 style="margin-top:0;font-size:1.35rem">Contact <?= kb_e($worker['user_name']) ?></h2>
+        <h2 class="card-heading"><?= kb_icon('message', 'ico ico-sm') ?> Contact <?= kb_e($worker['user_name']) ?></h2>
 
         <?php if ($canShowDirectPhone): ?>
           <p class="hint">This worker has consented to share direct contact options publicly:</p>
-          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px">
-            <a class="btn btn-primary" href="<?= kb_e('tel:+91' . $phoneDigits) ?>">📞 Call +91 <?= kb_e($phoneDigits) ?></a>
-            <a class="btn btn-accent" href="<?= kb_e($waUrl) ?>" target="_blank" rel="noopener noreferrer">💬 WhatsApp</a>
+          <div class="btn-group field-spaced">
+            <a class="btn btn-primary" href="<?= kb_e('tel:+91' . $phoneDigits) ?>">
+              <?= kb_icon('phone', 'ico ico-xs') ?>
+              <span>Call +91 <?= kb_e($phoneDigits) ?></span>
+            </a>
+            <a class="btn btn-accent" href="<?= kb_e($waUrl) ?>" target="_blank" rel="noopener noreferrer">
+              <?= kb_icon('message', 'ico ico-xs') ?>
+              <span>WhatsApp</span>
+            </a>
+          </div>
+        <?php elseif ($worker['contact_visibility'] === 'public' && $isDemo): ?>
+          <div class="alert alert-info" role="status">
+            <span class="alert-ico" aria-hidden="true"><?= kb_icon('info', 'ico') ?></span>
+            <div class="alert-body">Direct phone and WhatsApp links are disabled for fictional demo profiles. Log in to test the contact request flow below.</div>
           </div>
         <?php elseif ($worker['contact_visibility'] === 'request_only'): ?>
-          <p class="hint">To protect personal privacy, this worker receives inquiries via KaajBondhu Contact Requests first.</p>
+          <div class="alert alert-info" role="status">
+            <span class="alert-ico" aria-hidden="true"><?= kb_icon('lock', 'ico') ?></span>
+            <div class="alert-body">To protect personal privacy, this worker receives inquiries via KaajBondhu Contact Requests first.</div>
+          </div>
         <?php else: ?>
-          <div class="alert alert-info">This worker has currently hidden contact details and paused new requests.</div>
+          <div class="alert alert-info" role="status">
+            <span class="alert-ico" aria-hidden="true"><?= kb_icon('lock', 'ico') ?></span>
+            <div class="alert-body">This worker has currently hidden contact details and paused new requests.</div>
+          </div>
         <?php endif; ?>
 
         <?php if ($worker['contact_visibility'] !== 'hidden'): ?>
           <?php if ($currentUser): ?>
-            <form method="post" action="<?= kb_e(kb_url('worker-details.php?id=' . $workerId . '#contact')) ?>">
+            <form method="post" action="<?= kb_e(kb_url('worker-details.php?id=' . $workerId . '#contact')) ?>" data-submit-once="true">
               <?= kb_csrf_field() ?>
               <input type="hidden" name="form_action" value="contact_worker">
-              <div class="field" style="margin-bottom:12px">
+              <div class="field field-spaced">
                 <label for="contact_msg">Send a Contact Request</label>
                 <textarea id="contact_msg" name="message" rows="3" required minlength="5" maxlength="1000"
+                          aria-describedby="contact_msg_hint"
                           placeholder="Describe your work requirement, village/landmark, and preferred date…"></textarea>
+                <span id="contact_msg_hint" class="hint">Between 5 and 1,000 characters.</span>
               </div>
-              <label style="display:flex;gap:8px;align-items:flex-start;font-weight:500;font-size:.9rem;margin-bottom:14px">
-                <input type="checkbox" name="consent" value="1" required style="width:auto;margin-top:4px">
+              <label class="checkbox-label checkbox-consent" for="contact_consent">
+                <input type="checkbox" id="contact_consent" name="consent" value="1" required>
                 <span>I consent to share my registered name and mobile number with this worker so they can respond to my request.</span>
               </label>
               <button type="submit" class="btn btn-primary">Send Contact Request</button>
             </form>
           <?php else: ?>
-            <p>Please <a href="<?= kb_e(kb_url('login.php')) ?>">log in</a> or <a href="<?= kb_e(kb_url('register.php')) ?>">create an account</a> to send a contact request.</p>
+            <p class="auth-prompt">Please <a href="<?= kb_e(kb_url('login.php')) ?>">log in</a> or <a href="<?= kb_e(kb_url('register.php')) ?>">create an account</a> to send a contact request.</p>
           <?php endif; ?>
         <?php endif; ?>
       </div>
 
       <!-- Report Profile -->
       <div id="report" class="card">
-        <h2 style="margin-top:0;font-size:1.35rem">Report Concern About This Profile</h2>
-        <p class="hint">Help keep KaajBondhu trustworthy. Report inaccurate details, impersonation, or unsafe conduct for admin review.</p>
-        <form method="post" action="<?= kb_e(kb_url('worker-details.php?id=' . $workerId . '#report')) ?>">
+        <h2 class="card-heading"><?= kb_icon('flag', 'ico ico-sm') ?> Report Concern About This Profile</h2>
+        <p class="hint">Help keep KaajBondhu trustworthy. Report inaccurate details, impersonation, or unsafe conduct for administrator review.</p>
+        <form method="post" action="<?= kb_e(kb_url('worker-details.php?id=' . $workerId . '#report')) ?>" data-submit-once="true">
           <?= kb_csrf_field() ?>
           <input type="hidden" name="form_action" value="report_worker">
-          <div class="field" style="margin-bottom:12px">
+          <div class="field field-spaced">
             <label for="rep_reason">Reason</label>
             <select id="rep_reason" name="reason" required>
               <option value="">Select a reason…</option>
@@ -298,9 +351,10 @@ require_once __DIR__ . '/includes/header.php';
               <option value="Other concern">Other concern</option>
             </select>
           </div>
-          <div class="field" style="margin-bottom:14px">
+          <div class="field field-spaced">
             <label for="rep_desc">Additional Details (Optional)</label>
-            <textarea id="rep_desc" name="description" rows="3" maxlength="1500" placeholder="Provide brief context for administrators…"></textarea>
+            <textarea id="rep_desc" name="description" rows="3" maxlength="1500" aria-describedby="rep_desc_hint" placeholder="Provide brief context for administrators…"></textarea>
+            <span id="rep_desc_hint" class="hint">Up to 1,500 characters. Reporter identity is kept private for review.</span>
           </div>
           <button type="submit" class="btn btn-outline btn-sm">Submit Report</button>
         </form>
