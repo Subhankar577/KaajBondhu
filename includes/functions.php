@@ -95,17 +95,125 @@ function kb_availability_on(int $workerId, string $date): ?array {
 /** Upcoming schedule from today onwards for a worker. */
 function kb_worker_upcoming_availability(int $workerId, int $days = 14): array {
     try {
+        // Portable date bounds (works on MySQL and the SQLite preview seam).
         $stmt = kb_pdo()->prepare(
             'SELECT * FROM availability
-             WHERE worker_id = ? AND available_date >= CURDATE() AND available_date <= DATE_ADD(CURDATE(), INTERVAL ? DAY)
+             WHERE worker_id = ? AND available_date >= ? AND available_date <= ?
              ORDER BY available_date ASC'
         );
-        $stmt->execute([$workerId, $days]);
+        $stmt->execute([$workerId, kb_today(), date('Y-m-d', strtotime("+{$days} days"))]);
         return $stmt->fetchAll();
     } catch (Throwable $e) {
         error_log('[KaajBondhu UpcomingAvail] ' . $e->getMessage());
         return [];
     }
+}
+
+/** All service rows for a worker (primary first, then sort order). Dual-read helper. */
+function kb_worker_services(int $workerId): array {
+    try {
+        $stmt = kb_pdo()->prepare(
+            'SELECT s.id, s.worker_id, s.category_id, s.other_label, s.is_primary, s.sort_order,
+                    c.category_name, c.slug
+             FROM worker_services s
+             LEFT JOIN categories c ON c.id = s.category_id
+             WHERE s.worker_id = ?
+             ORDER BY s.is_primary DESC, s.sort_order ASC, s.id ASC'
+        );
+        $stmt->execute([$workerId]);
+        return $stmt->fetchAll();
+    } catch (Throwable $e) {
+        error_log('[KaajBondhu WorkerServices] ' . $e->getMessage());
+        return [];
+    }
+}
+
+/** Service-area rows for a worker (raw; public output must go through kb_service_area_labels). */
+function kb_worker_service_areas(int $workerId): array {
+    try {
+        $stmt = kb_pdo()->prepare(
+            'SELECT id, area_type, value, radius_km FROM worker_service_areas WHERE worker_id = ?
+             ORDER BY CASE area_type WHEN \'village\' THEN 0 WHEN \'town\' THEN 1 WHEN \'block\' THEN 2 WHEN \'district\' THEN 3 ELSE 4 END, id ASC'
+        );
+        $stmt->execute([$workerId]);
+        return $stmt->fetchAll();
+    } catch (Throwable $e) {
+        error_log('[KaajBondhu WorkerAreas] ' . $e->getMessage());
+        return [];
+    }
+}
+
+/**
+ * Aggregated PUBLIC labels for service areas — names/types only.
+ * Never includes coordinates, street addresses or any lat/long data.
+ */
+function kb_service_area_labels(array $areas): array {
+    $labels = [];
+    foreach ($areas as $a) {
+        $type = (string)($a['area_type'] ?? '');
+        $value = trim((string)($a['value'] ?? ''));
+        if ($value === '') continue;
+        $radius = isset($a['radius_km']) && $a['radius_km'] !== null ? (int)$a['radius_km'] : 0;
+        switch ($type) {
+            case 'village':
+            case 'town':
+                $labels[] = $value . ($radius > 0 ? ' + ' . $radius . ' km' : '');
+                break;
+            case 'block':
+                $labels[] = $value . ' block' . ($radius > 0 ? ' + ' . $radius . ' km' : '');
+                break;
+            case 'district':
+                $labels[] = $value . ' district' . ($radius > 0 ? ' + ' . $radius . ' km' : '');
+                break;
+            case 'pin':
+                $labels[] = 'PIN ' . $value . ($radius > 0 ? ' + ' . $radius . ' km' : '');
+                break;
+        }
+    }
+    return array_values(array_unique($labels));
+}
+
+/**
+ * Keep exactly one primary worker_services row matching the worker's legacy
+ * primary category (workers.category_id stays the searchable primary until Phase 4).
+ * Idempotent; never touches workers.is_demo or any other column.
+ */
+function kb_sync_worker_primary_service(int $workerId, ?int $categoryId, ?string $otherLabel): void {
+    try {
+        $pdo = kb_pdo();
+        if ($categoryId === null || $categoryId <= 0) return;
+        $stmt = $pdo->prepare('SELECT id FROM worker_services WHERE worker_id = ? AND is_primary = 1 LIMIT 1');
+        $stmt->execute([$workerId]);
+        $row = $stmt->fetch();
+        if ($row) {
+            // Move the primary flag if the category changed; keep UNIQUE(worker, category) intact.
+            $dupe = $pdo->prepare('SELECT id FROM worker_services WHERE worker_id = ? AND category_id = ? AND is_primary = 0 LIMIT 1');
+            $dupe->execute([$workerId, $categoryId]);
+            $dupeRow = $dupe->fetch();
+            if ($dupeRow) {
+                // The new primary already exists as an additional row: drop the old primary, promote this one.
+                $pdo->prepare('DELETE FROM worker_services WHERE id = ?')->execute([(int)$row['id']]);
+                $pdo->prepare('UPDATE worker_services SET is_primary = 1, sort_order = 0, other_label = ? WHERE id = ?')
+                    ->execute([$otherLabel, (int)$dupeRow['id']]);
+            } else {
+                $pdo->prepare('UPDATE worker_services SET category_id = ?, other_label = ?, sort_order = 0 WHERE id = ?')
+                    ->execute([$categoryId, $otherLabel, (int)$row['id']]);
+            }
+        } else {
+            $pdo->prepare('INSERT INTO worker_services (worker_id, category_id, other_label, is_primary, sort_order) VALUES (?, ?, ?, 1, 0)')
+                ->execute([$workerId, $categoryId, $otherLabel]);
+        }
+    } catch (Throwable $e) {
+        error_log('[KaajBondhu SyncPrimaryService] ' . $e->getMessage());
+    }
+}
+
+/** Days since the newest availability row was updated; null when there are no rows. */
+function kb_avail_stale_days(?string $latestUpdate): ?int {
+    if (!$latestUpdate) return null;
+    $ts = strtotime($latestUpdate);
+    if (!$ts) return null;
+    return max(0, (int)floor((time() - $ts) / 86400));
 }
 
 function kb_today(): string { return date('Y-m-d'); }

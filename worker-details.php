@@ -109,6 +109,17 @@ foreach ($schedule as $s) {
 
 $isSaved = $currentUser ? kb_is_worker_saved((int)$currentUser['id'], $workerId) : false;
 
+// Phase 3: multi-services + service areas (dual-read: legacy fields first, new tables when present).
+$serviceRows = kb_worker_services($workerId);
+$additionalServices = [];
+foreach ($serviceRows as $sRow) {
+    if ((int)$sRow['is_primary'] !== 1) $additionalServices[] = $sRow;
+}
+$serviceAreas = kb_worker_service_areas($workerId);
+$areaLabels = kb_service_area_labels($serviceAreas);
+$staleDays = kb_avail_stale_days($latestAvailUpdate);
+$isStale = $staleDays !== null && $staleDays > KB_AVAIL_STALE_DAYS;
+
 // Phone/WhatsApp visibility rules: NEVER expose private phone without worker's 'public' consent, and NEVER expose fictional demo numbers as dialable real numbers
 $canShowDirectPhone = ($worker['contact_visibility'] === 'public') && !$isDemo && !empty($worker['user_mobile']);
 $phoneDigits = $canShowDirectPhone ? kb_normalize_mobile((string)$worker['user_mobile']) : '';
@@ -223,12 +234,28 @@ require_once __DIR__ . '/includes/header.php';
       <div class="profile-details-grid">
         <div class="profile-block">
           <h2>Skills &amp; Services</h2>
+          <p style="margin-bottom:.5rem">
+            <span class="chip"><strong><?= kb_e($catLabel) ?></strong></span>
+            <?php foreach ($additionalServices as $svc): ?>
+              <span class="chip"><?= kb_e(($svc['slug'] ?? '') === 'other' && !empty($svc['other_label']) ? (string)$svc['other_label'] : (string)($svc['category_name'] ?? 'Service')) ?></span>
+            <?php endforeach; ?>
+          </p>
           <p><?= !empty($worker['skills']) ? nl2br(kb_e($worker['skills'])) : '<span class="hint">No specific skills listed yet.</span>' ?></p>
         </div>
 
         <div class="profile-block">
           <h2>About This Worker</h2>
           <p><?= !empty($worker['description']) ? nl2br(kb_e($worker['description'])) : '<span class="hint">No additional description provided.</span>' ?></p>
+        </div>
+
+        <div class="profile-block">
+          <h2>Service Areas</h2>
+          <?php if ($areaLabels): ?>
+            <p>Serves: <?php foreach ($areaLabels as $lbl): ?><span class="chip"><?= kb_e($lbl) ?></span><?php endforeach; ?></p>
+            <p class="hint">Area labels only &mdash; exact location is never shown.</p>
+          <?php else: ?>
+            <p class="hint">No separate service areas listed yet. Search location comes from the profile locality (<?= kb_e(kb_location_label($worker)) ?>).</p>
+          <?php endif; ?>
         </div>
       </div>
     </div>
@@ -239,9 +266,15 @@ require_once __DIR__ . '/includes/header.php';
         <h2><?= kb_icon('calendar', 'ico ico-sm') ?> 14-Day Availability Schedule</h2>
         <span class="hint">
           <?= $latestAvailUpdate ? 'Last updated: ' . kb_e(kb_format_datetime($latestAvailUpdate)) : 'No recent updates recorded' ?>
+          <?php if ($isStale): ?>
+            &middot; <strong class="avail-warn">Schedule last updated <?= (int)$staleDays ?> days ago &mdash; please confirm before work.</strong>
+          <?php endif; ?>
         </span>
       </div>
-      <p class="hint no-top-margin">Dates without an explicit update default to unconfirmed. Always confirm timing and wage directly before work begins.</p>
+      <p class="hint no-top-margin">Dates without an explicit update default to unconfirmed. A wage shown on a date is the worker's confirmed expectation for that day; the Expected Daily Wage above is their standard expectation. Always confirm timing and wage directly before work begins.</p>
+      <?php if (!$schedule): ?>
+        <p class="hint no-top-margin"><strong>No upcoming dates published</strong> &mdash; this worker has not confirmed availability for the next 14 days.</p>
+      <?php endif; ?>
 
       <div class="avail-calendar">
         <?php for ($d = 0; $d < 14; $d++):

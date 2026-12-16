@@ -46,3 +46,36 @@ INSERT INTO availability (worker_id, available_date, status, start_time, end_tim
   (9005, CURDATE(), 'partial', '10:00:00', '16:00:00', 700.00, 'Demo availability - afternoon'),
   (9006, CURDATE(), 'available', '08:30:00', '14:30:00', 400.00, 'Demo availability')
 ON DUPLICATE KEY UPDATE status = VALUES(status), start_time = VALUES(start_time), end_time = VALUES(end_time);
+
+-- ---------- Phase 3: demo worker services & service areas ----------
+-- Additional services are grounded in each demo worker's own skills text above;
+-- area values reuse their existing locality fields (no coordinates, no new claims).
+-- workers.is_demo stays 1 — child rows inherit demo status via the worker row.
+INSERT INTO worker_services (worker_id, category_id, other_label, is_primary, sort_order) VALUES
+  (9001, (SELECT id FROM categories WHERE slug='plumber'), NULL, 1, 0),
+  (9001, (SELECT id FROM categories WHERE slug='other'), 'Bathroom fittings installation', 0, 1),
+  (9002, (SELECT id FROM categories WHERE slug='electrician'), NULL, 1, 0),
+  (9002, (SELECT id FROM categories WHERE slug='other'), 'Fan and switchboard repair', 0, 1),
+  (9003, (SELECT id FROM categories WHERE slug='carpenter'), NULL, 1, 0),
+  (9003, (SELECT id FROM categories WHERE slug='other'), 'Door lock fitting', 0, 1),
+  (9004, (SELECT id FROM categories WHERE slug='painter'), NULL, 1, 0),
+  (9004, (SELECT id FROM categories WHERE slug='other'), 'Primer and putty finishing', 0, 1),
+  (9005, (SELECT id FROM categories WHERE slug='mason'), NULL, 1, 0),
+  (9005, (SELECT id FROM categories WHERE slug='other'), 'Floor tile installation', 0, 1),
+  (9006, (SELECT id FROM categories WHERE slug='cleaning'), NULL, 1, 0),
+  (9006, (SELECT id FROM categories WHERE slug='other'), 'Water tank surroundings cleaning', 0, 1);
+
+INSERT INTO worker_service_areas (worker_id, area_type, value, radius_km) VALUES
+  (9001, 'village', 'Balichak (Demo)', NULL),
+  (9001, 'block', 'Debra', NULL),
+  (9001, 'pin', '721124', 5),
+  (9002, 'village', 'Radhamohanpur (Demo)', NULL),
+  (9002, 'block', 'Debra', NULL),
+  (9003, 'village', 'Chakshyampur (Demo)', NULL),
+  (9003, 'block', 'Debra', NULL),
+  (9004, 'village', 'Golgram (Demo)', NULL),
+  (9004, 'block', 'Debra', NULL),
+  (9005, 'village', 'Bhabanipur (Demo)', NULL),
+  (9005, 'block', 'Debra', NULL),
+  (9006, 'village', 'Debra Bazar (Demo)', NULL),
+  (9006, 'block', 'Debra', NULL);

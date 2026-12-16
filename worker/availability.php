@@ -127,7 +127,7 @@ require_once __DIR__ . '/../includes/header.php';
     <div class="dash-main">
       <div class="card card-spaced">
         <h1 class="card-heading">Set or Edit Daily Availability</h1>
-        <p class="hint">Select today or any future date to update your working status, hours, and expected daily wage. Updating an existing date automatically replaces the previous entry.</p>
+        <p class="hint">Select today or any future date to update your working status, hours, and wage. The wage entered for a date is your <strong>confirmed expectation for that day</strong>; your standard expected wage lives on the Manage Services page. Updating an existing date automatically replaces the previous entry.</p>
 
         <?php if (!empty($errors)): ?>
           <div class="alert alert-error" role="alert">
@@ -168,7 +168,7 @@ require_once __DIR__ . '/../includes/header.php';
               <input type="time" id="av_end" name="end_time" value="<?= kb_e($editingRec && $editingRec['end_time'] ? substr($editingRec['end_time'], 0, 5) : '17:00') ?>">
             </div>
             <div class="field">
-              <label for="av_wage">Expected Daily Wage (₹)</label>
+              <label for="av_wage">Wage expected for this date (₹)</label>
               <input type="number" id="av_wage" name="daily_wage" min="50" max="100000" step="10"
                      value="<?= kb_e((string)($editingRec['daily_wage'] ?? $worker['daily_wage'] ?? '')) ?>">
             </div>

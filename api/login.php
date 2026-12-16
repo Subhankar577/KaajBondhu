@@ -46,10 +46,13 @@ try {
     kb_login_clear_failures($throttleKey);
     kb_login_user($user);
 
-    $redirect = kb_url(kb_dashboard_url_for_role($user['role']));
+    $target = kb_safe_next($input['next'] ?? null);
+    $redirect = ($target !== null && kb_next_allowed_for_role($target, (string)$user['role']))
+        ? $target
+        : kb_dashboard_url_for_role($user['role']);
     kb_json_response(true, 'Login successful.', [
         'role' => $user['role'],
-        'redirect' => $redirect,
+        'redirect' => kb_url(ltrim($redirect, '/')),
     ]);
 } catch (Throwable $e) {
     error_log('[KaajBondhu LoginAPI] ' . $e->getMessage());

@@ -100,6 +100,8 @@ export KB_BASE=http://127.0.0.1:8080
 | `ctacheck.mjs` | Homepage detail metrics at 360/390/430: hero CTA same-row, bottom-tab label overflow, category label word-break, page overflow | `node ctacheck.mjs` |
 | `one.mjs` | Single-page screenshot + status/overflow/console JSON | `node one.mjs /index.php out.png 390 844` |
 | `axe-final.mjs` | Focused axe re-check of the admin shell (logs in as admin first) | `node axe-final.mjs` |
+| `roles.mjs` | **Phase-02 permission matrix**: every admin/user/worker route × guest/user/worker/admin (server-side, real HTTP) + redirect-back behaviors (`next` carry-through, role-guard fallback, open-redirect rejection) → 81 checks | `node roles.mjs` → `81/81 PASS, FAILS: 0` |
+| `supply.mjs` | **Phase-3 supply suite**: migration up/up/down idempotency + demo safety (SQLite seam), services/areas API CRUD round-trips, permission/CSRF denials (401/403/419/422), primary sync, public chips + "Serves" labels, privacy greps (no lat/long), stale-schedule banner, empty-availability state → 39 checks | `node supply.mjs` → `39/39 PASS, FAILS: 0` |
 | `convert.py` | MySQL → SQLite SQL converter (see §2) | `python3 convert.py in.sql out.sql` |
 
 **Green-bar definition (used for phase sign-off):**

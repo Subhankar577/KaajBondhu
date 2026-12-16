@@ -233,3 +233,34 @@ INSERT INTO settings (setting_key, setting_value) VALUES
   ('contact_email', 'support@kaajbondhu.example'),
   ('demo_mode', '0')
 ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value);
+
+-- ---------- Phase 3: worker services & service areas (migration 001) ----------
+-- See database/migrations/001_worker_services_and_areas.sql (up/down + idempotent backfill).
+CREATE TABLE IF NOT EXISTS worker_services (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  worker_id BIGINT UNSIGNED NOT NULL,
+  category_id BIGINT UNSIGNED NOT NULL,
+  other_label VARCHAR(120) NULL,
+  is_primary TINYINT(1) NOT NULL DEFAULT 0,
+  sort_order INT NOT NULL DEFAULT 0,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_worker_service (worker_id, category_id),
+  KEY idx_ws_worker (worker_id),
+  KEY idx_ws_category (category_id),
+  CONSTRAINT fk_ws_worker FOREIGN KEY (worker_id) REFERENCES workers(id) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT fk_ws_category FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS worker_service_areas (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  worker_id BIGINT UNSIGNED NOT NULL,
+  area_type ENUM('village','town','block','district','pin') NOT NULL,
+  value VARCHAR(120) NOT NULL,
+  radius_km INT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_worker_area (worker_id, area_type, value),
+  KEY idx_wsa_worker (worker_id),
+  CONSTRAINT fk_wsa_worker FOREIGN KEY (worker_id) REFERENCES workers(id) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

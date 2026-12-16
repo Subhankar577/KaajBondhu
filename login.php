@@ -6,8 +6,11 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/includes/functions.php';
 
+$next = kb_safe_next($_GET['next'] ?? $_POST['next'] ?? null);
+
 if (kb_is_logged_in()) {
-    kb_redirect(kb_dashboard_url_for_role(kb_user_role()));
+    $role = kb_user_role();
+    kb_redirect(($next !== null && kb_next_allowed_for_role($next, $role)) ? $next : kb_dashboard_url_for_role($role));
 }
 
 $error = '';
@@ -44,7 +47,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 kb_login_clear_failures($throttleKey);
                 kb_login_user($user);
                 kb_flash('success', 'Welcome back, ' . $user['name'] . '!');
-                kb_redirect(kb_dashboard_url_for_role($user['role']));
+                $target = kb_safe_next($_POST['next'] ?? null);
+                kb_redirect(($target !== null && kb_next_allowed_for_role($target, (string)$user['role']))
+                    ? $target
+                    : kb_dashboard_url_for_role($user['role']));
             }
         }
     }
@@ -84,6 +90,7 @@ require_once __DIR__ . '/includes/header.php';
 
         <form method="post" action="<?= kb_e(kb_url('login.php')) ?>" data-submit-once="true">
           <?= kb_csrf_field() ?>
+          <?php if ($next !== null): ?><input type="hidden" name="next" value="<?= kb_e($next) ?>"><?php endif; ?>
           <div class="field field-spaced">
             <label for="login_id">Mobile Number or Email</label>
             <input type="text" id="login_id" name="identifier" required autocomplete="username" value="<?= kb_e($identifier) ?>" placeholder="10-digit mobile or email">
@@ -103,6 +110,9 @@ require_once __DIR__ . '/includes/header.php';
           </button>
         </form>
 
+        <?php if ($next !== null && $error === ''): ?>
+          <p class="hint" style="text-align:center">Sign in to continue to the page you requested.</p>
+        <?php endif; ?>
         <div class="auth-footer-links">
           <p class="hint">New to KaajBondhu?</p>
           <div class="btn-group btn-group-center">

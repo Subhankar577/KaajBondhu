@@ -22,6 +22,7 @@ define('KB_AI_MAX_INPUT', 2000);
 define('KB_AI_RATE_LIMIT', 20); // requests per hour per session/IP
 define('KB_LOGIN_MAX_ATTEMPTS', 5);
 define('KB_LOGIN_LOCKOUT_MINUTES', 15);
+define('KB_AVAIL_STALE_DAYS', 14); // public profile: flag schedule as stale after N days without updates
 
 /** Absolute base URL of the app (auto-detected, works on shared hosting). */
 function kb_base_url(): string {

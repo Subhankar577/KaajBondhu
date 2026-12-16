@@ -57,8 +57,8 @@ Summaries from `docs/ROADMAP.md` rows; full acceptance criteria live there.
 
 | Phase | Scope | Key remaining work |
 |---|---|---|
-| **02 — Accounts, roles & onboarding** | Audit auth; formal role/permission model; customer/worker onboarding + profile flows; recovery/session/privacy states | Recovery flows (forgot-password etc.), session hardening review, onboarding journey tests |
-| **03 — Worker services, areas & availability** | Multiple services/skills per worker; service-area model; dated availability + wage expectations; worker dashboard | Schema + API for multi-service, service areas (village/town/radius), dashboard integration |
+| **02 — Accounts, roles & onboarding** ✅ *delivered 2026-12-16* | Audit auth; formal role/permission model; customer/worker onboarding + profile flows; recovery/session/privacy states | Done: auth audit, safe redirect-back, onboarding first-run states, role matrix 81/81 (delivery record in phase doc). Remaining 🔒: forgot-password/email-SMS (phase 6+), live MySQL auth testing, TOTP 2FA, recovery policy |
+| **03 — Worker services, areas & availability** ✅ *delivered 2026-12-16* | Multiple services/skills per worker; service-area model; dated availability + wage expectations; worker dashboard | Done: schema + APIs + my-services UI + public chips/areas/staleness (supply 39/39, migration up/down tested). Remaining 🔒: MySQL staging run of the migration, Phase 4 consumes `worker_services` for search |
 | **04 — Search & nearby matching** | Manual locality/PIN/category search (exists); optional location permission/radius; explainable ordering + pagination; privacy/query-performance | Ordering rules (ties into 1.7.r1 sorting), optional GPS **with consent, never persisted by default**, query performance pass |
 | **05 — Job request & work lifecycle** | Structured service request; worker accept/decline; status timeline + history; cancellation/close-out | Entire new workflow (tables, APIs, both dashboards, notifications) |
 | **06 — Trust, safety & administration** | Evidence-based verification definition; reports/moderation; admin permissions/audit; abuse/demo safeguards | Verification evidence model, moderation SLAs, permission matrix hardening, audit log review |
@@ -85,7 +85,7 @@ Summaries from `docs/ROADMAP.md` rows; full acceptance criteria live there.
 
 1. Owner reviews final screenshots + report → answers decisions **1.6.r1, 1.6.r2, 1.8.r1, 1.10.r1, 1.10.r6**.
 2. Small backend-approved UI unlocks: **sorting API (1.7.r1)** → then Find Workers sort UI; **Gemini AI integration** is fully specified in `docs/phases/07-ai-assistant.md` and can run as soon as the owner approves Phase 07 + provides a `GEMINI_API_KEY`.
-3. If product work is approved next: start **phase 02** (accounts/onboarding) per `docs/ROADMAP.md`.
+3. Product work is approved one phase at a time: **phase 02 and phase 03 delivered 2026-12-16** — next up is **phase 04** per `docs/ROADMAP.md` and its brief `docs/phases/04-discovery.md`.
 4. Before any release: MySQL staging run + gates in Part C.
 
 *Update this file when an item is decided, started, or completed; keep `docs/ROADMAP.md` as the phase source of truth.*

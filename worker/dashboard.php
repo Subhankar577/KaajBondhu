@@ -86,6 +86,18 @@ require_once __DIR__ . '/../includes/header.php';
         </div>
       <?php endif; ?>
 
+      <?php if ($worker['verification_status'] === 'pending'): ?>
+        <div class="card" role="status">
+          <div class="panel-head"><h2>Pending Verification</h2></div>
+          <p class="hint no-margin">Your profile is being reviewed by an administrator (contact details, category and location checks). You can keep editing your profile and updating your availability while you wait — verification does not happen automatically.</p>
+        </div>
+      <?php elseif ($worker['verification_status'] === 'rejected'): ?>
+        <div class="card" role="status">
+          <div class="panel-head"><h2>Application Not Approved</h2></div>
+          <p class="hint no-margin">An administrator reviewed your application and it was not approved. You can update your profile details, or contact platform support through the <a href="<?= kb_e(kb_url('contact.php')) ?>">Contact page</a> to ask what to change.</p>
+        </div>
+      <?php endif; ?>
+
       <div class="dash-welcome">
         <?php if ($hasRealPhoto): ?>
           <img src="<?= kb_e(kb_worker_photo_url($worker['profile_photo'])) ?>" alt="Profile photo of <?= kb_e($user['name']) ?>" class="dash-avatar">

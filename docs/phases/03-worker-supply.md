@@ -1,6 +1,7 @@
 # Phase 3 — Worker services, service areas and availability
 
-- **Status:** 📋 Planned; not started. Detailed brief (updated 2026-12-16).
+- **Status:** ✅ **Delivered 2026-12-16** (branch `arena/c2b1af1b-kaajbondhu`). Delivery record at the bottom of this document.
+- **Predecessor:** Phase 2 (roles/onboarding), UI 01.7 (Find Workers + profile pages).
 - **Predecessor:** Phase 2 (roles/onboarding), UI 01.7 (Find Workers + profile pages).
 - **Successors:** Phase 4 (search uses this data), Phase 5 (requests consume availability).
 - **Owner brief reference:** product phase; requires separate approval before code.
@@ -75,4 +76,30 @@ GPS collection, radius search UI (Phase 4), job matching (Phase 5), payments, ca
 
 ## Evidence & completion
 
-Pending execution — append delivery record here when the phase runs.
+> **✅ Delivery record — 2026-12-16**
+>
+> **3.1 Multiple services:** new tables `worker_services` (worker_id, category_id, other_label, is_primary, sort_order; UNIQUE(worker,category); FK cascade) — `workers.category_id` remains the searchable primary (dual-read; `api/search-workers.php` untouched). UI: `worker/my-services.php` "Additional Services" card (dynamic rows, primary shown read-only & managed by the existing primary form). API: `api/update-services.php` (worker-session + CSRF; every row validated against the live `categories` table — never free-assigns slugs; rejects primary duplicate, caps at 10, REPLACE of non-primary rows only in a transaction). Primary mirror: `kb_sync_worker_primary_service()` called from the my-services form POST and `api/register-worker.php` (new workers get their primary row at registration).
+>
+> **3.2 Service areas:** new table `worker_service_areas` (area_type ∈ village|town|block|district|pin, value, radius_km nullable; ≤8 rows). API: `api/update-service-areas.php` (worker-session + CSRF; PIN validated with `kb_valid_pin`, radius 1–50, type whitelist, REPLACE in transaction). Public output only through `kb_service_area_labels()` → aggregated labels ("Debra block", "PIN 721101 + 5 km") — no coordinates/street data ever; fallback on profile = existing locality label when no areas listed. UI: "Service Areas" card with public-preview line + privacy note.
+>
+> **3.3 Availability & wage:** calendar statuses unchanged (available/partial/not_available). Copy clarified: profile wage = standard expectation, per-date wage = confirmed expectation for that day (`worker/availability.php` label/hint + `worker-details.php` availability hint). Staleness: `KB_AVAIL_STALE_DAYS = 14` (`config/app.php`) → public profile shows "**Schedule last updated X days ago — please confirm before work**" when the newest upcoming row is older; empty schedule shows honest "**No upcoming dates published**". `kb_worker_upcoming_availability()` now uses portable PHP date params (works on MySQL + SQLite seam; previously `CURDATE()`/`DATE_ADD()` broke silently on SQLite).
+>
+> **3.4 Migration:** `database/migrations/001_worker_services_and_areas.sql` — UP (CREATE IF NOT EXISTS ×2 + idempotent backfill of one primary row per categorised worker from `workers.category_id`/`other_category`, never touching `workers` rows or `is_demo`), DOWN commented (drops only the two new tables). Same CREATEs appended to `database/schema.sql` (fresh installs) and demo seeds added to `database/demo-data.sql` (additional services grounded in each demo worker's own skills text; areas from their own locality fields; `workers.is_demo` stays 1).
+>
+> **Verification (`tools/preview/supply.mjs`, run from /tmp/kb-qa): 39/39 PASS, FAILS 0 —**
+> - Migration: old-DB → up (tables created, workers/users/availability counts unchanged, demo flags preserved, backfill = categorised workers) → up again idempotent → down removes only new tables. SQLite seam via convert.py translation; MySQL statements documented for staging.
+> - API/HTTP: guest → 401 (with valid public CSRF), non-worker user → 403, missing CSRF → 419, invalid category/primary-duplicate/bad PIN/bad area-type → 422.
+> - Round-trips: register → primary row auto-created; add 2 services → DB rows + public chips ("Carpentry", "Test extra service") with primary chip first; save 2 areas → labels "Debra block" + "PIN 721101 + 5 km" on profile; clear services → primary chip only.
+> - Form sync: primary change via my-services form → exactly one primary row matching `workers.category_id`; additional rows survive.
+> - Privacy greps on rendered public HTML (test + demo profiles): no `latitude`/`longitude`, no coordinate-like decimals — CLEAN.
+> - Availability: empty → "No upcoming dates published"; backdated row (30 days) → "Schedule last updated 30 days ago" banner.
+> - Search regression: `api/search-workers.php?category=plumber` still returns results (dual-read intact).
+> - Demo showcase: demo worker 9001 shows seeded extra-service chip + "PIN 721124 + 5 km" areas + fictional label; privacy grep clean.
+>
+> **Full regression:** `roles.mjs` **81/81**, `functional.mjs` **25/25, 0 console errors**, `shoot.mjs` **58/58** — bad-status/unexpected-login/overflow/axe/console all CLEAN (one transient nav-retry log, recovered 200). `php -l` clean on all touched files.
+>
+> **Also fixed en route:** `api/register-worker.php` warning when `contact_visibility` omitted (ternary read the raw key — pre-existing bug that corrupted the JSON response); ARIA labels on the new dynamic selects/inputs (axe `select-name` ×4 → 0).
+>
+> **Files:** new `database/migrations/001_worker_services_and_areas.sql`, `api/update-services.php`, `api/update-service-areas.php`, `tools/preview/supply.mjs`; modified `database/schema.sql`, `database/demo-data.sql`, `config/app.php`, `includes/functions.php` (5 helpers + portable availability query), `worker/my-services.php` (2 cards + JS), `worker-details.php` (chips/areas/staleness/empty/wage copy), `worker/availability.php` (copy), `api/register-worker.php` (primary sync + visibility fix).
+>
+> **No schema changes beyond the two approved brief tables; no GPS collected; out-of-scope items (radius search UI, job matching, ICS, push) untouched.**

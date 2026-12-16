@@ -55,6 +55,11 @@ $contactTotalStmt = $pdo->prepare('SELECT COUNT(*) FROM contact_requests WHERE u
 $contactTotalStmt->execute([$userId]);
 $contactTotal = (int)$contactTotalStmt->fetchColumn();
 
+$isFirstRun = $savedTotal === 0 && count($recentSearches) === 0 && count($aiConvs) === 0 && $contactTotal === 0;
+$profileFilled = 1 + 1 + (trim((string)($user['email'] ?? '')) !== '' ? 1 : 0); // name + mobile always present at signup; email optional
+$profileTotal = 3;
+$profileComplete = $profileFilled >= $profileTotal;
+
 $pageTitle = 'My Dashboard';
 $pageCss = 'assets/css/dashboard.css';
 require_once __DIR__ . '/../includes/header.php';
@@ -87,6 +92,34 @@ require_once __DIR__ . '/../includes/header.php';
         </div>
       </div>
 
+      <?php if ($isFirstRun): ?>
+        <div class="card">
+          <div class="panel-head"><h2>Getting Started</h2></div>
+          <ul class="dash-list">
+            <li class="dash-list-row">
+              <div><strong>1. Describe a household problem</strong><div class="hint">Get safe initial steps from the AI Assistant.</div></div>
+              <a class="btn btn-accent btn-sm" href="<?= kb_e(kb_url('ai-assistant.php')) ?>">Ask AI</a>
+            </li>
+            <li class="dash-list-row">
+              <div><strong>2. Find a local skilled worker</strong><div class="hint">Search by trade, village, town or PIN code.</div></div>
+              <a class="btn btn-outline btn-sm" href="<?= kb_e(kb_url('find-worker.php')) ?>">Find Workers</a>
+            </li>
+            <li class="dash-list-row">
+              <div><strong>3. Save workers you trust</strong><div class="hint">Saved profiles stay here for later.</div></div>
+              <span class="hint">Use the Save button on any profile</span>
+            </li>
+          </ul>
+        </div>
+      <?php endif; ?>
+
+      <?php if (!$profileComplete): ?>
+        <div class="card">
+          <div class="panel-head"><h2>Complete Your Profile</h2></div>
+          <p class="hint">Profile details: <strong><?= (int)$profileFilled ?> of <?= (int)$profileTotal ?></strong> complete — add an email address so account recovery and notifications can reach you.</p>
+          <a class="btn btn-outline btn-sm" href="<?= kb_e(kb_url('user/profile.php')) ?>">Account Settings</a>
+        </div>
+      <?php endif; ?>
+
       <div class="stat-grid">
         <div class="stat"><div class="stat-ico" aria-hidden="true"><?= kb_icon('heart', 'ico') ?></div><div class="num"><?= $savedTotal ?></div><div class="lbl">Saved Workers</div></div>
         <div class="stat"><div class="stat-ico" aria-hidden="true"><?= kb_icon('search', 'ico') ?></div><div class="num"><?= count($recentSearches) ?></div><div class="lbl">Recent Searches</div></div>
@@ -102,7 +135,7 @@ require_once __DIR__ . '/../includes/header.php';
             <a href="<?= kb_e(kb_url('user/saved-workers.php')) ?>">View All</a>
           </div>
           <?php if (empty($savedWorkers)): ?>
-            <p class="hint no-margin">You have not saved any worker profiles yet.</p>
+            <p class="hint no-margin">You have not saved any worker profiles yet. <a href="<?= kb_e(kb_url('find-worker.php')) ?>">Find workers</a> and use Save on a profile you trust.</p>
           <?php else: ?>
             <ul class="dash-list">
               <?php foreach ($savedWorkers as $sw): ?>
@@ -168,7 +201,7 @@ require_once __DIR__ . '/../includes/header.php';
             <a href="<?= kb_e(kb_url('user/contact-history.php')) ?>">View All</a>
           </div>
           <?php if (empty($contacts)): ?>
-            <p class="hint">You have not sent any worker contact requests yet.</p>
+            <p class="hint">You have not sent any worker contact requests yet. <a href="<?= kb_e(kb_url('find-worker.php')) ?>">Browse workers</a> to get started.</p>
           <?php else: ?>
             <ul class="dash-list dash-list-spaced">
               <?php foreach ($contacts as $ct): ?>
