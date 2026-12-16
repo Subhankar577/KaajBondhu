@@ -30,7 +30,22 @@ $filters = [
     'max_wage' => $src['max_wage'] ?? '',
     'min_experience' => $src['min_experience'] ?? '',
     'available_only' => !empty($src['available_only']) ? '1' : '',
+    // Phase 4.1: sort allowlist is enforced inside kb_search_workers (unknown -> relevance).
+    'sort' => kb_clean((string)($src['sort'] ?? ''), 20),
 ];
+
+// Phase 4.2: coordinates are accepted from POST bodies ONLY (never query strings/URLs —
+// URLs end up in browser history and server access logs; this request stays ephemeral).
+if ($method === 'POST') {
+    $lat = $src['lat'] ?? null;
+    $lng = $src['lng'] ?? null;
+    $radius = $src['radius_km'] ?? null;
+    if (is_numeric($lat) && is_numeric($lng) && is_numeric($radius)) {
+        $filters['lat'] = (float)$lat;
+        $filters['lng'] = (float)$lng;
+        $filters['radius_km'] = (int)$radius;
+    }
+}
 
 if ($filters['pin_code'] !== '' && !kb_valid_pin($filters['pin_code'])) {
     kb_json_response(false, 'Please enter a valid 6-digit Indian PIN code.', null, 422);
@@ -42,8 +57,15 @@ try {
     $res = kb_search_workers($filters, $page, KB_ITEMS_PER_PAGE);
     $user = kb_current_user();
     if ($user) {
-        kb_record_search_history((int)$user['id'], $filters);
+        kb_record_search_history((int)$user['id'], $filters); // GPS keys stripped inside (search_history hygiene)
     }
+
+    $geoNotes = [
+        'off' => null,
+        'applied' => 'Location shared for this search only — never saved. Showing workers within ' . (int)($res['geo_radius'] ?? 0) . ' km (workers without location data are hidden in this view).',
+        'unavailable' => "No workers share location data yet — showing manual search results. Use area or PIN filters instead.",
+        'empty' => 'No workers within ' . (int)($res['geo_radius'] ?? 0) . ' km of your location. Widen the radius or clear location to search manually.',
+    ];
 
     $safeWorkers = [];
     foreach ($res['workers'] as $w) {
@@ -77,6 +99,13 @@ try {
             'start_time' => $w['start_time'] ?? null,
             'end_time' => $w['end_time'] ?? null,
             'last_updated_formatted' => $lastUpd ? kb_format_datetime($lastUpd) : null,
+            // Phase 4.3/4.2: fixed-enum reasons (server-computed) + coarse distance only — never coordinates.
+            'reasons' => array_values(array_intersect(
+                (array)($w['reasons'] ?? []),
+                ['Exact category', 'Available on your date', 'Near your PIN', 'Matches wage range', 'Verified']
+            )),
+            'distance_km' => isset($w['distance_km']) && $w['distance_km'] !== null ? (int)$w['distance_km'] : null,
+            'distance_label' => $w['distance_label'] ?? null,
         ];
     }
 
@@ -87,6 +116,11 @@ try {
         'per_page' => $res['per_page'],
         'total_pages' => $res['total_pages'],
         'target_date' => $res['target_date'],
+        'sort' => $res['sort'],
+        'sort_label' => $res['sort_label'],
+        'geo_status' => $res['geo_status'],
+        'geo_radius' => $res['geo_radius'],
+        'geo_note' => $geoNotes[$res['geo_status']] ?? null,
     ]);
 } catch (Throwable $e) {
     error_log('[KaajBondhu SearchAPI] ' . $e->getMessage());

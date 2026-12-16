@@ -18,7 +18,7 @@ Status snapshot: **2026-12-16 — UI phases 01.6 → 01.10 are complete and veri
 ### 01.7 — Discovery: About, Find Workers, Worker Profile
 | # | Remaining item | Type | Notes |
 |---|---|---|---|
-| 1.7.r1 | **Sorting control on Find Workers** | *(blocked)* | No `sort` parameter exists in `api/search-workers.php`. Add backend `sort` (relevance/wage/experience/date) first, then the UI. Not faked per rules. |
+| 1.7.r1 | **Sorting control on Find Workers** | ✅ *resolved 2026-12-16 (Phase 4)* | Backend `sort` allowlist (relevance/wage_asc/wage_desc/experience_desc/availability_soon) + labelled UI select + list-level "Sorted by" note, all server-backed — see `docs/phases/04-discovery.md`. |
 | 1.7.r2 | "Load more" instead of classic pagination | *(optional)* | Pagination works today; UX preference only |
 | 1.7.r3 | Result-card "last updated" timestamp | *(optional)* | `workers.updated_at` exists; needs a small template + backend field check |
 | 1.7.r4 | Worker profile: structured skills chips already render; gallery/multi-photo needs upload backend | *(blocked)* | Single `profile_photo` column today |
@@ -59,7 +59,7 @@ Summaries from `docs/ROADMAP.md` rows; full acceptance criteria live there.
 |---|---|---|
 | **02 — Accounts, roles & onboarding** ✅ *delivered 2026-12-16* | Audit auth; formal role/permission model; customer/worker onboarding + profile flows; recovery/session/privacy states | Done: auth audit, safe redirect-back, onboarding first-run states, role matrix 81/81 (delivery record in phase doc). Remaining 🔒: forgot-password/email-SMS (phase 6+), live MySQL auth testing, TOTP 2FA, recovery policy |
 | **03 — Worker services, areas & availability** ✅ *delivered 2026-12-16* | Multiple services/skills per worker; service-area model; dated availability + wage expectations; worker dashboard | Done: schema + APIs + my-services UI + public chips/areas/staleness (supply 39/39, migration up/down tested). Remaining 🔒: MySQL staging run of the migration, Phase 4 consumes `worker_services` for search |
-| **04 — Search & nearby matching** | Manual locality/PIN/category search (exists); optional location permission/radius; explainable ordering + pagination; privacy/query-performance | Ordering rules (ties into 1.7.r1 sorting), optional GPS **with consent, never persisted by default**, query performance pass |
+| **04 — Search & nearby matching** ✅ *delivered 2026-12-16* | Manual locality/PIN/category search (exists); optional location permission/radius; explainable ordering + pagination; privacy/query-performance | Done: backend+UI `sort` (1.7.r1 resolved), ephemeral consent-first radius, fixed-enum reason chips, migration 002 indexes + **p95 14 ms**, privacy greps (`discovery.mjs` 51/51). Remaining 🔒: live-MySQL timing, radius tuning with real PIN density |
 | **05 — Job request & work lifecycle** | Structured service request; worker accept/decline; status timeline + history; cancellation/close-out | Entire new workflow (tables, APIs, both dashboards, notifications) |
 | **06 — Trust, safety & administration** | Evidence-based verification definition; reports/moderation; admin permissions/audit; abuse/demo safeguards | Verification evidence model, moderation SLAs, permission matrix hardening, audit log review |
 | **07 — Bounded AI helper (Gemini API)** | Migrate adapter to **Google Gemini API** per detailed brief `docs/phases/07-ai-assistant.md`: `generateContent` + `responseSchema`, safetySettings, hour+day quotas, deterministic fallback parity, fixture suite | Structured-output validation, retention policy, adversarial tests — AI must never invent workers; owner `GEMINI_API_KEY` required for live smoke |
@@ -84,8 +84,8 @@ Summaries from `docs/ROADMAP.md` rows; full acceptance criteria live there.
 ## Suggested next actions (in order)
 
 1. Owner reviews final screenshots + report → answers decisions **1.6.r1, 1.6.r2, 1.8.r1, 1.10.r1, 1.10.r6**.
-2. Small backend-approved UI unlocks: **sorting API (1.7.r1)** → then Find Workers sort UI; **Gemini AI integration** is fully specified in `docs/phases/07-ai-assistant.md` and can run as soon as the owner approves Phase 07 + provides a `GEMINI_API_KEY`.
-3. Product work is approved one phase at a time: **phase 02 and phase 03 delivered 2026-12-16** — next up is **phase 04** per `docs/ROADMAP.md` and its brief `docs/phases/04-discovery.md`.
+2. ~~Sorting API (1.7.r1)~~ **done in Phase 4** (backend `sort` + Find Workers UI shipped 2026-12-16). Still unlocked pending owner action: **Gemini AI integration**, fully specified in `docs/phases/07-ai-assistant.md` — runs as soon as the owner approves Phase 07 + provides a `GEMINI_API_KEY`.
+3. Product work is approved one phase at a time: **phases 02, 03 and 04 delivered 2026-12-16** — next up is **phase 05** per `docs/ROADMAP.md` and its brief `docs/phases/05-workflow.md`.
 4. Before any release: MySQL staging run + gates in Part C.
 
 *Update this file when an item is decided, started, or completed; keep `docs/ROADMAP.md` as the phase source of truth.*

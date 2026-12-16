@@ -39,6 +39,40 @@
   var previewTimer = null;
   var lastTotal = null;
 
+  /* Phase 4.2: consent-first proximity. Coordinates live ONLY in this variable and the
+     POST body of the fetch — never in the URL, history, or server logs. */
+  var geoState = null;   // {lat, lng, radius} after successful opt-in
+  var geoMsg = null;     // honest client-side note (denied / timeout / unsupported)
+  var nearMeBtn = document.getElementById('nearMeBtn');
+  var clearGeoBtn = document.getElementById('clearGeoBtn');
+  var geoRadiusSel = document.getElementById('geoRadius');
+  var geoNote = document.getElementById('geoNote');
+  var sortNote = document.getElementById('sortNote');
+
+  function setGeoNote(msg) {
+    if (!geoNote) return;
+    if (msg) { geoNote.hidden = false; geoNote.textContent = msg; }
+    else { geoNote.hidden = true; geoNote.textContent = ''; }
+  }
+  function chipLabelDisplay(k, v) {
+    var label = k;
+    var display = v;
+    if (k === 'q') { label = 'Keyword'; }
+    else if (k === 'category') { label = 'Category'; display = catLabels[v] || v; }
+    else if (k === 'available_only') { label = 'Status'; display = 'Available today'; }
+    else if (k === 'location') label = 'Area';
+    else if (k === 'pin_code') label = 'PIN';
+    else if (k === 'date') { label = 'Date'; display = formatIsoDate(v); }
+    else if (k === 'time') label = 'Time';
+    else if (k === 'min_wage') { label = 'Min wage'; display = '₹' + v; }
+    else if (k === 'max_wage') { label = 'Max wage'; display = '₹' + v; }
+    else if (k === 'min_experience') { label = 'Min exp'; display = v + ' yrs'; }
+    else if (k === 'village') label = 'Village';
+    else if (k === 'town') label = 'Town';
+    else if (k === 'district') label = 'District';
+    return [label, String(display)];
+  }
+
   var ICONS = {
     pin: '<svg class="ico ico-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>',
     check: '<svg class="ico ico-xs" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>',
@@ -150,20 +184,9 @@
       CHIP_KEYS.forEach(function (k) {
         var v = params.get(k);
         if (!v) return;
-        var label = k;
-        var display = v;
-        if (k === 'category') { label = 'Category'; display = catLabels[v] || v; }
-        else if (k === 'available_only') { label = 'Status'; display = 'Available today'; }
-        else if (k === 'location') label = 'Area';
-        else if (k === 'pin_code') label = 'PIN';
-        else if (k === 'date') { label = 'Date'; display = formatIsoDate(v); }
-        else if (k === 'time') label = 'Time';
-        else if (k === 'min_wage') { label = 'Min wage'; display = '₹' + v; }
-        else if (k === 'max_wage') { label = 'Max wage'; display = '₹' + v; }
-        else if (k === 'min_experience') { label = 'Min exp'; display = v + ' yrs'; }
-        else if (k === 'village') label = 'Village';
-        else if (k === 'town') label = 'Town';
-        else if (k === 'district') label = 'District';
+        var parts = chipLabelDisplay(k, v);
+        var label = parts[0];
+        var display = parts[1];
 
         var nextP = new URLSearchParams(params.toString());
         nextP.delete(k);
@@ -247,6 +270,7 @@
           '<span class="avail-pill ' + availCls + '"><span class="avail-dot" aria-hidden="true"></span><span>' + availTxt + '</span></span>' +
           timePart + badge +
         '</div>' +
+        renderReasonChips(w) +
         '<p class="worker-loc">' + ICONS.pin + '<span>' + esc(w.location_label) + (w.pin_code ? ' &middot; ' + esc(w.pin_code) : '') + '</span></p>' +
         noteLine +
         '<div class="card-actions">' +
@@ -255,6 +279,15 @@
         '</div>' +
       '</article>'
     );
+  }
+
+  /* Phase 4.3/4.2: fixed-enum reason chips + coarse distance (server-computed; never coordinates). */
+  function renderReasonChips(w) {
+    var html = '';
+    if (w.distance_label) html += '<span class="reason-chip reason-dist">' + esc(w.distance_label) + '</span>';
+    var reasons = Array.isArray(w.reasons) ? w.reasons : [];
+    for (var i = 0; i < reasons.length; i++) html += '<span class="reason-chip">' + esc(reasons[i]) + '</span>';
+    return html ? '<div class="reason-chips">' + html + '</div>' : '';
   }
 
   function renderPagination(page, totalPages, params) {
@@ -350,7 +383,21 @@
     var fetchOpts = { headers: { 'Accept': 'application/json' } };
     if (activeController) fetchOpts.signal = activeController.signal;
 
-    fetch(apiUrl + '?' + params.toString(), fetchOpts)
+    var fetchUrl;
+    if (geoState) {
+      // Phase 4.2: coordinates travel only in this POST body — never the URL (history/logs keep URLs).
+      fetchOpts.method = 'POST';
+      fetchOpts.headers['Content-Type'] = 'application/x-www-form-urlencoded';
+      fetchUrl = apiUrl;
+      fetchOpts.body = params.toString() +
+        '&lat=' + encodeURIComponent(geoState.lat) +
+        '&lng=' + encodeURIComponent(geoState.lng) +
+        '&radius_km=' + encodeURIComponent(geoState.radius);
+    } else {
+      fetchUrl = apiUrl + '?' + params.toString();
+    }
+
+    fetch(fetchUrl, fetchOpts)
       .then(function (r) {
         if (!r.ok) throw new Error('Server returned status ' + r.status + '.');
         return r.json();
@@ -370,17 +417,42 @@
             ? ' · ' + formatIsoDate(d.target_date) : '';
           countEl.textContent = workersWord(lastTotal) + ' found' + suffix;
         }
+        // Phase 4.1/4.2: list-level ordering reason + honest geo note (server truth, else client note).
+        if (sortNote) {
+          if (d.sort && d.sort !== 'relevance' && d.sort_label) {
+            sortNote.hidden = false;
+            sortNote.textContent = 'Sorted by ' + d.sort_label;
+          } else {
+            sortNote.hidden = true;
+            sortNote.textContent = '';
+          }
+        }
+        setGeoNote(d.geo_note || geoMsg || '');
         if (updateHistory !== false) {
           var nextUrl = resetUrl + (params.toString() ? '?' + params.toString() : '');
           window.history.pushState({ page: d.page || 1 }, '', nextUrl);
         }
         if (!d.workers || d.workers.length === 0) {
-          results.innerHTML =
+          // Phase 4.1: suggest removing ONE filter at a time (client-side links, URL stays shareable).
+          var zeroHtml =
             '<div class="empty-inline">' +
               '<h3>No matching workers</h3>' +
-              '<p class="hint">Try removing the date/time filter, clearing the PIN, or broadening the area.</p>' +
-              '<button type="button" class="btn btn-outline btn-sm" id="emptyClearBtn">Clear all filters</button>' +
-            '</div>';
+              '<p class="hint">Try removing one filter at a time, checking another date, or searching a broader area or district.</p>';
+          var hintItems = '';
+          ['q'].concat(CHIP_KEYS).forEach(function (k) {
+            var v = params.get(k);
+            if (!v) return;
+            var parts = chipLabelDisplay(k, v);
+            var nextP = new URLSearchParams(params.toString());
+            nextP.delete(k);
+            var href = resetUrl + (nextP.toString() ? '?' + nextP.toString() : '');
+            hintItems += '<li><a href="' + esc(href) + '">Remove <strong>' + esc(parts[0] + ': ' + parts[1]) + '</strong></a></li>';
+          });
+          if (hintItems) {
+            zeroHtml += '<div class="zero-hints"><p class="hint">Remove one filter and keep the rest:</p><ul>' + hintItems + '</ul></div>';
+          }
+          zeroHtml += '<button type="button" class="btn btn-outline btn-sm" id="emptyClearBtn">Clear all filters</button></div>';
+          results.innerHTML = zeroHtml;
           var ec = document.getElementById('emptyClearBtn');
           if (ec) ec.addEventListener('click', function () { clearAllFields(); runSearch(1, true); });
           return;
@@ -469,6 +541,54 @@
     resetLink.addEventListener('click', function (e) {
       e.preventDefault();
       clearAllFields();
+      runSearch(1, true);
+    });
+  }
+
+  /* ---------- Phase 4.2: consent-first "Search near me" (one-shot, ephemeral, manual always works) ---------- */
+  if (nearMeBtn) {
+    nearMeBtn.addEventListener('click', function () {
+      var radius = parseInt(geoRadiusSel ? geoRadiusSel.value : '10', 10) || 10;
+      if (!navigator.geolocation) {
+        geoMsg = 'Location search is not supported by this browser — showing manual search. Use area or PIN filters instead.';
+        setGeoNote(geoMsg);
+        return;
+      }
+      nearMeBtn.disabled = true;
+      navigator.geolocation.getCurrentPosition(
+        function (pos) {
+          nearMeBtn.disabled = false;
+          geoState = { lat: pos.coords.latitude, lng: pos.coords.longitude, radius: radius };
+          geoMsg = null;
+          if (clearGeoBtn) clearGeoBtn.hidden = false;
+          runSearch(1, true);
+        },
+        function (err) {
+          nearMeBtn.disabled = false;
+          if (err && err.code === 1) {
+            geoMsg = 'Location permission denied — showing manual search. Use area or PIN filters instead.';
+          } else {
+            geoMsg = 'Location could not be determined (timed out or unavailable) — showing manual search. Use area or PIN filters instead.';
+          }
+          setGeoNote(geoMsg);
+        },
+        { enableHighAccuracy: false, timeout: 8000, maximumAge: 0 }
+      );
+    });
+  }
+  if (clearGeoBtn) {
+    clearGeoBtn.addEventListener('click', function () {
+      geoState = null;
+      geoMsg = null;
+      clearGeoBtn.hidden = true;
+      setGeoNote('');
+      runSearch(1, true);
+    });
+  }
+  if (geoRadiusSel) {
+    geoRadiusSel.addEventListener('change', function () {
+      if (!geoState) return;
+      geoState.radius = parseInt(geoRadiusSel.value, 10) || 10;
       runSearch(1, true);
     });
   }

@@ -92,6 +92,22 @@ $wWageUnit = preg_match('/\/\s*day$/i', $wWageRaw) ? '/day' : '';
     <?php endif; ?>
   </div>
 
+  <?php
+  // Phase 4.3/4.2: fixed-enum "why it ranked" chips + coarse distance (server-computed, never coordinates).
+  $wReasons = array_values(array_intersect((array)($worker['reasons'] ?? []), ['Exact category', 'Available on your date', 'Near your PIN', 'Matches wage range', 'Verified']));
+  $wDist = (string)($worker['distance_label'] ?? '');
+  ?>
+  <?php if ($wReasons || $wDist !== ''): ?>
+    <div class="reason-chips">
+      <?php if ($wDist !== ''): ?>
+        <span class="reason-chip reason-dist"><?= kb_e($wDist) ?></span>
+      <?php endif; ?>
+      <?php foreach ($wReasons as $wR): ?>
+        <span class="reason-chip"><?= kb_e($wR) ?></span>
+      <?php endforeach; ?>
+    </div>
+  <?php endif; ?>
+
   <p class="worker-loc">
     <?= kb_icon('pin', 'ico ico-xs') ?>
     <span><?= kb_e($wLoc) ?><?= $wPin !== '' ? ' &middot; ' . kb_e($wPin) : '' ?></span>

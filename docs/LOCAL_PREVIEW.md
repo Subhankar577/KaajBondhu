@@ -102,6 +102,7 @@ export KB_BASE=http://127.0.0.1:8080
 | `axe-final.mjs` | Focused axe re-check of the admin shell (logs in as admin first) | `node axe-final.mjs` |
 | `roles.mjs` | **Phase-02 permission matrix**: every admin/user/worker route × guest/user/worker/admin (server-side, real HTTP) + redirect-back behaviors (`next` carry-through, role-guard fallback, open-redirect rejection) → 81 checks | `node roles.mjs` → `81/81 PASS, FAILS: 0` |
 | `supply.mjs` | **Phase-3 supply suite**: migration up/up/down idempotency + demo safety (SQLite seam), services/areas API CRUD round-trips, permission/CSRF denials (401/403/419/422), primary sync, public chips + "Serves" labels, privacy greps (no lat/long), stale-schedule banner, empty-availability state → 39 checks | `node supply.mjs` → `39/39 PASS, FAILS: 0` |
+| `discovery.mjs` | **Phase-4 search suite**: migration 002 up/up/down, sort allowlist + monotonicity + full-pagination sweep, fixed-enum reason predicates, geo 4 browser cases (allow/deny/timeout/unsupported) with URL/body/DB/history privacy greps, p95 timing + EXPLAIN → 51 checks (needs `LD_LIBRARY_PATH`) | `node discovery.mjs` → `51/51 PASS, FAILS: 0` |
 | `convert.py` | MySQL → SQLite SQL converter (see §2) | `python3 convert.py in.sql out.sql` |
 
 **Green-bar definition (used for phase sign-off):**

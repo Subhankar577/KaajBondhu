@@ -1905,3 +1905,13 @@ h2{font-weight:750;line-height:1.2}
 /* Crisp dark footer */
 .site-footer{background:#111815;border-top:0}
 .footer-pill{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16);color:#E5E9E6}
+
+/* ---------- Phase 4: explainable ranking chips, geo controls, zero-state hints ---------- */
+.reason-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
+.reason-chip{font-size:.72rem;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--green-light);color:var(--green-dark);border:1px solid transparent}
+.reason-chip.reason-dist{background:#EEF2FF;color:#3F4EA8;border-color:#D8DEFB}
+.geo-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.geo-controls select{padding:6px 8px;font-size:.85rem}
+.results-note{margin:-4px 0 12px}
+.zero-hints ul{margin:6px 0 0;padding-left:1.15rem;display:grid;gap:4px;text-align:left}
+.zero-hints a{font-size:.88rem}

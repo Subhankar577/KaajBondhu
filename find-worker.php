@@ -26,7 +26,11 @@ $filters = [
     'max_wage' => isset($_GET['max_wage']) && is_numeric($_GET['max_wage']) ? (string)$_GET['max_wage'] : '',
     'min_experience' => isset($_GET['min_experience']) && is_numeric($_GET['min_experience']) ? (string)$_GET['min_experience'] : '',
     'available_only' => !empty($_GET['available_only']) ? '1' : '',
+    // Phase 4.1: sort allowlist (URL-shareable; unknown values fall back to relevance inside kb_search_workers).
+    'sort' => in_array(($_GET['sort'] ?? ''), ['relevance', 'wage_asc', 'wage_desc', 'experience_desc', 'availability_soon'], true)
+        ? (string)$_GET['sort'] : 'relevance',
 ];
+$sort = $filters['sort'];
 
 // If a user typed a 6-digit Indian PIN into the quick search input, route it cleanly to pin_code.
 if ($filters['pin_code'] === '' && preg_match('/^[1-9][0-9]{5}$/', $filters['q'])) {
@@ -249,6 +253,16 @@ $activeChipDefs = [
           </details>
 
           <div class="filters-footer">
+            <div class="field">
+              <label for="f_sort">Sort by</label>
+              <select id="f_sort" name="sort">
+                <option value="relevance" <?= $sort === 'relevance' ? 'selected' : '' ?>>Best match</option>
+                <option value="wage_asc" <?= $sort === 'wage_asc' ? 'selected' : '' ?>>Wage: low to high</option>
+                <option value="wage_desc" <?= $sort === 'wage_desc' ? 'selected' : '' ?>>Wage: high to low</option>
+                <option value="experience_desc" <?= $sort === 'experience_desc' ? 'selected' : '' ?>>Most experienced</option>
+                <option value="availability_soon" <?= $sort === 'availability_soon' ? 'selected' : '' ?>>Available soonest</option>
+              </select>
+            </div>
             <button type="submit" class="btn btn-primary btn-block" id="applyFiltersBtn">
               <span>Show <?= (int)$result['total'] ?> <?= (int)$result['total'] === 1 ? 'worker' : 'workers' ?></span>
             </button>
@@ -282,7 +296,22 @@ $activeChipDefs = [
               &middot; <?= kb_e(kb_format_date($result['target_date'])) ?>
             <?php endif; ?>
           </p>
+          <!-- Phase 4.2: consent-first proximity — one-shot coordinate, never in the URL, never stored -->
+          <div class="geo-controls" id="geoControls">
+            <label class="sr-only" for="geoRadius">Search radius</label>
+            <select id="geoRadius" aria-label="Search radius in kilometres">
+              <option value="5">Within 5 km</option>
+              <option value="10" selected>Within 10 km</option>
+              <option value="25">Within 25 km</option>
+            </select>
+            <button type="button" class="btn btn-outline btn-sm" id="nearMeBtn">Search near me</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="clearGeoBtn" hidden>Use manual search</button>
+          </div>
         </div>
+        <p id="sortNote" class="hint results-note" role="status" <?= $sort === 'relevance' ? 'hidden' : '' ?>>
+          <?= $sort !== 'relevance' ? 'Sorted by ' . kb_e((string)($result['sort_label'] ?? '')) : '' ?>
+        </p>
+        <p id="geoNote" class="hint results-note" role="status" aria-live="polite" hidden></p>
 
         <div id="workerResults" aria-live="polite">
           <?php if (!empty($result['workers'])): ?>
@@ -295,7 +324,25 @@ $activeChipDefs = [
           <?php else: ?>
             <div class="empty-inline">
               <h3>No matching workers</h3>
-              <p class="hint">Try clearing a filter, checking another date, or searching a broader area or district.</p>
+              <p class="hint">Try removing one filter at a time, checking another date, or searching a broader area or district.</p>
+              <?php if ($activeFilterCount > 0 || $filters['q'] !== ''): ?>
+                <div class="zero-hints">
+                  <p class="hint">Remove one filter and keep the rest:</p>
+                  <ul>
+                    <?php foreach (array_merge(['q'], $activeFilterKeys) as $zk):
+                        if ($filters[$zk] === '') continue;
+                        if (isset($activeChipDefs[$zk])) {
+                            [$zLabel, $zVal] = $activeChipDefs[$zk];
+                        } else {
+                            $zLabel = 'Keyword';
+                            $zVal = $filters[$zk];
+                        }
+                    ?>
+                      <li><a href="<?= kb_e($makeFilterUrl([$zk => ''])) ?>">Remove <strong><?= kb_e($zLabel) ?>: <?= kb_e($zVal) ?></strong></a></li>
+                    <?php endforeach; ?>
+                  </ul>
+                </div>
+              <?php endif; ?>
               <div class="btn-group">
                 <a class="btn btn-outline btn-sm" href="<?= kb_e(kb_url('find-worker.php')) ?>">Clear all filters</a>
                 <a class="btn btn-primary btn-sm" href="<?= kb_e(kb_url('become-worker.php')) ?>">Register as a worker</a>
