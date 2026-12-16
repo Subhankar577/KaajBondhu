@@ -5,8 +5,13 @@
  */
 declare(strict_types=1);
 
+require_once __DIR__ . '/../config/auth.php';
 require_once __DIR__ . '/functions.php';
-kb_send_security_headers();
+if (!headers_sent()) {
+    header('X-Content-Type-Options: nosniff');
+    header('X-Frame-Options: SAMEORIGIN');
+    header('Referrer-Policy: strict-origin-when-cross-origin');
+}
 kb_start_session();
 
 $kbAppName = kb_setting('app_name', KB_APP_NAME);
@@ -29,6 +34,7 @@ $kbBodyClass = isset($bodyClass) && is_string($bodyClass) ? ' ' . trim($bodyClas
   <meta name="csrf-token" content="<?= kb_e(kb_csrf_token()) ?>">
   <link rel="stylesheet" href="<?= kb_e(kb_url('assets/css/style.css')) ?>">
   <link rel="stylesheet" href="<?= kb_e(kb_url('assets/css/responsive.css')) ?>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23145C43'/><path d='M22 46L50 23l28 23' fill='none' stroke='white' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/><path d='M28 45v31h44V45' fill='none' stroke='white' stroke-width='7' stroke-linejoin='round'/><path d='M40 62l7 7 14-15' fill='none' stroke='%23FDE6B1' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/></svg>">
   <?php if (!empty($pageCss)): ?>
     <link rel="stylesheet" href="<?= kb_e(kb_url($pageCss)) ?>">
   <?php endif; ?>

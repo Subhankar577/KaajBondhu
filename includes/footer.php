@@ -49,7 +49,7 @@ $kbFooterState = kb_setting('pilot_state', KB_PILOT_STATE);
       <div>
         <h4>Pilot Region</h4>
         <p class="footer-loc"><?= kb_e($kbFooterLocation) ?> &amp; nearby villages<br><?= kb_e($kbFooterDistrict) ?>, <?= kb_e($kbFooterState) ?>, India</p>
-        <p class="footer-meta">Currency: <?= kb_e(KB_CURRENCY_CODE) ?> (<?= kb_e(KB_CURRENCY_SYMBOL) ?>) &middot; Timezone: <?= kb_e(KB_TIMEZONE) ?></p>
+        <p class="footer-meta">Currency: <?= kb_e(KB_CURRENCY) ?> (<?= kb_e(KB_CURRENCY_SYMBOL) ?>) &middot; Timezone: <?= kb_e(date_default_timezone_get()) ?></p>
       </div>
     </div>
 
