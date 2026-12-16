@@ -28,7 +28,7 @@ $kbFooterState = kb_setting('pilot_state', KB_PILOT_STATE);
       </div>
 
       <div>
-        <h4>Explore</h4>
+        <h2>Explore</h2>
         <ul>
           <li><a href="<?= kb_e(kb_url('about.php')) ?>">About Us</a></li>
           <li><a href="<?= kb_e(kb_url('find-worker.php')) ?>">Find Workers</a></li>
@@ -38,7 +38,7 @@ $kbFooterState = kb_setting('pilot_state', KB_PILOT_STATE);
       </div>
 
       <div>
-        <h4>Legal &amp; Support</h4>
+        <h2>Legal &amp; Support</h2>
         <ul>
           <li><a href="<?= kb_e(kb_url('privacy-policy.php')) ?>">Privacy Policy</a></li>
           <li><a href="<?= kb_e(kb_url('terms.php')) ?>">Terms &amp; Conditions</a></li>
@@ -47,7 +47,7 @@ $kbFooterState = kb_setting('pilot_state', KB_PILOT_STATE);
       </div>
 
       <div>
-        <h4>Pilot Region</h4>
+        <h2>Pilot Region</h2>
         <p class="footer-loc"><?= kb_e($kbFooterLocation) ?> &amp; nearby villages<br><?= kb_e($kbFooterDistrict) ?>, <?= kb_e($kbFooterState) ?>, India</p>
         <p class="footer-meta">Currency: <?= kb_e(KB_CURRENCY) ?> (<?= kb_e(KB_CURRENCY_SYMBOL) ?>) &middot; Timezone: <?= kb_e(date_default_timezone_get()) ?></p>
       </div>

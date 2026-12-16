@@ -169,7 +169,7 @@ require_once __DIR__ . '/../includes/header.php';
         <?php if (empty($recentRequests)): ?>
           <p class="hint no-margin">No contact requests yet. Keep your daily availability updated to appear prominently in local searches.</p>
         <?php else: ?>
-          <div class="table-wrap">
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable table">
             <table>
               <thead>
                 <tr><th>Date</th><th>Resident</th><th>Mobile</th><th>Message</th><th>Status</th></tr>

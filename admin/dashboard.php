@@ -91,7 +91,7 @@ require_once __DIR__ . '/../includes/header.php';
           <?php if (empty($pendingList)): ?>
             <p class="hint no-margin">No pending worker applications right now.</p>
           <?php else: ?>
-            <div class="table-wrap">
+            <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable table">
               <table class="table-compact">
                 <thead><tr><th>Name</th><th>Category</th><th>Area</th><th>Action</th></tr></thead>
                 <tbody>

@@ -55,3 +55,27 @@ if (!function_exists('kb_nav_current')) {
     </nav>
   </div>
 </header>
+
+<!-- MOBILE BOTTOM TAB BAR (app-style quick navigation) -->
+<nav class="bottom-tabs" aria-label="Quick navigation">
+  <a class="bottom-tab" href="<?= kb_e(kb_url('index.php')) ?>"<?= $kbActive === 'index.php' ? ' aria-current="page"' : '' ?>>
+    <span class="bottom-tab-ico" aria-hidden="true"><?= kb_icon('home') ?></span>
+    <span class="bottom-tab-label">Home</span>
+  </a>
+  <a class="bottom-tab" href="<?= kb_e(kb_url('find-worker.php')) ?>"<?= $kbActive === 'find-worker.php' ? ' aria-current="page"' : '' ?>>
+    <span class="bottom-tab-ico" aria-hidden="true"><?= kb_icon('search') ?></span>
+    <span class="bottom-tab-label">Find Workers</span>
+  </a>
+  <a class="bottom-tab" href="<?= kb_e(kb_url('ai-assistant.php')) ?>"<?= $kbActive === 'ai-assistant.php' ? ' aria-current="page"' : '' ?>>
+    <span class="bottom-tab-ico" aria-hidden="true"><?= kb_icon('sparkles') ?></span>
+    <span class="bottom-tab-label">AI Assistant</span>
+  </a>
+  <a class="bottom-tab" href="<?= kb_e(kb_url('about.php')) ?>"<?= $kbActive === 'about.php' ? ' aria-current="page"' : '' ?>>
+    <span class="bottom-tab-ico" aria-hidden="true"><?= kb_icon('info') ?></span>
+    <span class="bottom-tab-label">About Us</span>
+  </a>
+  <button type="button" class="bottom-tab" id="bottomMore" data-nav-open aria-controls="mainNav" aria-expanded="false">
+    <span class="bottom-tab-ico" aria-hidden="true"><?= kb_icon('user') ?></span>
+    <span class="bottom-tab-label">More</span>
+  </button>
+</nav>

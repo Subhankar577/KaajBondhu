@@ -21,5 +21,7 @@ This folder is the working plan and decision record for improving the existing K
 15. [`UI_REFERENCE_INVENTORY.md`](UI_REFERENCE_INVENTORY.md) — owner-supplied Drive pack (six page PDFs, seven phone screenshots) and preliminary visual-evidence notes.
 16. [`phases/`](phases/) — all phase briefs, evidence and future completion records.
 17. Root [`site-rule.md`](../site-rule.md) and [`site-prompt.md`](../site-prompt.md) — project-specific working rules and continuation state.
+18. [`REMAINING_WORK.md`](REMAINING_WORK.md) — **per-phase remaining work after the UI redesign (01.6–01.10 done): owner decisions, blocked items, product phases 02–09 scope, release gates.**
+19. [`LOCAL_PREVIEW.md`](LOCAL_PREVIEW.md) — **how to run the local preview on port 8080 and reproduce every QA check (harness, axe, overflow, functional tests), with `tools/preview/` scripts.**
 
-Status: **draft for owner discussion**. No implementation phase is approved or complete. The public AppFlow web playbook is cited as planning provenance, not vendored into this existing application. The application’s existing `README.md` remains the technical setup and deployment reference; it has not been replaced with a new-site template.
+Status: **UI phases 01.6–01.10 implemented and verified (2026-12-16)**; product phases 02–09 remain planned/awaiting approval — see [`REMAINING_WORK.md`](REMAINING_WORK.md). Earlier planning notes below predate the UI work. The public AppFlow web playbook is cited as planning provenance, not vendored into this existing application. The application’s existing `README.md` remains the technical setup and deployment reference; it has not been replaced with a new-site template.

@@ -114,7 +114,7 @@ require_once __DIR__ . '/../includes/header.php';
 
       <div class="card">
         <h2 class="card-heading">Existing Categories</h2>
-        <div class="table-wrap">
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable table">
           <table>
             <thead><tr><th>Name &amp; Description</th><th>Slug</th><th>Status</th><th>Actions</th></tr></thead>
             <tbody>

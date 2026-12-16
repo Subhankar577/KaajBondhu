@@ -53,7 +53,7 @@ require_once __DIR__ . '/../includes/header.php';
             <a class="btn btn-primary btn-sm" href="<?= kb_e(kb_url('find-worker.php')) ?>">Find Workers</a>
           </div>
         <?php else: ?>
-          <div class="table-wrap">
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable table">
             <table>
               <thead><tr><th>Sent On</th><th>Worker</th><th>Category</th><th>Message</th><th>Status</th></tr></thead>
               <tbody>

@@ -81,7 +81,7 @@
     var box = document.createElement('div');
     box.className = 'msg msg-ai';
     var p = document.createElement('div');
-    p.textContent = 'Namaskar! Describe your household or local repair problem in simple words (or attach a photo). I will share safe initial precautions and help you find relevant local workers.';
+    p.textContent = "Namaskar! Describe your household or local repair problem and I'll help you understand possible solutions and find the right professional.";
     var t = document.createElement('span');
     t.className = 'msg-time';
     t.textContent = nowTime();

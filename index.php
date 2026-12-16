@@ -1,11 +1,14 @@
 <?php
 /**
  * KaajBondhu - Homepage (index.php)
- * Utility-first local worker marketplace layout: search + categories + live workers above the fold.
+ * Marketing + discovery homepage per owner redesign brief (2026-12-16):
+ * hero with location search, trust strip, categories, worker promo,
+ * how-it-works, live worker preview, why section.
  */
 declare(strict_types=1);
 
 $pageTitle = 'Local Skilled Workers & Repair Guidance';
+$pageCss = 'assets/css/home.css';
 require_once __DIR__ . '/includes/header.php';
 
 $categories = kb_get_categories(true);
@@ -16,71 +19,149 @@ $pilotState = kb_setting('pilot_state', KB_PILOT_STATE);
 $availableToday = kb_search_workers(['available_only' => '1', 'date' => kb_today()], 1, 6);
 ?>
 
-<!-- COMPACT UTILITY SEARCH HERO -->
-<section class="home-hero">
-  <div class="container home-hero-grid">
-    <div class="home-hero-main">
-      <h1>Skilled local workers in <?= kb_e($pilotLocation) ?>.</h1>
-      <p class="home-lead">Check who&rsquo;s actually available today, see expected daily wages, and contact workers directly &mdash; zero middlemen.</p>
+<!-- ============ C. HERO ============ -->
+<section class="hero">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <h1 class="hero-title">
+        Everyday Problems?<br>
+        Find the Right <span class="hero-accent">Solution</span> and the Right <span class="hero-accent">Person</span>.
+      </h1>
+      <p class="hero-lead">Get helpful AI guidance and connect with skilled local workers near you.</p>
 
-      <form class="unified-search" action="<?= kb_e(kb_url('find-worker.php')) ?>" method="get" role="search" aria-label="Find local workers">
-        <div class="unified-field unified-field-q">
-          <label class="sr-only" for="homeQ">Work or skill</label>
+      <form class="hero-search" action="<?= kb_e(kb_url('find-worker.php')) ?>" method="get" role="search" aria-label="Search workers by location">
+        <label class="sr-only" for="heroLocation">Search by village, town or PIN code</label>
+        <span class="hero-search-ico" aria-hidden="true"><?= kb_icon('pin', 'ico ico-sm') ?></span>
+        <input type="text" id="heroLocation" name="location" autocomplete="off"
+               placeholder="Search by village, town or PIN code...">
+        <button type="submit" class="btn btn-primary hero-search-btn">
           <?= kb_icon('search', 'ico ico-sm') ?>
-          <input type="text" id="homeQ" name="q" placeholder="Plumber, wiring, Debra&hellip;">
-        </div>
-        <div class="unified-divider" aria-hidden="true"></div>
-        <div class="unified-field unified-field-loc">
-          <label class="sr-only" for="homeLocation">Area or 6-digit PIN</label>
-          <?= kb_icon('pin', 'ico ico-sm') ?>
-          <input type="text" id="homeLocation" name="location" placeholder="Area or PIN (e.g. 721126)">
-        </div>
-        <button type="submit" class="btn btn-primary unified-submit">Search</button>
+          <span class="sr-only">Search</span>
+        </button>
       </form>
 
-      <div class="home-sub-row">
-        <a class="inline-ai-link" href="<?= kb_e(kb_url('ai-assistant.php')) ?>">
-          <?= kb_icon('sparkles', 'ico ico-xs') ?>
-          <span>Not sure what&rsquo;s wrong? <strong>Get safe AI steps</strong></span>
-          <?= kb_icon('arrow-right', 'ico ico-xs') ?>
+      <div class="hero-ctas">
+        <a class="btn btn-primary btn-lg" href="<?= kb_e(kb_url('ai-assistant.php')) ?>">
+          <?= kb_icon('sparkles', 'ico ico-sm') ?>
+          <span>Ask AI for a Solution</span>
         </a>
-        <span class="home-region-note">Pilot: <?= kb_e($pilotDistrict) ?>, <?= kb_e($pilotState) ?></span>
+        <a class="btn btn-outline btn-lg" href="<?= kb_e(kb_url('find-worker.php')) ?>">
+          <?= kb_icon('users', 'ico ico-sm') ?>
+          <span>Find a Worker</span>
+        </a>
       </div>
     </div>
 
-    <div class="home-hero-media">
+    <div class="hero-media">
       <img src="<?= kb_e(kb_url('assets/images/hero-worker.jpg')) ?>"
            width="670" height="670"
-           fetchpriority="high"
-           loading="eager"
-           decoding="async"
-           alt="Local skilled tradesperson ready for household repairs">
+           fetchpriority="high" loading="eager" decoding="async"
+           alt="Friendly local Indian tradesperson ready for household repairs">
     </div>
+  </div>
+
+  <!-- D. TRUST INDICATORS -->
+  <div class="container">
+    <ul class="trust-strip">
+      <li class="trust-item">
+        <span class="trust-ico" aria-hidden="true"><?= kb_icon('shield', 'ico') ?></span>
+        <span class="trust-label">Safe AI Guidance</span>
+      </li>
+      <li class="trust-item">
+        <span class="trust-ico" aria-hidden="true"><?= kb_icon('calendar', 'ico') ?></span>
+        <span class="trust-label">Date-wise Availability</span>
+      </li>
+      <li class="trust-item">
+        <span class="trust-ico" aria-hidden="true"><?= kb_icon('lock', 'ico') ?></span>
+        <span class="trust-label">Your Privacy First</span>
+      </li>
+    </ul>
   </div>
 </section>
 
-<!-- COMPACT SERVICE CATEGORY GRID (VISIBLE ABOVE THE FOLD ON PHONES) -->
+<!-- ============ E. SERVICE CATEGORIES ============ -->
 <section class="section section-cats">
   <div class="container">
-    <div class="section-bar">
-      <h2>Browse by trade</h2>
-      <a class="text-link" href="<?= kb_e(kb_url('find-worker.php')) ?>">View all <?= kb_icon('arrow-right', 'ico ico-xs') ?></a>
+    <div class="section-title">
+      <h2>Service Categories</h2>
+      <p>Find the right worker for any task</p>
     </div>
-    <div class="cat-grid">
+    <div class="cat-grid-v3">
       <?php foreach ($categories as $cat):
           $slug = (string)($cat['slug'] ?? 'other');
           $iconName = kb_cat_icon_name($slug);
+          $themeClass = kb_cat_theme_class($slug);
+          $desc = trim((string)($cat['description'] ?? ''));
       ?>
-        <a class="cat-tile" href="<?= kb_e(kb_url('find-worker.php?category=' . urlencode($slug))) ?>">
-          <span class="cat-tile-ico" aria-hidden="true"><?= kb_icon($iconName, 'ico ico-md') ?></span>
-          <span class="cat-tile-label"><?= kb_e($cat['category_name']) ?></span>
+        <a class="cat-card" href="<?= kb_e(kb_url('find-worker.php?category=' . urlencode($slug))) ?>">
+          <span class="cat-card-ico <?= kb_e($themeClass) ?>" aria-hidden="true"><?= kb_icon($iconName, 'ico ico-md') ?></span>
+          <span class="cat-card-name"><?= kb_e($cat['category_name']) ?></span>
+          <?php if ($desc !== ''): ?>
+            <span class="cat-card-desc"><?= kb_e($desc) ?></span>
+          <?php endif; ?>
         </a>
       <?php endforeach; ?>
     </div>
   </div>
 </section>
 
-<!-- AVAILABLE TODAY (REAL DATABASE RECORDS) -->
+<!-- ============ H. BECOME A WORKER PROMO ============ -->
+<section class="section section-tight-top">
+  <div class="container">
+    <div class="worker-promo">
+      <img class="worker-promo-img" src="<?= kb_e(kb_url('assets/images/worker-onboard.jpg')) ?>"
+           width="220" height="220" loading="lazy" decoding="async"
+           alt="Local skilled worker ready to register">
+      <div class="worker-promo-copy">
+        <h2>Are You a Local <span class="promo-accent">Skilled Worker</span>?</h2>
+        <p>Register now and grow your work opportunities in your area.</p>
+      </div>
+      <a class="btn btn-accent btn-lg worker-promo-cta" href="<?= kb_e(kb_url('become-worker.php')) ?>">
+        <span>Register as a Worker</span>
+        <?= kb_icon('arrow-right', 'ico ico-sm') ?>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ F. HOW IT WORKS ============ -->
+<section class="section section-how">
+  <div class="container">
+    <div class="how-head">
+      <span class="how-rule" aria-hidden="true"></span>
+      <h2>How It Works</h2>
+      <span class="how-rule" aria-hidden="true"></span>
+    </div>
+    <ol class="how-steps">
+      <li class="how-step">
+        <span class="how-step-top">
+          <span class="how-num" aria-hidden="true">1</span>
+          <span class="how-ico" aria-hidden="true"><?= kb_icon('message', 'ico') ?></span>
+        </span>
+        <h3>Describe Your Problem</h3>
+        <p>Tell us what&rsquo;s broken in simple words &mdash; a leaking tap, a dead fan, a damaged door.</p>
+      </li>
+      <li class="how-step">
+        <span class="how-step-top">
+          <span class="how-num" aria-hidden="true">2</span>
+          <span class="how-ico" aria-hidden="true"><?= kb_icon('sparkles', 'ico') ?></span>
+        </span>
+        <h3>Get AI Guidance or Search for a Worker</h3>
+        <p>Receive safe first steps from the AI Assistant, or browse workers by trade and village.</p>
+      </li>
+      <li class="how-step">
+        <span class="how-step-top">
+          <span class="how-num" aria-hidden="true">3</span>
+          <span class="how-ico" aria-hidden="true"><?= kb_icon('check-circle', 'ico') ?></span>
+        </span>
+        <h3>Connect With the Right Professional</h3>
+        <p>Check real date-wise availability and contact the worker directly &mdash; zero middlemen.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ G. WORKER DISCOVERY PREVIEW (REAL DATABASE RECORDS) ============ -->
 <section class="section section-workers">
   <div class="container">
     <div class="section-bar">
@@ -110,80 +191,46 @@ $availableToday = kb_search_workers(['available_only' => '1', 'date' => kb_today
   </div>
 </section>
 
-<!-- NUMBERED HOW IT WORKS (NO CARD SOUP) -->
-<section class="section section-subtle section-hairline">
-  <div class="container">
-    <div class="section-bar">
-      <h2>How it works</h2>
-    </div>
-    <ol class="timeline-strip">
-      <li class="timeline-step">
-        <span class="timeline-num" aria-hidden="true">01</span>
-        <h3>Search or describe</h3>
-        <p>Filter by trade, village, or 6-digit PIN &mdash; or tell the AI Assistant about a leak, switch fault, or repair.</p>
-      </li>
-      <li class="timeline-step">
-        <span class="timeline-num" aria-hidden="true">02</span>
-        <h3>Check real availability</h3>
-        <p>Compare daily wage estimates, experience, and date-by-date working hours updated by each worker.</p>
-      </li>
-      <li class="timeline-step">
-        <span class="timeline-num" aria-hidden="true">03</span>
-        <h3>Contact directly</h3>
-        <p>Call, WhatsApp, or send a privacy-safe contact request depending on the worker&rsquo;s chosen setting.</p>
-      </li>
-    </ol>
-  </div>
-</section>
-
-<!-- ASYMMETRIC LOCAL TRUST SPLIT -->
-<section class="section">
+<!-- ============ I. WHY KAAJBONDHU ============ -->
+<section class="section section-alt">
   <div class="container why-split">
     <div class="why-media">
       <img src="<?= kb_e(kb_url('assets/images/about-village.jpg')) ?>"
            width="730" height="670"
-           loading="lazy"
-           decoding="async"
+           loading="lazy" decoding="async"
            alt="Morning street in rural West Bengal">
     </div>
     <div class="why-copy">
+      <div class="eyebrow">Why KaajBondhu?</div>
       <h2>Built for local blocks and small towns</h2>
       <p class="why-lead">Starting in <?= kb_e($pilotLocation) ?> (<?= kb_e($pilotDistrict) ?>), KaajBondhu replaces scattered word-of-mouth with honest, direct access.</p>
       <ul class="fact-list">
         <li>
-          <strong>No commission or middlemen</strong>
-          <span>Agree on work and daily wages directly with the worker.</span>
+          <strong>Local worker discovery</strong>
+          <span>Search by trade, village, town or 6-digit PIN to find people nearby.</span>
         </li>
         <li>
-          <strong>Worker-controlled privacy</strong>
-          <span>Phone numbers appear only when a worker sets them to public.</span>
+          <strong>AI-powered initial guidance</strong>
+          <span>Get safe, general first steps before you decide who to call.</span>
         </li>
         <li>
-          <strong>No fake ratings or metrics</strong>
-          <span>Demo listings are labelled clearly; verification stays Pending until reviewed.</span>
+          <strong>Date-wise availability</strong>
+          <span>See the actual days and working hours each worker is free.</span>
         </li>
         <li>
-          <strong>Works on low data &amp; older phones</strong>
-          <span>Zero ads, zero trackers, zero heavy scripts or external font downloads.</span>
+          <strong>Contact privacy</strong>
+          <span>Phone numbers appear only when a worker chooses to share them.</span>
+        </li>
+        <li>
+          <strong>Support for rural employment</strong>
+          <span>Direct work opportunities for skilled people in local blocks.</span>
+        </li>
+        <li>
+          <strong>Easy access through mobile</strong>
+          <span>Works on low data and older phones &mdash; zero ads, zero trackers.</span>
         </li>
       </ul>
       <a class="text-link" href="<?= kb_e(kb_url('about.php')) ?>">Read about our pilot <?= kb_icon('arrow-right', 'ico ico-xs') ?></a>
-    </div>
-  </div>
-</section>
-
-<!-- WORKER CTA STRIP -->
-<section class="section section-tight-top">
-  <div class="container">
-    <div class="cta-strip">
-      <div class="cta-strip-copy">
-        <h2>Skilled tradesperson or daily-wage worker?</h2>
-        <p>Create a free profile, set your daily wage, choose your contact privacy, and mark days you&rsquo;re free.</p>
-      </div>
-      <a class="btn btn-white btn-lg" href="<?= kb_e(kb_url('become-worker.php')) ?>">
-        <span>Register as a worker</span>
-        <?= kb_icon('arrow-right', 'ico ico-sm') ?>
-      </a>
     </div>
   </div>
 </section>

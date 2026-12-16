@@ -222,7 +222,7 @@ require_once __DIR__ . '/../includes/header.php';
         <?php if (empty($upcomingRows)): ?>
           <p class="hint no-margin">You have no scheduled availability entries from today onwards. Dates without an entry default to unconfirmed.</p>
         <?php else: ?>
-          <div class="table-wrap">
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable table">
             <table>
               <thead>
                 <tr><th>Date</th><th>Status</th><th>Hours</th><th>Daily Wage</th><th>Note</th><th>Last Updated</th><th>Actions</th></tr>

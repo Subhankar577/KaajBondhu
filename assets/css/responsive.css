@@ -7,6 +7,35 @@
 }
 
 @media (max-width:980px){
+  /* App-style bottom tab bar */
+  .bottom-tabs{
+    display:grid;
+    grid-template-columns:repeat(5,minmax(0,1fr));
+    position:fixed;
+    left:0;right:0;bottom:0;
+    z-index:140;
+    background:var(--surface);
+    border-top:1px solid var(--border);
+    box-shadow:0 -8px 24px rgba(32,43,39,.10);
+    padding-bottom:env(safe-area-inset-bottom,0px);
+  }
+  body.kb-body{padding-bottom:66px}
+  .bottom-tab{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    min-height:56px;padding:7px 2px 8px;
+    background:none;border:0;cursor:pointer;position:relative;
+    font-family:var(--font);font-size:.6rem;font-weight:700;letter-spacing:-.01em;
+    color:var(--muted);text-decoration:none;line-height:1.15;text-align:center;
+  }
+  .bottom-tab .ico{width:21px;height:21px}
+  .bottom-tab[aria-current="page"]{color:var(--green)}
+  .bottom-tab[aria-current="page"]::before{
+    content:"";position:absolute;top:0;left:20%;right:20%;height:3px;
+    border-radius:0 0 4px 4px;background:var(--green);
+  }
+  .bottom-tab:focus-visible{outline-offset:-4px}
+  .bottom-tab-label{max-width:100%;overflow-wrap:break-word;hyphens:auto}
+
   /* Mobile drawer nav */
   .nav-toggle{display:inline-flex}
   .main-nav{
@@ -75,7 +104,7 @@
   .auth-form-pane,.auth-card{padding:26px 24px}
 
   /* Hero adapts cleanly */
-  .hero-grid{grid-template-columns:minmax(0,1fr);padding:32px 0 36px;gap:24px}
+  .hero-grid{grid-template-columns:minmax(0,1fr);gap:24px}
   .hero-art-bg,.hero::after{display:none}
   .hero-inner{grid-template-columns:minmax(0,1fr);padding:34px 0 30px;gap:22px}
   .hero-copy{max-width:none}
@@ -133,8 +162,6 @@
   .card-actions{grid-template-columns:1fr 1fr}
   .avail-calendar{grid-template-columns:repeat(2,minmax(0,1fr))}
   .footer-grid{grid-template-columns:minmax(0,1fr);gap:22px}
-  .hero-search{flex-direction:column;gap:6px;padding:6px}
-  .hero-search .btn{width:100%}
   .chat-input{flex-wrap:wrap}
   .chat-input input[type="text"]{order:-1;flex:1 1 100%;width:100%}
   .chat-photo-btn,.chat-send-btn{flex:1}

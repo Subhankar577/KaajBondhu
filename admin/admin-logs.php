@@ -42,7 +42,7 @@ require_once __DIR__ . '/../includes/header.php';
         <?php if (empty($logs)): ?>
           <p class="hint no-margin">No administrative actions have been recorded yet.</p>
         <?php else: ?>
-          <div class="table-wrap">
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable table">
             <table>
               <thead><tr><th>Log ID</th><th>Timestamp</th><th>Administrator</th><th>Action</th><th>Target</th></tr></thead>
               <tbody>

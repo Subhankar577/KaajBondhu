@@ -22,7 +22,7 @@
     });
     document.addEventListener('click', function (e) {
       if (!mainNav.classList.contains('open')) return;
-      if (!mainNav.contains(e.target) && !navToggle.contains(e.target)) {
+      if (!mainNav.contains(e.target) && !navToggle.contains(e.target) && !(e.target.closest && e.target.closest('[data-nav-open]'))) {
         setNavOpen(false, false);
       }
     });
@@ -32,6 +32,22 @@
       }
     });
   }
+
+  // Bottom tab "More" opens the full navigation drawer.
+  document.querySelectorAll('[data-nav-open]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      if (!navToggle || !mainNav) return;
+      var willOpen = !mainNav.classList.contains('open');
+      setNavOpen(willOpen, false);
+      document.querySelectorAll('[data-nav-open]').forEach(function (b) {
+        b.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      });
+      if (willOpen) {
+        var firstLink = mainNav.querySelector('a, button');
+        if (firstLink) firstLink.focus();
+      }
+    });
+  });
 
   // Auto-dismiss ONLY explicitly opted-in success flashes; errors/info always persist.
   document.querySelectorAll('.alert-success[data-auto-dismiss="true"]').forEach(function (el) {

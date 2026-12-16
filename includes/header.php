@@ -42,9 +42,14 @@ $kbBodyClass = isset($bodyClass) && is_string($bodyClass) ? ' ' . trim($bodyClas
 <body class="kb-body<?= kb_e($kbBodyClass) ?>">
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <?php if ($kbDemo): ?>
-  <div class="demo-banner" role="note">
-    <span class="demo-banner-dot" aria-hidden="true"></span>
-    <span><strong>Demo mode</strong> &middot; Fictional listings labelled &ldquo;Demo&rdquo;</span>
+  <div class="demo-banner" role="region" aria-label="Competition demo mode announcement">
+    <span class="demo-banner-ico" aria-hidden="true">
+      <svg class="ico ico-sm" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+    </span>
+    <span class="demo-banner-text"><strong>Competition Demo Mode Active</strong> &mdash; Fictional demo profiles are shown for demonstration. They are not real service providers.</span>
+    <span class="demo-banner-info" title="Demo profiles are fictional competition entries, never real service providers.">
+      <?= kb_icon('info', 'ico ico-sm') ?>
+    </span>
   </div>
 <?php endif; ?>
 <?php require __DIR__ . '/navbar.php'; ?>

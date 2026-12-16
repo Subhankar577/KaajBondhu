@@ -76,7 +76,7 @@ require_once __DIR__ . '/../includes/header.php';
             <p class="hint empty-state-copy">All clear &mdash; no profile reports have been filed.</p>
           </div>
         <?php else: ?>
-          <div class="table-wrap">
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable table">
             <table>
               <thead><tr><th>Date</th><th>Reported Worker</th><th>Reporter</th><th>Reason &amp; Details</th><th>Status</th><th>Review Action</th></tr></thead>
               <tbody>

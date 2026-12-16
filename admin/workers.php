@@ -109,7 +109,7 @@ require_once __DIR__ . '/../includes/header.php';
           <h3>No Worker Records Match</h3>
         </div>
       <?php else: ?>
-        <div class="table-wrap">
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable table">
           <table>
             <thead>
               <tr><th>ID</th><th>Worker</th><th>Category</th><th>Location</th><th>Wage</th><th>Verification</th><th>Account</th><th>Actions</th></tr>

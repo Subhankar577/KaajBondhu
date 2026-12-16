@@ -15,8 +15,8 @@ $prefillLocation = kb_clean((string)($_GET['location'] ?? ''), 120);
 
 $suggestedQuestions = [
     'My bathroom tap is leaking.',
-    'My bulb is not working.',
     'My ceiling fan has stopped.',
+    'My electric switch is not working.',
     'I need a plumber.',
     'I need an electrician.',
     'My door is damaged.',
@@ -60,7 +60,7 @@ $suggestedQuestions = [
 
       <div class="chat-messages" id="chatMessages" aria-live="polite">
         <div class="msg msg-ai">
-          <div>Namaskar! Describe your household or local repair problem in simple words (English or Bengali), or attach a clear photograph of the issue. I will share safe initial precautions and direct you to relevant available workers.</div>
+          <div>Namaskar! Describe your household or local repair problem and I'll help you understand possible solutions and find the right professional.</div>
           <span class="msg-time"><?= date('h:i A') ?></span>
         </div>
       </div>
@@ -99,7 +99,7 @@ $suggestedQuestions = [
 
     <p class="hint ai-disclaimer">
       <?= kb_icon('shield', 'ico ico-xs') ?>
-      <span><strong>Safety Disclaimer:</strong> AI guidance is general informational assistance and never replaces professional inspection. Never touch live electrical wires, ignore gas odours, or enter structurally unsafe spaces.</span>
+      <span><strong>Safety Disclaimer:</strong> AI guidance is general information and is not a professional inspection or diagnosis. For electrical, gas, fire and structural hazards, prioritise safety: never touch live electrical wires, leave if you smell gas, and evacuate unsafe spaces — then contact an appropriate professional.</span>
     </p>
   </div>
 </section>

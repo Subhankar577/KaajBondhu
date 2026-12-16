@@ -125,7 +125,7 @@ require_once __DIR__ . '/../includes/header.php';
         <?php if (empty($searches)): ?>
           <p class="hint no-margin">No recent worker searches saved.</p>
         <?php else: ?>
-          <div class="table-wrap">
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable table">
             <table>
               <thead><tr><th>Searched On</th><th>Filters Used</th><th>Action</th></tr></thead>
               <tbody>

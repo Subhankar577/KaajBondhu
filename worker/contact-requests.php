@@ -71,7 +71,7 @@ require_once __DIR__ . '/../includes/header.php';
             <p class="hint empty-state-copy">When a local resident submits an inquiry on your profile, it will appear here.</p>
           </div>
         <?php else: ?>
-          <div class="table-wrap">
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable table">
             <table>
               <thead>
                 <tr><th>Date</th><th>Resident</th><th>Contact Options</th><th>Work Message</th><th>Status</th><th>Update</th></tr>
