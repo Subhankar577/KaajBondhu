@@ -92,9 +92,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             kb_redirect('worker-details.php?id=' . $workerId . '#report');
         }
         $reporterId = (int)$currentUser['id'];
-        // Same clock as created_at (see api/report-worker.php): dialect-aware day boundary.
+        // Same clock as created_at (see api/report-worker.php): dialect-aware day
+        // boundary — SQLite stores UTC (no 'localtime'), MySQL tz pinned +05:30.
         if ((string)kb_pdo()->getAttribute(\PDO::ATTR_DRIVER_NAME) === 'sqlite') {
-            $todayStmt = kb_pdo()->prepare("SELECT COUNT(*) FROM reports WHERE reporter_id = ? AND created_at >= datetime('now','start of day','localtime')");
+            $todayStmt = kb_pdo()->prepare("SELECT COUNT(*) FROM reports WHERE reporter_id = ? AND created_at >= datetime('now','start of day')");
         } else {
             $todayStmt = kb_pdo()->prepare('SELECT COUNT(*) FROM reports WHERE reporter_id = ? AND created_at >= CURDATE()');
         }
@@ -219,7 +220,7 @@ require_once __DIR__ . '/includes/header.php';
             </button>
           </form>
           <a class="btn btn-primary btn-sm" href="#request"><?= kb_e(__('wd.send_request')) ?></a>
-          <a class="btn btn-outline btn-sm" href="#contact"><?= kb_e(__('wd.contact_worker')) ?></a>
+          <a class="btn btn-outline btn-sm" href="#contact"><?= kb_e(__('wd.contact_worker', ['name' => (string)$worker['user_name']])) ?></a>
           <a class="btn btn-outline btn-sm" href="#report"><?= kb_e(__('wd.report_profile')) ?></a>
         </div>
       </div>
@@ -278,7 +279,7 @@ require_once __DIR__ . '/includes/header.php';
         </div>
 
         <div class="profile-block">
-          <h2><?= kb_e(__('wd.about')) ?></h2>
+          <h2><?= kb_e(__('wd.about', ['name' => (string)$worker['user_name']])) ?></h2>
           <p><?= !empty($worker['description']) ? nl2br(kb_e($worker['description'])) : '<span class="hint">' . kb_e(__('wd.no_desc')) . '</span>' ?></p>
         </div>
 
@@ -367,7 +368,7 @@ require_once __DIR__ . '/includes/header.php';
         <?php elseif ($worker['contact_visibility'] === 'request_only'): ?>
           <div class="alert alert-info" role="status">
             <span class="alert-ico" aria-hidden="true"><?= kb_icon('lock', 'ico') ?></span>
-            <div class="alert-body"><?= kb_e(__('wd.privacy_request_first')) ?></div>
+            <div class="alert-body"><?= kb_e(__('wd.privacy_request_first', ['name' => (string)$worker['user_name']])) ?></div>
           </div>
         <?php else: ?>
           <div class="alert alert-info" role="status">
@@ -385,7 +386,7 @@ require_once __DIR__ . '/includes/header.php';
                 <label for="contact_msg"><?= kb_e(__('wd.send_contact_req')) ?></label>
                 <textarea id="contact_msg" name="message" rows="3" required minlength="5" maxlength="1000"
                           aria-describedby="contact_msg_hint"
-                          placeholder="<?= kb_e(__('wd.contact_ph')) ?>"></textarea>
+                          placeholder="<?= kb_e(__('wd.contact_ph', ['name' => (string)$worker['user_name']])) ?>"></textarea>
                 <span id="contact_msg_hint" class="hint"><?= kb_e(__('wd.contact_hint')) ?></span>
               </div>
               <label class="checkbox-label checkbox-consent" for="contact_consent">
@@ -436,7 +437,7 @@ require_once __DIR__ . '/includes/header.php';
 
     <!-- Structured Job Request (Phase 5) -->
     <div id="request" class="card card-spaced">
-      <h2 class="card-heading"><?= kb_icon('briefcase', 'ico ico-sm') ?> <?= kb_e(__('wd.request_heading')) ?></h2>
+      <h2 class="card-heading"><?= kb_icon('briefcase', 'ico ico-sm') ?> <?= kb_e(__('wd.request_heading', ['name' => (string)$worker['user_name']])) ?></h2>
       <p class="hint"><?= kb_e(__('wd.request_intro_pre')) ?> <a href="#contact"><?= kb_e(__('wd.request_intro_link')) ?></a></p>
 
       <?php if ($isDemo): ?>

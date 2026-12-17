@@ -1931,9 +1931,9 @@ h2{font-weight:750;line-height:1.2}
 
 
 /* Phase 8 — locale switcher (EN | বাংলা | हिन्दी) */
-.lang-switch{display:inline-flex;align-items:center;gap:2px;margin-inline:6px;padding:2px;border:1px solid var(--border,#d9dee5);border-radius:999px;background:var(--surface,#f6f8fa)}
+.lang-switch{display:inline-flex;align-items:center;gap:2px;margin-inline:0;padding:2px;border:1px solid var(--border,#d9dee5);border-radius:999px;background:var(--surface,#f6f8fa);flex-shrink:0}
 .lang-switch-item{display:inline-block;padding:3px 9px;border-radius:999px;font-size:.78rem;font-weight:600;line-height:1.5;color:var(--text-muted,#5b6672);text-decoration:none;transition:background 120ms ease,color 120ms ease}
 .lang-switch-item:hover{background:var(--surface-hover,#e9edf2);color:var(--text,#1c2530)}
 .lang-switch-item.is-active{background:var(--primary,#1f6feb);color:#fff}
 .lang-switch-item:focus-visible{outline:3px solid var(--focus-ring,#ffb703);outline-offset:2px}
-@media (max-width:640px){.lang-switch{margin-inline:4px}.lang-switch-item{padding:3px 7px;font-size:.74rem}}
+@media (max-width:640px){.lang-switch{margin-inline:0;gap:1px;padding:1px}.lang-switch-item{padding:3px 6px;font-size:.72rem}}

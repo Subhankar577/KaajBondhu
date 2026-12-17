@@ -41,6 +41,15 @@ if (!function_exists('kb_nav_current')) {
       <span class="brand-wordmark">Kaaj<span class="brand-accent">Bondhu</span></span>
     </a>
 
+    <!-- Language switcher: header row, between brand and the rest of the navigation -->
+    <div class="lang-switch" role="group" aria-label="<?= kb_e(__('lang.switcher')) ?>">
+      <?php foreach (KB_LOCALES as $kbLc): ?>
+        <a class="lang-switch-item<?= $kbLocaleNow === $kbLc ? ' is-active' : '' ?>"
+           href="<?= kb_e($kbLangHref($kbLc)) ?>" hreflang="<?= kb_e($kbLc) ?>" lang="<?= kb_e($kbLc) ?>"
+           <?= $kbLocaleNow === $kbLc ? 'aria-current="true"' : '' ?>><?= kb_e(__('lang.' . $kbLc)) ?></a>
+      <?php endforeach; ?>
+    </div>
+
     <button class="nav-toggle" id="navToggle" type="button" aria-label="<?= kb_e(__('a11y.open_menu')) ?>" aria-expanded="false" aria-controls="mainNav">
       <span class="nav-toggle-open" aria-hidden="true"><?= kb_icon('menu') ?></span>
       <span class="nav-toggle-close" aria-hidden="true"><?= kb_icon('x') ?></span>
@@ -56,13 +65,6 @@ if (!function_exists('kb_nav_current')) {
       </div>
 
       <div class="nav-actions">
-        <div class="lang-switch" role="group" aria-label="<?= kb_e(__('lang.switcher')) ?>">
-          <?php foreach (KB_LOCALES as $kbLc): ?>
-            <a class="lang-switch-item<?= $kbLocaleNow === $kbLc ? ' is-active' : '' ?>"
-               href="<?= kb_e($kbLangHref($kbLc)) ?>" hreflang="<?= kb_e($kbLc) ?>" lang="<?= kb_e($kbLc) ?>"
-               <?= $kbLocaleNow === $kbLc ? 'aria-current="true"' : '' ?>><?= kb_e(__('lang.' . $kbLc)) ?></a>
-          <?php endforeach; ?>
-        </div>
         <?php if ($kbUser): ?>
           <a href="<?= kb_e(kb_url(kb_dashboard_url_for_role($kbUser['role']))) ?>" class="btn btn-primary btn-sm">
             <?= kb_icon('user', 'ico ico-sm') ?>

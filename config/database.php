@@ -106,6 +106,10 @@ function kb_pdo(): PDO {
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
             PDO::ATTR_EMULATE_PREPARES => false,
         ]);
+        // Pin the session clock to the app timezone (config/app.php: Asia/Kolkata)
+        // so CURRENT_TIMESTAMP / CURDATE() are IST regardless of server defaults
+        // (review Minor #2 — keeps the report day-limit on one consistent clock).
+        $pdo->exec("SET time_zone = '+05:30'");
     } catch (PDOException $e) {
         error_log('[KaajBondhu DB] ' . $e->getMessage());
         if (PHP_SAPI === 'cli') throw $e;

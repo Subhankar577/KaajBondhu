@@ -49,6 +49,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     if ($dailyWage <= 0 || $dailyWage > 100000) $errors[] = 'Please enter a valid expected daily wage.';
 
     if (empty($errors)) {
+        $oldCatId = (int)($worker['category_id'] ?? 0);
         kb_pdo()->prepare(
             'UPDATE workers SET category_id = ?, other_category = ?, daily_wage = ?, experience = ?, skills = ?, description = ?, contact_visibility = ? WHERE user_id = ?'
         )->execute([
@@ -62,6 +63,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $userId,
         ]);
         kb_sync_worker_primary_service($workerId, $catId, ($catRow && $catRow['slug'] === 'other') ? $otherCategory : null);
+        // Phase 6: primary-trade change after verification -> recheck queue flag,
+        // same rule as worker/profile.php (review Minor #3). Status STAYS verified.
+        if ((string)($worker['verification_status'] ?? '') === 'verified' && $oldCatId !== $catId) {
+            kb_pdo()->prepare('UPDATE workers SET recheck_flag = 1 WHERE id = ? AND recheck_flag = 0')
+                ->execute([$workerId]);
+        }
         kb_flash('success', 'Services, wage, and privacy settings updated.');
         kb_redirect('worker/my-services.php');
     }

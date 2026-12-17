@@ -1,6 +1,6 @@
 # Phase 8 — English/Bengali/Hindi, accessibility and performance
 
-- **Status:** 📋 Planned; not started. Detailed brief (updated 2026-12-16).
+- **Status:** ✅ Delivered 2026-12-16 (commit `7177d7f`, PR #3) — delivery record below.
 - **Predecessors:** UI 01.6–01.10 (layout/AA baseline shipped), Phase 7 (AI reply language fields).
 - **Successor:** Phase 9 (pilot runs on localised, accessible, fast builds).
 - **Owner brief reference:** product phase; requires separate approval before code. **No external translation widget / no machine-translation of legal content without human review.**
@@ -74,7 +74,7 @@ RTL locales, full legal-body translation without owner-approved text, regional d
 
 ## Evidence & completion
 
-**Status: DELIVERED 2026-12-16 (uncommitted) — §8.2 human sign-off PENDING (blocking any launch claim).**
+**Status: DELIVERED 2026-12-16 (committed in PR #3) — §8.2 human sign-off PENDING (blocking any launch claim).**
 
 ### What shipped
 
@@ -86,6 +86,10 @@ RTL locales, full legal-body translation without owner-approved text, regional d
 
 - `lang/bn.php`, `lang/hi.php` are **machine drafts only**, generated against `docs/i18n-glossary.md` (glossary FIXED first, per §8.2).
 - **Human reviewer sign-off: PENDING** — recorded here when a human reviewer signs off. AI cannot self-approve. Until then, no "human-reviewed" or launch claim may be made for bn/hi.
+- **Defect list for the human reviewer (independent PR #3 review, 2026-12-16)** — objective items fixed in the review-response pass: Hindi word removed from bn `ai.describe_label`, `cat.electrician`/`cat.painter` bn glossary spacing, `card.per_day` `/day`→`/ day` + cross-script `দিন`→pure bn `দিন`, invented `home.fact*` statistics reverted to qualitative bullets in all three locales. **Still open for the reviewer:**
+  - ~68 bn lines contain Devanagari consonants and ~231 contain Devanagari marks (e.g. Devanagari `ि` U+093F inside `cat.carpenter`) — systematic cross-script sweep needed.
+  - ~14 hi lines contain Bengali characters (e.g. `lang/hi.php:134` conjunct inside `उपलब्ध`).
+  - Remaining bn keys using Bengali digits (glossary rule 3: ₹ + Western digits) — radius chips (`lang/bn.php:343-345`), auth messages, and other `home.*`/`dash.*` values; `home.fact*` digit violations removed with the stats revert above.
 - **AI reply bn/hi spot-check sample log (2026-12-16, fixture server :8081):**
   | # | Input | Provider | Reply observed | Verdict |
   |---|---|---|---|---|
@@ -132,5 +136,5 @@ No DB schema change; no npm/composer dependencies; no trackers/CDNs/frameworks a
 ### Known follow-ups
 
 1. **§8.2 human sign-off** for bn/hi (blocks launch claim) + live Gemini bn/hi reply spot-check when `GEMINI_API_KEY` is available.
-2. `about.php` + 404 remain EN (deliberate scope cut — add keys if owner extends scope).
+2. `about.php`, 404, and the `worker/availability.php` screen (calendar day labels, scheduled-entries table/status words, headings — review nit 8) remain EN (deliberate scope cuts — add keys if owner extends scope).
 3. Admin area, history/contact sub-screens beyond main dashboards remain EN until a later phase.

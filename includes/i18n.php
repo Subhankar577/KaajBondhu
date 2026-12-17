@@ -222,7 +222,7 @@ function kb_month_names_short(string $locale): array
 /** Plural-aware worker labels (EN singular/plural; bn/hi single form works for any count). */
 function kb_n_workers(int $n): string
 {
-    return $n === 1 ? __('search.worker_one') : __('search.worker_many');
+    return $n === 1 ? __('search.worker_one', ['n' => $n]) : __('search.worker_many', ['n' => $n]);
 }
 
 function kb_show_workers(int $n): string

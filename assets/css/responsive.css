@@ -6,6 +6,32 @@
   .nav-links a{padding:10px 9px;font-size:.89rem}
 }
 
+/* Header collapses to the mobile drawer from 1180px down: inline brand +
+   language switcher + nav links + actions overflowed the header row between
+   ~981–1177px (latent defect found while placing the switcher). */
+@media (max-width:1180px){
+  .nav-toggle{display:inline-flex}
+  .main-nav{
+    display:none;
+    position:absolute;
+    left:0;right:0;top:100%;
+    background:var(--surface);
+    border-bottom:1px solid var(--border);
+    box-shadow:var(--shadow-lg);
+    margin:0;
+    padding:14px 20px 18px;
+    flex-direction:column;
+    align-items:stretch;
+    gap:10px;
+    z-index:130;
+  }
+  .main-nav.open{display:flex}
+  .nav-links{flex-direction:column;align-items:stretch;margin:0;gap:4px}
+  .nav-links a{width:100%;padding:12px 14px;border-radius:10px}
+  .nav-actions{flex-direction:column;align-items:stretch;padding-top:10px;border-top:1px solid var(--border)}
+  .nav-actions .btn{width:100%}
+}
+
 @media (max-width:980px){
   /* App-style bottom tab bar */
   .bottom-tabs{
@@ -36,27 +62,8 @@
   .bottom-tab:focus-visible{outline-offset:-4px}
   .bottom-tab-label{max-width:100%;overflow-wrap:break-word;hyphens:auto}
 
-  /* Mobile drawer nav */
-  .nav-toggle{display:inline-flex}
-  .main-nav{
-    display:none;
-    position:absolute;
-    left:0;right:0;top:100%;
-    background:var(--surface);
-    border-bottom:1px solid var(--border);
-    box-shadow:var(--shadow-lg);
-    margin:0;
-    padding:14px 20px 18px;
-    flex-direction:column;
-    align-items:stretch;
-    gap:10px;
-    z-index:130;
-  }
-  .main-nav.open{display:flex}
-  .nav-links{flex-direction:column;align-items:stretch;margin:0;gap:4px}
-  .nav-links a{width:100%;padding:12px 14px;border-radius:10px}
-  .nav-actions{flex-direction:column;align-items:stretch;padding-top:10px;border-top:1px solid var(--border)}
-  .nav-actions .btn{width:100%}
+  /* Mobile drawer nav moved to @media (max-width:1180px) above —
+     it must start below the header's real inline-fit width (~1177px). */
 
   /* Grids */
   .grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -179,5 +186,9 @@
   .worker-photo,.worker-initials{width:48px;height:48px;border-radius:12px}
   .profile-photo,.profile-initials{width:84px;height:84px;border-radius:18px}
   .brand{font-size:1.1rem}
+  /* Header language switcher must fit beside brand + toggle with zero overflow */
+  .nav-inner{gap:8px}
+  .lang-switch{gap:1px;padding:1px}
+  .lang-switch-item{padding:3px 4px;font-size:.66rem}
   .worker-stats{grid-template-columns:minmax(0,1fr)}
 }

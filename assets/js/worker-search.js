@@ -253,7 +253,7 @@
     var wageUnit = /\/\s*day$/i.test(wageRaw) ? '<span class="worker-price-unit">' + esc(t('card.per_day', '/day')) + '</span>' : '';
 
     var exp = parseInt(w.experience, 10) || 0;
-    var expPart = exp > 0 ? '<span class="worker-sep" aria-hidden="true">&middot;</span><span>' + exp + ' ' + esc(exp === 1 ? t('card.yr_exp', 'yr exp') : t('card.yrs_exp', 'yrs exp')) + '</span>' : '';
+    var expPart = exp > 0 ? '<span class="worker-sep" aria-hidden="true">&middot;</span><span>' + esc(exp === 1 ? tf('card.yr_exp', { exp: exp }, 'yr exp') : tf('card.yrs_exp', { exp: exp }, 'yrs exp')) + '</span>' : '';
 
     var timePart = '';
     if (w.start_time && w.end_time && w.avail_status !== 'not_available') {
@@ -276,7 +276,7 @@
             '<h3><a href="' + esc(profileUrl) + '">' + esc(w.user_name) + '</a></h3>' +
             '<p class="worker-cat"><span>' + esc(w.category_label) + '</span>' + expPart + '</p>' +
           '</div>' +
-          '<div class="worker-price" aria-label="' + esc(t('card.wage_aria', 'Expected daily wage')) + '">' +
+          '<div class="worker-price" aria-label="' + esc(tf('card.wage_aria', { amount: wageMain }, 'Expected daily wage')) + '">' +
             '<span class="worker-price-val">' + esc(wageMain) + '</span>' + wageUnit +
           '</div>' +
         '</div>' +

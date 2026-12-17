@@ -168,7 +168,7 @@ $activeChipDefs = [
 
     <div class="market-layout">
       <!-- Desktop Sticky Filter Rail (form teleports into <dialog id="filterSheet"> on mobile) -->
-      <aside class="filter-rail" id="filterRailHost" aria-label="<?= kb_e(__('find.filters_aria')) ?>">
+      <aside class="filter-rail" id="filterRailHost" aria-label="<?= kb_e(__('find.filters_aria', ['n' => $activeFilterCount])) ?>">
         <form id="workerSearchForm" class="filters" method="get" action="<?= kb_e(kb_url('find-worker.php')) ?>"
               data-api="<?= kb_e(kb_url('api/search-workers.php')) ?>"
               data-details-url="<?= kb_e(kb_url('worker-details.php')) ?>"

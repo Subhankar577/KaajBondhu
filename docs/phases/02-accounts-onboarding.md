@@ -12,7 +12,7 @@
 >
 > **Regression:** shoot harness 58 entries (bad-status/overflow/axe/unexpected-login all CLEAN; one transient nav-retry log, recovered 200), `functional.mjs` **25/25, 0 console errors**, fresh-user renders curl-verified (Getting Started, "Profile details: 2 of 3", empty-state CTA, pending banner, `login.php?next=%2Fuser%2Fhistory.php`). `php -l` clean on all touched files. No schema changes; auth/session/CSRF/throttle primitives untouched.
 
-- **Status:** 📋 Planned; not started. Detailed brief (updated 2026-12-16).
+- **Status:** ✅ Delivered 2026-12-16 (commit `67a171b`, PR #3) — brief executed; delivery record above.
 - **Predecessor:** Phase 0/1 audit (auth surface reviewed); UI phases 01.6–01.10 (shell/design system) complete.
 - **Successors:** Phase 3 (worker supply), Phase 6 (trust/admin), Phase 8 (localisation of auth copy).
 - **Owner brief reference:** "Complete Website UI/UX Redesign, Enhancement & Functional Improvement" — account/roles/onboarding is product scope requiring separate approval before any code.
@@ -89,4 +89,4 @@ OAuth/social login, SMS/WhatsApp OTP (unless owner funds + approves), multi-tena
 
 ## Evidence & completion
 
-Pending execution — append delivery record here when the phase runs (same format as `01.*` docs).
+Delivered 2026-12-16 — delivery record appended above (commit `67a171b`, PR #3).

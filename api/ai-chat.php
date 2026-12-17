@@ -170,6 +170,9 @@ $aiFallback = function (string $notice) use ($pdo, $convId, $ruleCategory, $rule
     $insAi = $pdo->prepare('INSERT INTO ai_messages (conversation_id, sender, message, category, safety_warning) VALUES (?, \'assistant\', ?, ?, ?)');
     $insAi->execute([$convId, $notice . ' ' . $fallbackAnswer, $catSlug, $ruleSafety]);
 
+    // `configured:false` on this honest-failure path means "the configured
+    // provider did NOT produce this reply" (the notice above says why) — it does
+    // not mean no key exists; the no-key path returns its own notice below.
     $payload = [
         'configured' => false,
         'config_notice' => $notice,

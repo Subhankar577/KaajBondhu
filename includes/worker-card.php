@@ -60,12 +60,12 @@ $wWageUnit = preg_match('/\/\s*day$/i', $wWageRaw) ? __('card.per_day') : '';
         <span><?= kb_e($wCat) ?></span>
         <?php if ($wExp > 0): ?>
           <span class="worker-sep" aria-hidden="true">&middot;</span>
-          <span><?= $wExp ?> <?= kb_e($wExp === 1 ? __('card.yr_exp') : __('card.yrs_exp')) ?></span>
+          <span><?= kb_e($wExp === 1 ? __('card.yr_exp', ['exp' => $wExp]) : __('card.yrs_exp', ['exp' => $wExp])) ?></span>
         <?php endif; ?>
       </p>
     </div>
 
-    <div class="worker-price" aria-label="<?= kb_e(__('card.wage_aria')) ?>">
+    <div class="worker-price" aria-label="<?= kb_e(__('card.wage_aria', ['amount' => $wWageMain])) ?>">
       <span class="worker-price-val"><?= kb_e($wWageMain) ?></span>
       <?php if ($wWageUnit !== ''): ?>
         <span class="worker-price-unit"><?= kb_e($wWageUnit) ?></span>

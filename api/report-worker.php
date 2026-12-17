@@ -44,11 +44,13 @@ if (!$worker) {
 $reporterId = (int)$user['id'];
 try {
     // Calendar-day boundary must be computed on the SAME clock as created_at:
-    // MySQL CURRENT_TIMESTAMP renders in the session tz (CURDATE() matches);
-    // the SQLite preview seam stores UTC (datetime('now', ...) matches).
+    // the SQLite preview seam stores UTC, so datetime('now', ...) (UTC) matches —
+    // never 'localtime' (host-clock drift, review Minor #2);
+    // MySQL connections pin time_zone=+05:30 in config/database.php, so
+    // CURRENT_TIMESTAMP renders in Asia/Kolkata and CURDATE() matches that day.
     $pdo = kb_pdo();
     if ((string)$pdo->getAttribute(\PDO::ATTR_DRIVER_NAME) === 'sqlite') {
-        $cntStmt = $pdo->prepare("SELECT COUNT(*) FROM reports WHERE reporter_id = ? AND created_at >= datetime('now','start of day','localtime')");
+        $cntStmt = $pdo->prepare("SELECT COUNT(*) FROM reports WHERE reporter_id = ? AND created_at >= datetime('now','start of day')");
     } else {
         $cntStmt = $pdo->prepare('SELECT COUNT(*) FROM reports WHERE reporter_id = ? AND created_at >= CURDATE()');
     }
