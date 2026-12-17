@@ -8,6 +8,8 @@
  */
 declare(strict_types=1);
 
+require_once __DIR__ . '/env.php'; // loads the repository-root .env (no-op if absent)
+
 function kb_db_config(): array {
     $externalSecrets = dirname(__DIR__, 2) . '/kaajbondhu-secrets.php';
     $ext = is_file($externalSecrets) ? (require $externalSecrets) : [];

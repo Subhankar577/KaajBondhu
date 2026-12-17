@@ -8,6 +8,8 @@
  */
 declare(strict_types=1);
 
+require_once __DIR__ . '/env.php'; // loads the repository-root .env (no-op if absent)
+
 return [
     'provider' => getenv('KB_AI_PROVIDER') ?: 'gemini', // 'gemini' | 'off'
     'enabled' => true,

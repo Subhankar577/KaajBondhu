@@ -99,4 +99,4 @@ INSERT INTO job_request_events (request_id, actor_user_id, actor_role, event, no
 -- Phase 6 demo seed: one honest report (demo target -> demo_confusion)
 -- ============================================================
 INSERT INTO reports (reporter_id, worker_id, reason, reason_enum, description, status) VALUES
-(9000000001, 9001, 'Demo profile confusion', 'demo_confusion', 'Fictional demo seed — exercises the report pipeline in demo mode.', 'open');
+(9001, 9001, 'Demo profile confusion', 'demo_confusion', 'Fictional demo seed — exercises the report pipeline in demo mode.', 'open');

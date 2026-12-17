@@ -1,4 +1,6 @@
 # KaajBondhu - Git Ignore
+.env
+var/
 config/ai-config.php
 config/database.php
 logs/*.log
