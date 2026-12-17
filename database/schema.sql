@@ -183,6 +183,18 @@ CREATE TABLE IF NOT EXISTS admin_logs (
   CONSTRAINT fk_admin_logs_admin FOREIGN KEY (admin_id) REFERENCES users(id) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Phase 6 (trust & safety): verification record + report SLA/enum + audit snapshots
+ALTER TABLE workers ADD COLUMN verified_by BIGINT UNSIGNED NULL;
+ALTER TABLE workers ADD COLUMN verified_at TIMESTAMP NULL;
+ALTER TABLE workers ADD COLUMN verification_note VARCHAR(255) NULL;
+ALTER TABLE workers ADD COLUMN recheck_flag TINYINT(1) NOT NULL DEFAULT 0;
+ALTER TABLE workers ADD COLUMN is_suspended TINYINT(1) NOT NULL DEFAULT 0;
+ALTER TABLE reports ADD COLUMN reason_enum VARCHAR(32) NULL;
+ALTER TABLE reports ADD COLUMN first_actioned_at TIMESTAMP NULL;
+ALTER TABLE admin_logs ADD COLUMN before_json TEXT NULL;
+ALTER TABLE admin_logs ADD COLUMN after_json TEXT NULL;
+ALTER TABLE admin_logs ADD COLUMN session_ref VARCHAR(64) NULL;
+
 -- ---------- 11. settings ----------
 CREATE TABLE IF NOT EXISTS settings (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -233,3 +245,79 @@ INSERT INTO settings (setting_key, setting_value) VALUES
   ('contact_email', 'support@kaajbondhu.example'),
   ('demo_mode', '0')
 ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value);
+
+-- ---------- Phase 3: worker services & service areas (migration 001) ----------
+-- See database/migrations/001_worker_services_and_areas.sql (up/down + idempotent backfill).
+CREATE TABLE IF NOT EXISTS worker_services (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  worker_id BIGINT UNSIGNED NOT NULL,
+  category_id BIGINT UNSIGNED NOT NULL,
+  other_label VARCHAR(120) NULL,
+  is_primary TINYINT(1) NOT NULL DEFAULT 0,
+  sort_order INT NOT NULL DEFAULT 0,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_worker_service (worker_id, category_id),
+  KEY idx_ws_worker (worker_id),
+  KEY idx_ws_category (category_id),
+  CONSTRAINT fk_ws_worker FOREIGN KEY (worker_id) REFERENCES workers(id) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT fk_ws_category FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS worker_service_areas (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  worker_id BIGINT UNSIGNED NOT NULL,
+  area_type ENUM('village','town','block','district','pin') NOT NULL,
+  value VARCHAR(120) NOT NULL,
+  radius_km INT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_worker_area (worker_id, area_type, value),
+  KEY idx_wsa_worker (worker_id),
+  CONSTRAINT fk_wsa_worker FOREIGN KEY (worker_id) REFERENCES workers(id) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------- Phase 5: job request lifecycle (migration 003) ----------
+-- See database/migrations/003_job_requests.sql (up/down). contact_requests stays
+-- untouched for the simple quick-contact flow; job_requests is the structured lifecycle.
+CREATE TABLE IF NOT EXISTS job_requests (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  requester_user_id BIGINT UNSIGNED NOT NULL,
+  worker_id BIGINT UNSIGNED NOT NULL,
+  category_id BIGINT UNSIGNED NULL,
+  description TEXT NOT NULL,
+  preferred_date_start DATE NULL,
+  preferred_date_end DATE NULL,
+  locality VARCHAR(120) NULL,
+  contact_preference ENUM('phone','whatsapp','either') NOT NULL DEFAULT 'either',
+  status ENUM('draft','submitted','accepted','declined','expired','in_progress','completed','cancelled') NOT NULL DEFAULT 'draft',
+  agreed_date DATE NULL,
+  agreed_note VARCHAR(255) NULL,
+  decline_reason ENUM('too_far','not_my_trade','unavailable','other') NULL,
+  cancelled_by ENUM('resident','worker') NULL,
+  cancel_reason ENUM('no_longer_needed','found_someone_else','schedule_conflict','other') NULL,
+  worker_completed_at TIMESTAMP NULL,
+  requester_hidden TINYINT(1) NOT NULL DEFAULT 0,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_jr_requester (requester_user_id),
+  KEY idx_jr_worker (worker_id),
+  KEY idx_jr_status (status, created_at),
+  CONSTRAINT fk_jr_requester FOREIGN KEY (requester_user_id) REFERENCES users(id) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT fk_jr_worker FOREIGN KEY (worker_id) REFERENCES workers(id) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT fk_jr_category FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS job_request_events (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  request_id BIGINT UNSIGNED NOT NULL,
+  actor_user_id BIGINT UNSIGNED NULL,
+  actor_role ENUM('resident','worker','system') NOT NULL,
+  event ENUM('created','submitted','accepted','declined','expired','started','completion_confirmed_worker','completed','cancelled','reply','override_used','auto_completed') NOT NULL,
+  note VARCHAR(500) NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_jre_request (request_id, id),
+  CONSTRAINT fk_jre_request FOREIGN KEY (request_id) REFERENCES job_requests(id) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

@@ -66,3 +66,14 @@ The server rejects unknown keys/values, long output, invalid category slugs, HTM
 ## 7. Evaluation before public claims
 
 Use fictional test prompts covering normal repairs, Bengali/Hindi/English, spelling/noisy text, gas/electrical/structural risks, prompt injection, irrelevant questions, image failure, model timeout and invalid output. Review against a human-written expected safety rubric. Do not publish accuracy or safety percentages without a documented test set, evaluation method and owner review. AI should not be the only route to find a worker.
+
+## 8. Phase 7 implementation delta (2026-12-16)
+
+The bounded helper now integrates the **Google Gemini API** (owner direction, `docs/DECISIONS.md` #20) while keeping every contract above:
+
+- **Contract v1 (structured output):** `reply` (≤1200 chars, no HTML), `language` (`en`/`bn`/`hi`), `safety` (`none`/`caution`/`stop`), `category_slug` (nullable, DB-validated; hallucinated slugs **dropped**, along with their `worker_query_hint`), `needs_worker`, `worker_query_hint` (≤200). Enforced by `responseSchema` **and** `responseMimeType: application/json`, re-validated server-side in `includes/ai-gemini.php` — unknown keys, bad enums, oversized/HTML replies reject the whole reply to the deterministic fallback.
+- **Prompt-injection rule:** static `systemInstruction` (never receives user input); user/history text only in `contents[]` as untrusted data — asserted by the fixture suite (systemInstruction byte-identical across turns).
+- **Safety:** deterministic pre-check (`kb_detect_safety_and_category`) is a fast-path override that always wins for hazard warnings **and** hazard category; Gemini `safetySettings` at `BLOCK_ONLY_HIGH` (incl. `HARM_CATEGORY_JAILBREAK`); any provider-side safety block → honest deterministic fallback, never a user-facing error.
+- **Reliability:** session rate limits 20/hour + 100/day; every failure class (no key, 429/5xx, timeout, safety block, invalid JSON, schema violation) → deterministic fallback with an honest notice; logs record the failure **class only** (no user text, no keys).
+- **Vision stays disabled** (`vision_enabled=false`) until the storage/retention gate above passes — the AI never sees images.
+- **Evaluation (§7) unchanged:** no accuracy claims until Phase 9; live smoke pending owner `GEMINI_API_KEY` (sandbox cannot reach the provider host).

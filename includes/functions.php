@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../config/security.php';
+require_once __DIR__ . '/i18n.php';
 
 function kb_get_categories(bool $activeOnly = true): array {
     static $cache = null;
@@ -95,12 +96,13 @@ function kb_availability_on(int $workerId, string $date): ?array {
 /** Upcoming schedule from today onwards for a worker. */
 function kb_worker_upcoming_availability(int $workerId, int $days = 14): array {
     try {
+        // Portable date bounds (works on MySQL and the SQLite preview seam).
         $stmt = kb_pdo()->prepare(
             'SELECT * FROM availability
-             WHERE worker_id = ? AND available_date >= CURDATE() AND available_date <= DATE_ADD(CURDATE(), INTERVAL ? DAY)
+             WHERE worker_id = ? AND available_date >= ? AND available_date <= ?
              ORDER BY available_date ASC'
         );
-        $stmt->execute([$workerId, $days]);
+        $stmt->execute([$workerId, kb_today(), date('Y-m-d', strtotime("+{$days} days"))]);
         return $stmt->fetchAll();
     } catch (Throwable $e) {
         error_log('[KaajBondhu UpcomingAvail] ' . $e->getMessage());
@@ -108,23 +110,130 @@ function kb_worker_upcoming_availability(int $workerId, int $days = 14): array {
     }
 }
 
+/** All service rows for a worker (primary first, then sort order). Dual-read helper. */
+function kb_worker_services(int $workerId): array {
+    try {
+        $stmt = kb_pdo()->prepare(
+            'SELECT s.id, s.worker_id, s.category_id, s.other_label, s.is_primary, s.sort_order,
+                    c.category_name, c.slug
+             FROM worker_services s
+             LEFT JOIN categories c ON c.id = s.category_id
+             WHERE s.worker_id = ?
+             ORDER BY s.is_primary DESC, s.sort_order ASC, s.id ASC'
+        );
+        $stmt->execute([$workerId]);
+        return $stmt->fetchAll();
+    } catch (Throwable $e) {
+        error_log('[KaajBondhu WorkerServices] ' . $e->getMessage());
+        return [];
+    }
+}
+
+/** Service-area rows for a worker (raw; public output must go through kb_service_area_labels). */
+function kb_worker_service_areas(int $workerId): array {
+    try {
+        $stmt = kb_pdo()->prepare(
+            'SELECT id, area_type, value, radius_km FROM worker_service_areas WHERE worker_id = ?
+             ORDER BY CASE area_type WHEN \'village\' THEN 0 WHEN \'town\' THEN 1 WHEN \'block\' THEN 2 WHEN \'district\' THEN 3 ELSE 4 END, id ASC'
+        );
+        $stmt->execute([$workerId]);
+        return $stmt->fetchAll();
+    } catch (Throwable $e) {
+        error_log('[KaajBondhu WorkerAreas] ' . $e->getMessage());
+        return [];
+    }
+}
+
+/**
+ * Aggregated PUBLIC labels for service areas — names/types only.
+ * Never includes coordinates, street addresses or any lat/long data.
+ */
+function kb_service_area_labels(array $areas): array {
+    $labels = [];
+    foreach ($areas as $a) {
+        $type = (string)($a['area_type'] ?? '');
+        $value = trim((string)($a['value'] ?? ''));
+        if ($value === '') continue;
+        $radius = isset($a['radius_km']) && $a['radius_km'] !== null ? (int)$a['radius_km'] : 0;
+        switch ($type) {
+            case 'village':
+            case 'town':
+                $labels[] = $value . ($radius > 0 ? ' + ' . $radius . ' km' : '');
+                break;
+            case 'block':
+                $labels[] = $value . ' block' . ($radius > 0 ? ' + ' . $radius . ' km' : '');
+                break;
+            case 'district':
+                $labels[] = $value . ' district' . ($radius > 0 ? ' + ' . $radius . ' km' : '');
+                break;
+            case 'pin':
+                $labels[] = 'PIN ' . $value . ($radius > 0 ? ' + ' . $radius . ' km' : '');
+                break;
+        }
+    }
+    return array_values(array_unique($labels));
+}
+
+/**
+ * Keep exactly one primary worker_services row matching the worker's legacy
+ * primary category (workers.category_id stays the searchable primary until Phase 4).
+ * Idempotent; never touches workers.is_demo or any other column.
+ */
+function kb_sync_worker_primary_service(int $workerId, ?int $categoryId, ?string $otherLabel): void {
+    try {
+        $pdo = kb_pdo();
+        if ($categoryId === null || $categoryId <= 0) return;
+        $stmt = $pdo->prepare('SELECT id FROM worker_services WHERE worker_id = ? AND is_primary = 1 LIMIT 1');
+        $stmt->execute([$workerId]);
+        $row = $stmt->fetch();
+        if ($row) {
+            // Move the primary flag if the category changed; keep UNIQUE(worker, category) intact.
+            $dupe = $pdo->prepare('SELECT id FROM worker_services WHERE worker_id = ? AND category_id = ? AND is_primary = 0 LIMIT 1');
+            $dupe->execute([$workerId, $categoryId]);
+            $dupeRow = $dupe->fetch();
+            if ($dupeRow) {
+                // The new primary already exists as an additional row: drop the old primary, promote this one.
+                $pdo->prepare('DELETE FROM worker_services WHERE id = ?')->execute([(int)$row['id']]);
+                $pdo->prepare('UPDATE worker_services SET is_primary = 1, sort_order = 0, other_label = ? WHERE id = ?')
+                    ->execute([$otherLabel, (int)$dupeRow['id']]);
+            } else {
+                $pdo->prepare('UPDATE worker_services SET category_id = ?, other_label = ?, sort_order = 0 WHERE id = ?')
+                    ->execute([$categoryId, $otherLabel, (int)$row['id']]);
+            }
+        } else {
+            $pdo->prepare('INSERT INTO worker_services (worker_id, category_id, other_label, is_primary, sort_order) VALUES (?, ?, ?, 1, 0)')
+                ->execute([$workerId, $categoryId, $otherLabel]);
+        }
+    } catch (Throwable $e) {
+        error_log('[KaajBondhu SyncPrimaryService] ' . $e->getMessage());
+    }
+}
+
+/** Days since the newest availability row was updated; null when there are no rows. */
+function kb_avail_stale_days(?string $latestUpdate): ?int {
+    if (!$latestUpdate) return null;
+    $ts = strtotime($latestUpdate);
+    if (!$ts) return null;
+    return max(0, (int)floor((time() - $ts) / 86400));
+}
+
 function kb_today(): string { return date('Y-m-d'); }
 
 function kb_format_date(?string $date): string {
     if (!$date) return '—';
     $ts = strtotime($date);
-    return $ts ? date('d M Y', $ts) : $date;
+    return $ts ? kb_localize_date_string(date('d M Y', $ts)) : $date;
 }
 
 function kb_format_datetime(?string $dt): string {
     if (!$dt) return '—';
     $ts = strtotime($dt);
-    return $ts ? date('d M Y, h:i A', $ts) : $dt;
+    return $ts ? kb_localize_date_string(date('d M Y, h:i A', $ts)) : $dt;
 }
 
 function kb_format_wage($amount): string {
-    if ($amount === null || $amount === '') return 'Not specified';
-    return KB_CURRENCY_SYMBOL . number_format((float)$amount, 0, '.', ',') . ' / day';
+    if ($amount === null || $amount === '') return __('common.not_specified');
+    return KB_CURRENCY_SYMBOL . number_format((float)$amount, 0, '.', ',') . __('common.per_day');
 }
 
 function kb_worker_photo_url(?string $photo): string {
@@ -157,7 +266,7 @@ function kb_location_label(array $w): string {
  * Respects demo_mode: live mode (demo_mode=0) never returns fictional demo records.
  */
 function kb_search_workers(array $filters, int $page = 1, int $perPage = KB_ITEMS_PER_PAGE): array {
-    $where = ["u.status = 'active'", "w.verification_status != 'rejected'"];
+    $where = ["u.status = 'active'", "w.verification_status != 'rejected'", 'w.is_suspended = 0'];
     if (!kb_demo_mode_enabled()) {
         $where[] = 'w.is_demo = 0';
     }
@@ -211,18 +320,18 @@ function kb_search_workers(array $filters, int $page = 1, int $perPage = KB_ITEM
 
     $minWage = $filters['min_wage'] ?? '';
     $maxWage = $filters['max_wage'] ?? '';
+    // Numeric literals (not bound params): COALESCE(...) is an expression without column
+    // affinity, so a string-bound param compares TEXT-vs-number on the SQLite seam and
+    // silently returns 0 rows. is_numeric() + cast keep this injection-safe.
     if ($minWage !== '' && is_numeric($minWage)) {
-        $where[] = 'COALESCE(a.daily_wage, w.daily_wage) >= ?';
-        $whereParams[] = (float)$minWage;
+        $where[] = 'COALESCE(a.daily_wage, w.daily_wage) >= ' . (float)$minWage;
     }
     if ($maxWage !== '' && is_numeric($maxWage)) {
-        $where[] = 'COALESCE(a.daily_wage, w.daily_wage) <= ?';
-        $whereParams[] = (float)$maxWage;
+        $where[] = 'COALESCE(a.daily_wage, w.daily_wage) <= ' . (float)$maxWage;
     }
     $minExp = $filters['min_experience'] ?? '';
     if ($minExp !== '' && is_numeric($minExp)) {
-        $where[] = 'w.experience >= ?';
-        $whereParams[] = (int)$minExp;
+        $where[] = 'w.experience >= ' . (int)$minExp;
     }
 
     $date = trim((string)($filters['date'] ?? ''));
@@ -247,9 +356,64 @@ function kb_search_workers(array $filters, int $page = 1, int $perPage = KB_ITEM
         $joinAvail = 'LEFT JOIN availability a ON a.worker_id = w.id AND a.available_date = ?';
     }
 
+    // ---- Phase 4.1: sort allowlist (unknown values fall back to relevance; no injection surface) ----
+    $sort = (string)($filters['sort'] ?? 'relevance');
+    if (!in_array($sort, ['relevance', 'wage_asc', 'wage_desc', 'experience_desc', 'availability_soon'], true)) {
+        $sort = 'relevance';
+    }
+
+    // ---- Phase 4.2: consent-first proximity (ephemeral; caller passes coords only from a POST body, never a URL) ----
+    $pdo = kb_pdo();
+    $geoStatus = 'off';
+    $geoRadius = null;
+    $geoLat = null;
+    $geoLng = null;
+    $latRaw = $filters['lat'] ?? null;
+    $lngRaw = $filters['lng'] ?? null;
+    $radiusRaw = $filters['radius_km'] ?? null;
+    if (is_numeric($latRaw) && is_numeric($lngRaw) && is_numeric($radiusRaw)
+        && in_array((int)$radiusRaw, [5, 10, 25], true)) {
+        $geoLat = (float)$latRaw;
+        $geoLng = (float)$lngRaw;
+        if ($geoLat >= -90 && $geoLat <= 90 && $geoLng >= -180 && $geoLng <= 180) {
+            $geoRadius = (int)$radiusRaw;
+            $coordCount = (int)$pdo->query('SELECT COUNT(*) FROM workers WHERE latitude IS NOT NULL AND longitude IS NOT NULL')->fetchColumn();
+            if ($coordCount === 0) {
+                $geoStatus = 'unavailable'; // no worker shares location data -> manual results, honest note
+            } else {
+                // Bounding box pre-filter (plain arithmetic, portable), then exact haversine in PHP.
+                $latSpan = $geoRadius / 111.0;
+                $lngSpan = $geoRadius / (111.0 * max(0.05, cos(deg2rad($geoLat))));
+                $cand = $pdo->prepare(
+                    'SELECT id, latitude, longitude FROM workers
+                     WHERE latitude IS NOT NULL AND longitude IS NOT NULL
+                       AND latitude BETWEEN ? AND ? AND longitude BETWEEN ? AND ?'
+                );
+                $cand->execute([
+                    $geoLat - $latSpan, $geoLat + $latSpan,
+                    $geoLng - $lngSpan, $geoLng + $lngSpan,
+                ]);
+                $withinIds = [];
+                foreach ($cand->fetchAll() as $c) {
+                    if (kb_haversine_km($geoLat, $geoLng, (float)$c['latitude'], (float)$c['longitude']) <= $geoRadius) {
+                        $withinIds[] = (int)$c['id'];
+                    }
+                }
+                if ($withinIds === []) {
+                    $geoStatus = 'empty';
+                    $where[] = '1=0';
+                } else {
+                    $geoStatus = 'applied';
+                    $ph = implode(',', array_fill(0, count($withinIds), '?'));
+                    $where[] = "w.id IN ($ph)";
+                    array_push($whereParams, ...$withinIds);
+                }
+            }
+        }
+    }
+
     $allParams = array_merge($joinParams, $whereParams);
     $whereSql = implode(' AND ', $where);
-    $pdo = kb_pdo();
 
     $countStmt = $pdo->prepare(
         "SELECT COUNT(*) FROM workers w
@@ -264,15 +428,48 @@ function kb_search_workers(array $filters, int $page = 1, int $perPage = KB_ITEM
     $page = max(1, $page);
     $perPage = max(1, min(50, $perPage));
     $offset = ($page - 1) * $perPage;
-    $order = "CASE WHEN a.status = 'available' THEN 0 WHEN a.status = 'partial' THEN 1 ELSE 2 END,
-              CASE WHEN w.verification_status = 'verified' THEN 0 ELSE 1 END,
+
+    // ---- Phase 4.1/4.3: stable, explainable ordering. Every sort ends with the same
+    // explicit tie-breakers (verification, demo flag, recency id) so pages never shuffle. ----
+    $tieBreak = "CASE WHEN w.verification_status = 'verified' THEN 0 ELSE 1 END,
               w.is_demo ASC,
+              w.id DESC";
+    $soonestSelect = '';
+    $preParams = [];
+    switch ($sort) {
+        case 'wage_asc':
+            $order = "COALESCE(a.daily_wage, w.daily_wage) ASC, $tieBreak";
+            break;
+        case 'wage_desc':
+            $order = "COALESCE(a.daily_wage, w.daily_wage) DESC, $tieBreak";
+            break;
+        case 'experience_desc':
+            $order = "w.experience DESC, $tieBreak";
+            break;
+        case 'availability_soon':
+            $soonestSelect = ", (SELECT MIN(a2.available_date) FROM availability a2
+                 WHERE a2.worker_id = w.id AND a2.available_date >= ?
+                   AND a2.status IN ('available','partial')) AS soonest_date";
+            $preParams = [kb_today()];
+            $order = "soonest_date IS NULL, soonest_date ASC, $tieBreak";
+            break;
+        default: // relevance — documented legacy order + id tie-breaker for cross-page stability
+            $order = "CASE WHEN a.status = 'available' THEN 0 WHEN a.status = 'partial' THEN 1 ELSE 2 END,
+              $tieBreak,
               w.updated_at DESC";
+    }
+    $sortLabels = [
+        'relevance' => 'best match',
+        'wage_asc' => 'lowest wage first',
+        'wage_desc' => 'highest wage first',
+        'experience_desc' => 'most experienced first',
+        'availability_soon' => 'soonest availability first',
+    ];
 
     $stmt = $pdo->prepare(
         "SELECT w.*, u.name AS user_name, c.category_name, c.slug AS category_slug,
                 a.status AS avail_status, a.available_date AS avail_date, a.start_time, a.end_time,
-                a.daily_wage AS avail_wage, a.updated_at AS avail_updated_at
+                a.daily_wage AS avail_wage, a.updated_at AS avail_updated_at$soonestSelect
          FROM workers w
          JOIN users u ON u.id = w.user_id
          LEFT JOIN categories c ON c.id = w.category_id
@@ -281,8 +478,46 @@ function kb_search_workers(array $filters, int $page = 1, int $perPage = KB_ITEM
          ORDER BY $order
          LIMIT $perPage OFFSET $offset"
     );
-    $stmt->execute($allParams);
+    $stmt->execute(array_merge($preParams, $allParams));
     $rows = $stmt->fetchAll();
+
+    // ---- Phase 4.3: fixed-enum reason chips, computed only from predicates actually active. ----
+    $minWageN = ($minWage !== '' && is_numeric($minWage)) ? (float)$minWage : null;
+    $maxWageN = ($maxWage !== '' && is_numeric($maxWage)) ? (float)$maxWage : null;
+    $locIsPin = $loc !== '' && preg_match('/^[1-9][0-9]{5}$/', $loc);
+    foreach ($rows as &$row) {
+        $reasons = [];
+        if ($category !== '' && (string)($row['category_slug'] ?? '') === $category) {
+            $reasons[] = 'Exact category';
+        }
+        if ($onlyAvailable && in_array((string)($row['avail_status'] ?? ''), ['available', 'partial'], true)) {
+            $reasons[] = 'Available on your date';
+        }
+        $rowPin = (string)($row['pin_code'] ?? '');
+        if (($pin !== '' && $rowPin === $pin) || ($locIsPin && $rowPin === $loc)) {
+            $reasons[] = 'Near your PIN';
+        }
+        $effWage = $row['avail_wage'] ?? null;
+        if ($effWage === null || $effWage === '') $effWage = $row['daily_wage'] ?? null;
+        if (($minWageN !== null || $maxWageN !== null) && $effWage !== null && is_numeric($effWage)) {
+            $eff = (float)$effWage;
+            if (($minWageN === null || $eff >= $minWageN) && ($maxWageN === null || $eff <= $maxWageN)) {
+                $reasons[] = 'Matches wage range';
+            }
+        }
+        if ((string)($row['verification_status'] ?? '') === 'verified') {
+            $reasons[] = 'Verified';
+        }
+        $row['reasons'] = $reasons;
+        $row['distance_km'] = null;
+        $row['distance_label'] = null;
+        if ($geoStatus === 'applied' && $geoLat !== null && $row['latitude'] !== null && $row['longitude'] !== null) {
+            $d = kb_haversine_km($geoLat, $geoLng, (float)$row['latitude'], (float)$row['longitude']);
+            $row['distance_km'] = (int)round($d);
+            $row['distance_label'] = '≈ ' . $row['distance_km'] . ' km away';
+        }
+    }
+    unset($row);
 
     return [
         'workers' => $rows,
@@ -291,7 +526,20 @@ function kb_search_workers(array $filters, int $page = 1, int $perPage = KB_ITEM
         'per_page' => $perPage,
         'total_pages' => max(1, (int)ceil($total / $perPage)),
         'target_date' => $targetDate,
+        'sort' => $sort,
+        'sort_label' => $sortLabels[$sort] ?? 'best match',
+        'geo_status' => $geoStatus,
+        'geo_radius' => $geoRadius,
     ];
+}
+
+/** Great-circle distance in km (server-side only; results are never exported at coordinate precision). */
+function kb_haversine_km(float $lat1, float $lng1, float $lat2, float $lng2): float {
+    $r = 6371.0;
+    $dLat = deg2rad($lat2 - $lat1);
+    $dLng = deg2rad($lng2 - $lng1);
+    $a = sin($dLat / 2) ** 2 + cos(deg2rad($lat1)) * cos(deg2rad($lat2)) * sin($dLng / 2) ** 2;
+    return 2 * $r * asin(min(1.0, sqrt($a)));
 }
 
 function kb_record_search_history(?int $userId, array $filters): void {
@@ -306,6 +554,8 @@ function kb_record_search_history(?int $userId, array $filters): void {
     if (!empty($filters['date'])) $parts[] = 'Date: ' . $filters['date'];
     if (empty($parts)) return;
     $summary = mb_substr(implode(' · ', $parts), 0, 250);
+    // Phase 4.4 hygiene: search_history stores terms + broad locality ONLY — never GPS-ish keys.
+    $filters = array_diff_key($filters, array_flip(['lat', 'lng', 'radius_km']));
     $qs = mb_substr(http_build_query(array_filter($filters, fn($v) => $v !== '' && $v !== null)), 0, 490);
     try {
         $stmt = kb_pdo()->prepare('INSERT INTO search_history (user_id, query_summary, query_string) VALUES (?, ?, ?)');

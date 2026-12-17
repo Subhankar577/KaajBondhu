@@ -1,6 +1,6 @@
 # Phase 8 — English/Bengali/Hindi, accessibility and performance
 
-- **Status:** 📋 Planned; not started. Detailed brief (updated 2026-12-16).
+- **Status:** ✅ Delivered 2026-12-16 (commit `7177d7f`, PR #3) — delivery record below.
 - **Predecessors:** UI 01.6–01.10 (layout/AA baseline shipped), Phase 7 (AI reply language fields).
 - **Successor:** Phase 9 (pilot runs on localised, accessible, fast builds).
 - **Owner brief reference:** product phase; requires separate approval before code. **No external translation widget / no machine-translation of legal content without human review.**
@@ -74,4 +74,67 @@ RTL locales, full legal-body translation without owner-approved text, regional d
 
 ## Evidence & completion
 
-Pending execution — append delivery record here when the phase runs.
+**Status: DELIVERED 2026-12-16 (committed in PR #3) — §8.2 human sign-off PENDING (blocking any launch claim).**
+
+### What shipped
+
+- **Mechanism:** `lang/{en,bn,hi}.php` static arrays (**646 keys each**, full parity) loaded by `includes/i18n.php`; `__($key, $vars)` with `{token}` replacement, EN fallback + `[i18n] missing` log on absence; `kb_locale()` handles `?set_lang=en|bn|hi` (session + `kb_locale` cookie, 302 strip-param); `<html lang>` dynamic; header switcher **EN | বাংলা | हिन्दी** (`.lang-switch` CSS, keyboard-focusable links, `aria-current`); JS strings via single `#kb-i18n` JSON blob from `KB_I18N_JS_KEYS` (84 keys) — no second source of truth; `kb_format_date`/`kb_format_datetime` render locale short month names (`months.short`), Western digits + `₹` kept (clarity decision).
+- **Converted (scoped journeys):** homepage, find-worker + filters/results (server + `worker-search.js`), worker profile (`worker-details.php`,131 keys), AI assistant page + `ai-assistant.js` (incl. 7 prompts + safety disclaimer), login, register, become-worker, `user/dashboard`, `user/requests`, `worker/dashboard`, contact, terms + privacy **headings/TOC only** (legal body stays English — documented scope decision), navbar/footer, `availability.js` end-time alert, category display overlay (`cat.*`/`catdesc.*`, EN keeps DB text exactly), flash `i18n:` translation pass.
+- **Out of scope kept EN (documented):** `about.php`, 404 page, legal body paragraphs, admin area.
+
+### §8.2 human language review (GATE — not yet cleared)
+
+- `lang/bn.php`, `lang/hi.php` are **machine drafts only**, generated against `docs/i18n-glossary.md` (glossary FIXED first, per §8.2).
+- **Human reviewer sign-off: PENDING** — recorded here when a human reviewer signs off. AI cannot self-approve. Until then, no "human-reviewed" or launch claim may be made for bn/hi.
+- **Defect list for the human reviewer (independent PR #3 review, 2026-12-16)** — objective items fixed in the review-response pass: Hindi word removed from bn `ai.describe_label`, `cat.electrician`/`cat.painter` bn glossary spacing, `card.per_day` `/day`→`/ day` + cross-script `দিন`→pure bn `দিন`, invented `home.fact*` statistics reverted to qualitative bullets in all three locales. **Still open for the reviewer:**
+  - ~68 bn lines contain Devanagari consonants and ~231 contain Devanagari marks (e.g. Devanagari `ि` U+093F inside `cat.carpenter`) — systematic cross-script sweep needed.
+  - ~14 hi lines contain Bengali characters (e.g. `lang/hi.php:134` conjunct inside `उपलब्ध`).
+  - Remaining bn keys using Bengali digits (glossary rule 3: ₹ + Western digits) — radius chips (`lang/bn.php:343-345`), auth messages, and other `home.*`/`dash.*` values; `home.fact*` digit violations removed with the stats revert above.
+- **AI reply bn/hi spot-check sample log (2026-12-16, fixture server :8081):**
+  | # | Input | Provider | Reply observed | Verdict |
+  |---|---|---|---|---|
+  | 1 | `আমার বাথরুমের ট্যাপ লিক করছে` (bn) | Gemini stub fixture | canned EN fixture reply, HTTP success | pipeline OK; **language passthrough unverified live** |
+  | 2 | `मेरे बाथरूम का नल लीक कर रहा है` (hi) | Gemini stub fixture | canned EN fixture reply, HTTP success | pipeline OK; **language passthrough unverified live** |
+  - Live bn/hi reply spot-check requires owner `GEMINI_API_KEY` (host `generativelanguage.googleapis.com` blocked in sandbox) — pending, same gate as phase-7 live smoke.
+
+### Accessibility (§8.3)
+
+- **axe:** `shoot.mjs` with `KB_LOCALE` cookie — **68 routes × {en,bn,hi} × {390,1440} = 204 shots → 0 axe violations, 0 overflow, 0 console errors, 0 unexpected statuses** (2×404 routes expected). Reports: `/tmp/kb-qa/shots/phase8-{en,bn,hi}/report.json`.
+- Skip link (`a11y.skip_to_content`) present on every page; dynamic `lang` attribute; switcher exposes `aria-current` + `hreflang`; `#kb-i18n` blob is the single JS string source.
+
+**Keyboard / screen-reader checklist (documented, per acceptance #2):**
+
+| Journey / element | Keyboard | SR note |
+|---|---|---|
+| Header skip link | First Tab lands on "Skip to main content"; Enter jumps past nav | announced as link, visible on focus |
+| Locale switcher | Tab to group → Enter on EN/বাংলা/हिन्दी links; current locale `aria-current="true"` | `role="group"` labelled `Language`; `hreflang`/`lang` per item |
+| Mobile menu | Toggle reachable by Tab; Enter/Space opens; links focusable inside; Esc closes | `aria-expanded`/`aria-controls` retained from phase 01.9 |
+| Find-worker filters | All selects/inputs Tab-orderable; chips are buttons/links; sort select keyboard-operable (auto-submit + `#sortNote` update) | filter panel `aria-label` with active count; result count announced via `search.found_*` text |
+| Result cards | Every card: photo alt (`card.photo_alt`), "View profile"/"Contact" real links (Tab reaches both) | availability pill text `card.avail_*` is text, not colour-only; badges have text labels |
+| AI assistant | Input focusable; Send button Enter/submit; photo button + remove button keyboard-operable; `thinking` state announced via `aria-label` on typing indicator | greeting/bubble text readable in DOM order; safety box is text+strong, not icon-only |
+| Worker profile tabs | Anchor links focusable; report form labels associated (`label for`); select keyboard-operable | tabs `aria-label`; status badges carry text (verified/demo/pending) |
+| Dashboards | Sidebar links, filter chips, table (horizontal scroll region labelled `dash.scroll_table`), progress element | `aria-label` on progress; status chips are text |
+| Focus visibility | `:focus-visible` rings on links/buttons/inputs incl. `.lang-switch` | theme focus token (`--focus-ring`) |
+
+### Performance (§8.4) — measured 2026-12-16
+
+| Budget | Target | Measured | Verdict |
+|---|---|---|---|
+| First-view transfer (index, throttled) | < 300 KB gzip-equivalent | **277,934 B (~271 KB)** | ✅ |
+| LCP (Playwright Slow-4G, 1440px) | < 2.5 s | **1,564 ms** | ✅ |
+| JS total gzip | < 40 KB | **12.5 KB** (all shipped JS, gzip -9) | ✅ |
+| Layout-shift (index CLS) | 0 image shifts | **CLS 0.0000** | ✅ |
+| Third-party requests | 0 | **0** (7/7 requests same-origin) | ✅ |
+| Loading states | every mutation + AI thinking | `search.updating`/`search.searching`, `ai.thinking`, button disabled states retained | ✅ |
+
+No DB schema change; no npm/composer dependencies; no trackers/CDNs/frameworks added.
+
+### Regression (all green, 2026-12-16)
+
+`roles.mjs` **101/101** · `functional.mjs` **63/63** · `discovery.mjs` **56/56** · `supply.mjs` **39/39** · `trust.mjs` **53/53** · `aifixtures.mjs` **43/43** · `ctacheck.mjs` **3/3** · `shoot.mjs` ×3 locales (above) · **`i18ncheck.mjs` PASS — 646 keys × 3 locales, parity + manifest + call-site + `{token}` checks, 0 warnings** · `php -l` ×50 files clean · `node --check` ×3 JS clean.
+
+### Known follow-ups
+
+1. **§8.2 human sign-off** for bn/hi (blocks launch claim) + live Gemini bn/hi reply spot-check when `GEMINI_API_KEY` is available.
+2. `about.php`, 404, and the `worker/availability.php` screen (calendar day labels, scheduled-entries table/status words, headings — review nit 8) remain EN (deliberate scope cuts — add keys if owner extends scope).
+3. Admin area, history/contact sub-screens beyond main dashboards remain EN until a later phase.

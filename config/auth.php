@@ -17,6 +17,22 @@ function kb_start_session(): void {
     ]);
     session_name('KAAJBONDHU_SESSID');
     session_start();
+
+    // Phase 6: idle timeout — admins get a shorter window than members.
+    if (!empty($_SESSION['user_id'])) {
+        $idleLimit = ((string)($_SESSION['role'] ?? '')) === 'admin' ? (int)KB_ADMIN_IDLE_TIMEOUT : (int)KB_SESSION_IDLE_TIMEOUT;
+        $last = (int)($_SESSION['last_activity'] ?? $_SESSION['login_time'] ?? time());
+        if (time() - $last > $idleLimit) {
+            $_SESSION = [];
+            $p = session_get_cookie_params();
+            setcookie(session_name(), '', time() - 42000, $p['path'], $p['domain'], $p['secure'], $p['httponly']);
+            session_destroy();
+            return; // session gone; require_login/require_role will redirect honestly
+        }
+    }
+    if (!empty($_SESSION['user_id'])) {
+        $_SESSION['last_activity'] = time();
+    }
 }
 
 function kb_regenerate_session(): void {
@@ -49,9 +65,48 @@ function kb_user_role(): ?string {
     return $u['role'] ?? null;
 }
 
+/**
+ * Validate a post-login redirect target (Phase 2): same-origin path only —
+ * must start with '/', no scheme/protocol-relative '//', no '..' or '\',
+ * and match "/something.php" with an optional simple query string.
+ */
+function kb_safe_next(?string $next): ?string {
+    if ($next === null) return null;
+    $next = trim($next);
+    if ($next === '' || strlen($next) > 300) return null;
+    if ($next[0] !== '/') return null;
+    if (strpos($next, '//') !== false || strpos($next, '\\') !== false) return null;
+    if (strpos($next, '..') !== false) return null;
+    if (preg_match('#^/[A-Za-z0-9_\-/]+\.php(\?[A-Za-z0-9_\-=.%]*)?$#', $next) !== 1) return null;
+    return $next;
+}
+
+/** Current relative path (+ query) on this host, for redirect-after-login. */
+function kb_current_path(): string {
+    $uri = (string)($_SERVER['REQUEST_URI'] ?? '/');
+    $path = (string)(parse_url($uri, PHP_URL_PATH) ?: '/');
+    $query = (string)parse_url($uri, PHP_URL_QUERY);
+    $out = '/' . ltrim($path, '/');
+    return $query !== '' ? $out . '?' . $query : $out;
+}
+
+/** Role-area prefix guard: an admin next must not bounce a resident into /admin/ (defense in depth). */
+function kb_next_allowed_for_role(?string $next, ?string $role): bool {
+    if ($next === null) return false;
+    if (strpos($next, '/admin/') === 0) return $role === 'admin';
+    if (strpos($next, '/user/') === 0) return $role === 'user';
+    if (strpos($next, '/worker/') === 0) return $role === 'worker';
+    return true; // public pages (index, find-worker, ...)
+}
+
 function kb_require_login(string $redirect = 'login.php'): void {
     if (!kb_is_logged_in()) {
-        header('Location: ' . kb_url($redirect));
+        $target = $redirect;
+        if ($target === 'login.php') {
+            $next = kb_safe_next(kb_current_path());
+            $target = $next !== null ? 'login.php?next=' . rawurlencode($next) : $redirect;
+        }
+        header('Location: ' . kb_url($target));
         exit;
     }
 }
@@ -59,7 +114,12 @@ function kb_require_login(string $redirect = 'login.php'): void {
 function kb_require_role(array $roles, string $redirect = 'login.php'): void {
     $u = kb_current_user();
     if (!$u) {
-        header('Location: ' . kb_url($redirect));
+        $target = $redirect;
+        if ($target === 'login.php') {
+            $next = kb_safe_next(kb_current_path());
+            $target = $next !== null ? 'login.php?next=' . rawurlencode($next) : $redirect;
+        }
+        header('Location: ' . kb_url($target));
         exit;
     }
     if (!in_array($u['role'], $roles, true)) {

@@ -32,6 +32,7 @@
 ## Licence and dependency record
 
 - **2026-12-16 — Existing project licence:** Not verified / no root `LICENSE` file found in the current tree. This is an unresolved repository/legal gate; do not assume MIT or GPL.
+- **2026-12-16 — Root licence selected by owner: MIT** (owner direction: "Add mit license"). Standard MIT text added at root `LICENSE`, Copyright (c) 2026 Subhankar577. This resolves the licence gate above for the purpose of claiming a license; dependency/asset inventory below is unchanged.
 - **2026-12-16 — AppFlow provenance:** Planning structure referenced from `pabi277/AppFlow` pinned commit `f3c2d1c3addbf07fc0632b7384a63f078a59e602` (webplaybook v1.7, 2026-12-08). This is reference provenance only; no AppFlow code or templates have been vendored.
 - No new runtime dependency approved or shipped in KaajBondhu.
 - **2026-12-16 — QA-only tooling outside repository (`/tmp/kb-qa`, never committed or shipped):** `@sparticuz/chromium` `158.0.1` (`Chromium 158.0.8127.0`), `playwright-core` `1.66.0`, and `axe-core` `4.14.1` installed strictly in `/tmp/kb-qa` for static-fixture visual, responsive, keyboard, reduced-motion, JS-interaction, and WCAG 2.1 AA audits.
@@ -46,7 +47,7 @@
 - Confirm the meaning and evidence behind “verified” before the platform makes stronger trust claims.
 - Project/site domain: not provided; no purchase or DNS action authorized.
 - Git author identity: not designated for any new repository. This is the existing repository/branch, not a new repo.
-- Existing root `LICENSE`: not found; owner/legal decision required before licensing is claimed.
+- ~~Existing root `LICENSE`: not found~~ **RESOLVED 2026-12-16: owner selected MIT; root `LICENSE` added.**
 - Detailed UI design direction remains open: owner screenshot/device/browser evidence, brand/color/type preferences, route priorities, and visual approval are required before Phase 1.5 implementation. No code changes are authorized by adding the phase.
 
 ## Shipped dependency/asset licence inventory
@@ -81,3 +82,10 @@
 - Test evidence accepted as approved: 58-check harness (0 overflow/axe/console), 25/25 functional flows, 360–1440 breakpoint sweep, CTA/label metrics, lint/JS checks, delivery records in `docs/phases/01.6–01.10`.
 - Merge of `arena/df7d75c0-kaajbondhu` → `main` is owner-authorized (this entry is the repo-rule exception to "no commit/push unless asked").
 - Not covered by this approval (still open, per `docs/REMAINING_WORK.md`): live MySQL staging run, production deploy, Gemini API key/live smoke, licensing, dark-mode/sort decisions.
+
+## 2026-12-16 — Phase 7 implemented: Gemini values pinned + fixture sign-off
+
+- **Pinned at implementation** (per #20): model `gemini-2.5-flash`, endpoint `https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent`, quotas **20/hour + 100/day per session**, timeout 30 s, input ≤2000 / reply ≤1200 chars, `vision_enabled=false`, safety categories incl. `HARM_CATEGORY_JAILBREAK` at `BLOCK_ONLY_HIGH`. Key via `GEMINI_API_KEY` env (with `KB_AI_API_KEY` slot) — never committed.
+- **Fixture sign-off:** `tools/preview/aifixtures.mjs` **43/43** offline (real adapter → local stub) covering every failure class, prompt injection, hallucinated slug, privacy assertions; full regression green. Record: `docs/phases/07-ai-assistant.md`.
+- **Live smoke still owner-blocked:** the sandbox cannot reach `generativelanguage.googleapis.com` and holds no real key — no live-answer claim is made. Owner runs the scripted 10-message smoke on staging after setting `GEMINI_API_KEY`.
+- **Legacy OpenAI fields retained (unused)** until fixture + live parity sign-off, as the brief requires; removal is a follow-up, not a silent drop.

@@ -18,6 +18,12 @@
   var csrfToken = csrfMeta ? csrfMeta.getAttribute('content') : '';
   var conversationIdInput = document.getElementById('aiConversationId');
 
+  // Phase-8 i18n: single source of truth = the #kb-i18n JSON blob emitted by header.php
+  var i18nEl = document.getElementById('kb-i18n');
+  var I18N = {};
+  try { I18N = i18nEl ? JSON.parse(i18nEl.textContent) : {}; } catch (e) { I18N = {}; }
+  function t(k, fb) { return I18N[k] || fb || k; }
+
   function nowTime() {
     var d = new Date();
     return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -40,12 +46,12 @@
       if (!f) { resetPreview(); return; }
       var allowed = ['image/jpeg', 'image/png', 'image/webp'];
       if (allowed.indexOf(f.type) === -1) {
-        alert('Invalid image format. Please choose a JPG, PNG or WebP image.');
+        alert(t('ai.invalid_image', 'Invalid image format. Please choose a JPG, PNG or WebP image.'));
         resetPreview();
         return;
       }
       if (f.size > 2 * 1024 * 1024) {
-        alert('Image is too large. Maximum allowed file size is 2 MB.');
+        alert(t('ai.too_large', 'Image is too large. Maximum allowed file size is 2 MB.'));
         resetPreview();
         return;
       }
@@ -81,12 +87,12 @@
     var box = document.createElement('div');
     box.className = 'msg msg-ai';
     var p = document.createElement('div');
-    p.textContent = "Namaskar! Describe your household or local repair problem and I'll help you understand possible solutions and find the right professional.";
-    var t = document.createElement('span');
-    t.className = 'msg-time';
-    t.textContent = nowTime();
+    p.textContent = t('ai.greeting', "Namaskar! Describe your household or local repair problem and I'll help you understand possible solutions and find the right professional.");
+    var ts = document.createElement('span');
+    ts.className = 'msg-time';
+    ts.textContent = nowTime();
     box.appendChild(p);
-    box.appendChild(t);
+    box.appendChild(ts);
     chatMessages.appendChild(box);
     scrollBottom();
   }
@@ -97,7 +103,7 @@
     if (imgDataUrl) {
       var img = document.createElement('img');
       img.src = imgDataUrl;
-      img.alt = 'Uploaded problem image';
+      img.alt = t('ai.uploaded_image', 'Uploaded problem image');
       box.appendChild(img);
     }
     if (text) {
@@ -105,10 +111,10 @@
       txt.textContent = text;
       box.appendChild(txt);
     }
-    var t = document.createElement('span');
-    t.className = 'msg-time';
-    t.textContent = nowTime();
-    box.appendChild(t);
+    var ts = document.createElement('span');
+    ts.className = 'msg-time';
+    ts.textContent = nowTime();
+    box.appendChild(ts);
     chatMessages.appendChild(box);
     scrollBottom();
   }
@@ -116,7 +122,7 @@
   function appendTyping() {
     var wrap = document.createElement('div');
     wrap.className = 'typing';
-    wrap.setAttribute('aria-label', 'Assistant is processing');
+    wrap.setAttribute('aria-label', t('ai.thinking', 'Assistant is processing'));
     wrap.innerHTML = '<i></i><i></i><i></i>';
     chatMessages.appendChild(wrap);
     scrollBottom();
@@ -130,7 +136,7 @@
     if (payload.configured === false) {
       var notice = document.createElement('div');
       notice.className = 'alert alert-info ai-notice';
-      notice.textContent = payload.config_notice || 'AI API is not configured on this server. No live AI response was generated.';
+      notice.textContent = payload.config_notice || t('ai.not_configured', 'AI API is not configured on this server. No live AI response was generated.');
       box.appendChild(notice);
     }
 
@@ -144,7 +150,7 @@
       var warn = document.createElement('div');
       warn.className = 'safety-box';
       var strong = document.createElement('strong');
-      strong.textContent = 'Safety Precaution: ';
+      strong.textContent = t('ai.safety_label', 'Safety Precaution: ');
       warn.appendChild(strong);
       warn.appendChild(document.createTextNode(payload.safety_warning));
       box.appendChild(warn);
@@ -155,20 +161,20 @@
       cta.className = 'ai-cta';
       var heading = document.createElement('div');
       heading.className = 'ai-cta-title';
-      heading.textContent = payload.professional_help ? 'Need Professional Help?' : 'Browse Local Workers:';
+      heading.textContent = payload.professional_help ? t('ai.need_pro_help', 'Need Professional Help?') : t('ai.browse_workers', 'Browse Local Workers:');
       var btn = document.createElement('a');
       btn.className = 'btn btn-primary btn-sm';
       btn.href = payload.find_worker_url;
-      btn.textContent = payload.cta_label || 'Find Available Workers';
+      btn.textContent = payload.cta_label || t('ai.find_workers', 'Find Available Workers');
       cta.appendChild(heading);
       cta.appendChild(btn);
       box.appendChild(cta);
     }
 
-    var t = document.createElement('span');
-    t.className = 'msg-time';
-    t.textContent = nowTime();
-    box.appendChild(t);
+    var ts = document.createElement('span');
+    ts.className = 'msg-time';
+    ts.textContent = nowTime();
+    box.appendChild(ts);
     chatMessages.appendChild(box);
     scrollBottom();
   }
@@ -183,7 +189,7 @@
     }
 
     var previewSrc = (file && imagePreviewEl && imagePreviewEl.src) ? imagePreviewEl.src : null;
-    appendUserBubble(text || '(Uploaded problem photograph)', previewSrc);
+    appendUserBubble(text || t('ai.uploaded_photo', '(Uploaded problem photograph)'), previewSrc);
 
     var fd = new FormData();
     fd.append('message', text);
@@ -213,10 +219,10 @@
         }
         if (!body.success && !data.configured && data.configured !== false) {
           appendAiBubble({
-            answer: body.message || 'Unable to process your request right now. Please try again or search workers directly.',
+            answer: body.message || t('ai.unable_process', 'Unable to process your request right now. Please try again or search workers directly.'),
             find_worker_url: 'find-worker.php',
             professional_help: true,
-            cta_label: 'Search Local Workers'
+            cta_label: t('ai.search_workers', 'Search Local Workers')
           });
           return;
         }
@@ -234,10 +240,10 @@
         typingEl.remove();
         if (sendBtn) sendBtn.disabled = false;
         appendAiBubble({
-          answer: 'Network error while contacting the server. Please check your connection or use Find Workers directly.',
+          answer: t('ai.network_error', 'Network error while contacting the server. Please check your connection or use Find Workers directly.'),
           find_worker_url: 'find-worker.php',
           professional_help: true,
-          cta_label: 'Go to Find Workers'
+          cta_label: t('ai.go_find_workers', 'Go to Find Workers')
         });
       });
   });

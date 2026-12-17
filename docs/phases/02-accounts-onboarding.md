@@ -1,6 +1,18 @@
 # Phase 2 — Accounts, roles and onboarding
 
-- **Status:** 📋 Planned; not started. Detailed brief (updated 2026-12-16).
+> **Status: ✅ Delivered 2026-12-16** (branch `arena/c2b1af1b-kaajbondhu`). This brief's scope was executed and verified:
+>
+> **2.1 Auth audit (verified, no code gaps found):** single enumeration-safe login failure message; suspended-account 403; login throttle = real 10s server-side wait + 429; `kb_login_user()` → `kb_regenerate_session()` → `session_regenerate_id(true)` (fresh session id at privilege change); every POST endpoint (login, register, worker-register, profile, reviews, contact) carries a `csrf_token` verified server-side; wrong-role access → inline "Unauthorized Access" 403 (not hidden links); **admin creation: none via registration — grep evidence: `config/auth.php`/`register.php`/`api/login.php` contain no admin-creation path; admins exist only via DB seeding (`database/create-admin.php` / SQL)**; forgot-password = design-only (documented, not built — no email/SMS backend, phase 6+); `SESSION_TIMEOUT=1800`, `KAAJBONDHU_SESSID` + `KAAJBONDHU_CSRF` kept.
+>
+> **Built this phase:**
+> - **Safe redirect-back (`?next=`):** `config/auth.php` adds `kb_safe_next()` (same-origin, path-only, no `//`/`://`/`\`), `kb_current_path()`, `kb_next_allowed_for_role()` (area-prefix guard: a `next` outside the role's area → falls back to that role's own dashboard — logged-in users can never be bounced into another area). `kb_require_login()`/`kb_require_role()` append `?next=`; `login.php` (GET hint + hidden field, POST role-checked redirect) and `api/login.php` (JSON `redirect`) honor it.
+> - **Onboarding first-run states** (`user/dashboard.php`): "Getting Started" 3-step card (only for brand-new accounts — skipped when saved/contacts/activity exist), "Complete Your Profile" card from **real profile fields only** (name, mobile, email = 3 fields), saved-searches and contacts empty states now carry real CTAs (Find workers / Be visible).
+> - **Worker journey honesty** (`worker/dashboard.php`): pending state always rendered with its real next step (wait for admin review + contact), rejected state states plainly that the site stores **no rejection reason** and points to Contact — no invented reasons, no fake status.
+> - **Permission matrix, automated:** `tools/preview/roles.mjs` — server-side sweep over every admin/user/worker route for guest + all three roles (**81/81 PASS**) plus behavior checks: `next` carry-through ✓, role-guard fallback ✓, open-redirect rejection ✓.
+>
+> **Regression:** shoot harness 58 entries (bad-status/overflow/axe/unexpected-login all CLEAN; one transient nav-retry log, recovered 200), `functional.mjs` **25/25, 0 console errors**, fresh-user renders curl-verified (Getting Started, "Profile details: 2 of 3", empty-state CTA, pending banner, `login.php?next=%2Fuser%2Fhistory.php`). `php -l` clean on all touched files. No schema changes; auth/session/CSRF/throttle primitives untouched.
+
+- **Status:** ✅ Delivered 2026-12-16 (commit `67a171b`, PR #3) — brief executed; delivery record above.
 - **Predecessor:** Phase 0/1 audit (auth surface reviewed); UI phases 01.6–01.10 (shell/design system) complete.
 - **Successors:** Phase 3 (worker supply), Phase 6 (trust/admin), Phase 8 (localisation of auth copy).
 - **Owner brief reference:** "Complete Website UI/UX Redesign, Enhancement & Functional Improvement" — account/roles/onboarding is product scope requiring separate approval before any code.
@@ -77,4 +89,4 @@ OAuth/social login, SMS/WhatsApp OTP (unless owner funds + approves), multi-tena
 
 ## Evidence & completion
 
-Pending execution — append delivery record here when the phase runs (same format as `01.*` docs).
+Delivered 2026-12-16 — delivery record appended above (commit `67a171b`, PR #3).

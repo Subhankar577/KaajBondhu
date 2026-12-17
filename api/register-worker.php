@@ -32,9 +32,8 @@ $experience = isset($input['experience']) && is_numeric($input['experience']) ? 
 $dailyWage = isset($input['daily_wage']) && is_numeric($input['daily_wage']) ? (float)$input['daily_wage'] : 0.0;
 $skills = kb_clean((string)($input['skills'] ?? ''), 1000);
 $description = kb_clean((string)($input['description'] ?? ''), 2000);
-$visibility = in_array(($input['contact_visibility'] ?? 'request_only'), ['public', 'request_only', 'hidden'], true)
-    ? $input['contact_visibility']
-    : 'request_only';
+$visRaw = (string)($input['contact_visibility'] ?? 'request_only');
+$visibility = in_array($visRaw, ['public', 'request_only', 'hidden'], true) ? $visRaw : 'request_only';
 
 $errors = [];
 if (mb_strlen($name) < 2) $errors[] = 'Full name is required.';
@@ -97,6 +96,8 @@ try {
         $visibility,
     ]);
     $workerId = (int)$pdo->lastInsertId();
+    // Phase 3: mirror the primary category into worker_services (idempotent, search keeps using workers.category_id).
+    kb_sync_worker_primary_service($workerId, $categoryId, $otherCategory !== '' ? $otherCategory : null);
     $pdo->commit();
 
     kb_login_user(['id' => $userId, 'role' => 'worker']);

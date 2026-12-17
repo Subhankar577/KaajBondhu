@@ -94,17 +94,22 @@ export KB_BASE=http://127.0.0.1:8080
 
 | Script | What it does | Usage |
 |---|---|---|
-| `shoot.mjs` | **Full regression harness**: 29 routes × mobile 390 + desktop 1440 → per check: HTTP status, horizontal overflow, console errors, page title/h1, **full axe-core WCAG 2.1 AA**, role logins (hardened 3-attempt), full-page PNGs | `node shoot.mjs /tmp/kb-qa/shots/<out>` → `report.json` |
-| `functional.mjs` | **25 end-to-end flows**: 3-role login, wrong password, wrong-role denials (user⇄worker⇄admin), search + filters + mobile bottom sheet, AI honest-reply check, user + worker registration, availability write, profile save, save/unsave, `request_only` contact privacy (no tel/wa.me), demo labels, admin approve → verified, report status transition | `node functional.mjs` → `PASS/FAIL` list, exit 0 = all green |
+| `shoot.mjs` | **Full regression harness**: 34 routes (incl. phase-5 request pages) × mobile 390 + desktop 1440 → 68 report entries → per check: HTTP status, horizontal overflow, console errors, page title/h1, **full axe-core WCAG 2.1 AA**, role logins (hardened 3-attempt), full-page PNGs | `node shoot.mjs /tmp/kb-qa/shots/<out>` → `report.json` |
+| `functional.mjs` | **63 end-to-end flows**: 25 core (3-role login, wrong password, wrong-role denials, search + filters + mobile bottom sheet, AI honest-reply, user + worker registration, availability write, profile save, save/unsave, `request_only` privacy, demo labels, admin approve → verified, report transition) **+ 38 phase-5 lifecycle** (create/dedupe/validation/CSRF/guest/role denials, accept with availability-override + logged override event, one-reply 409, start → completion confirm → resident confirm, decline enum + privacy, ownership 404, lazy expiry + system event, draft flow, timeline UI, phone-hides, admin read-only) | `node functional.mjs` → `PASS/FAIL` list, exit 0 = all green |
 | `widths.mjs` | Overflow sweep: 8 public pages × **360/430/768/1024** | `node widths.mjs` → `ALL WIDTHS CLEAN` |
 | `ctacheck.mjs` | Homepage detail metrics at 360/390/430: hero CTA same-row, bottom-tab label overflow, category label word-break, page overflow | `node ctacheck.mjs` |
 | `one.mjs` | Single-page screenshot + status/overflow/console JSON | `node one.mjs /index.php out.png 390 844` |
 | `axe-final.mjs` | Focused axe re-check of the admin shell (logs in as admin first) | `node axe-final.mjs` |
+| `roles.mjs` | **Phase-02 permission matrix**: every admin/user/worker route × guest/user/worker/admin (server-side, real HTTP) + redirect-back behaviors (`next` carry-through, role-guard fallback, open-redirect rejection) → 101 checks (incl. phase-5 request pages) | `node roles.mjs` → `101/101 PASS, FAILS: 0` |
+| `supply.mjs` | **Phase-3 supply suite**: migration up/up/down idempotency + demo safety (SQLite seam), services/areas API CRUD round-trips, permission/CSRF denials (401/403/419/422), primary sync, public chips + "Serves" labels, privacy greps (no lat/long), stale-schedule banner, empty-availability state → 39 checks | `node supply.mjs` → `39/39 PASS, FAILS: 0` |
+| `discovery.mjs` | **Phase-4 search suite**: migration 002 up/up/down, sort allowlist + monotonicity + full-pagination sweep, fixed-enum reason predicates, geo 4 browser cases (allow/deny/timeout/unsupported) with URL/body/DB/history privacy greps, p95 timing + EXPLAIN + **migration 003 up/up/down + schema parity** → 56 checks (needs `LD_LIBRARY_PATH`) | `node discovery.mjs` → `56/56 PASS, FAILS: 0` |
+| `trust.mjs` | **Phase-6 trust suite**: migration 004 up/down/parity (SQLite seam), report lifecycle (enum/receipt/legacy/guest/CSRF/daily-limit 429), reporter-privacy greps, verification who/when/note + recheck queue, moderation warn/reject/hide/dismiss with audit snapshots + demo guard, permission sweep (admin mutations by non-admins → 403/login, zero audit rows), settings re-auth, demo default-hide toggle → 53 checks (needs `LD_LIBRARY_PATH`) | `node trust.mjs` → `53/53 PASS, FAILS: 0` |
+| `aifixtures.mjs` | **Phase-7 Gemini fixture suite** (fully offline): starts its own :9099 stub mimicking `generateContent`; needs main preview :8080 (no key) **plus** fixture preview :8081 (`GEMINI_API_KEY=fixture-key-123 KB_AI_PROVIDER=gemini KB_AI_ENDPOINT='http://127.0.0.1:9099/v1beta/models/{model}:generateContent' KB_AI_TIMEOUT=3 KB_AI_RATE_DAY=3`, `session.save_path=/tmp/kb-qa/sess-ai`, log → `/tmp/kb-qa/server-ai.log`) → 43 checks: success/bad-JSON/blocked/hallucinated-slug/schema-violation/oversized/429/500/timeout/no-key/day-cap/injection/privacy | `node aifixtures.mjs` → `43/43 PASS, FAILS: 0` |
 | `convert.py` | MySQL → SQLite SQL converter (see §2) | `python3 convert.py in.sql out.sql` |
 
 **Green-bar definition (used for phase sign-off):**
 - `shoot.mjs`: 0 bad statuses (404 page only where intended), 0 unexpected login redirects, **0 overflow, 0 axe violations**, 0 console errors (except the expected 404 asset on the notfound route),
-- `functional.mjs`: `TOTAL: 25, FAILS: 0`,
+- `functional.mjs`: `TOTAL: 63, FAILS: 0`,
 - `widths.mjs`: `ALL WIDTHS CLEAN`,
 - `ctacheck.mjs`: `sameRow:true`, `brokenLabels:[]`, `tabOverflow:[]`, `overflow:0` at every width.
 
@@ -119,5 +124,5 @@ export KB_BASE=http://127.0.0.1:8080
 ## 7. Not covered by this runbook
 
 - **Real MySQL/production hosting** — untested here (accepted sandbox limitation; MySQL path unchanged and lint-clean).
-- **Live OpenAI answers** — needs `config/ai-config.php` / `KB_AI_API_KEY`; without it the app honestly shows its config notice and uses the deterministic safety fallback (tested).
+- **Live Gemini answers** — needs `GEMINI_API_KEY` (or `KB_AI_API_KEY`) in `config/ai-config.php`; without it the app honestly shows its config notice and uses the deterministic safety fallback (tested). Offline verification runs via `aifixtures.mjs` against a local :9099 stub (see kit table) — the sandbox cannot reach `generativelanguage.googleapis.com`, so the owner's live smoke runs on staging.
 - Playwright's own browser download (blocked) — always use `@sparticuz/chromium.executablePath()`.

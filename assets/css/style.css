@@ -1905,3 +1905,35 @@ h2{font-weight:750;line-height:1.2}
 /* Crisp dark footer */
 .site-footer{background:#111815;border-top:0}
 .footer-pill{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16);color:#E5E9E6}
+
+/* ---------- Phase 4: explainable ranking chips, geo controls, zero-state hints ---------- */
+.reason-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
+.reason-chip{font-size:.72rem;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--green-light);color:var(--green-dark);border:1px solid transparent}
+.reason-chip.reason-dist{background:#EEF2FF;color:#3F4EA8;border-color:#D8DEFB}
+.geo-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.geo-controls select{padding:6px 8px;font-size:.85rem}
+.results-note{margin:-4px 0 12px}
+.zero-hints ul{margin:6px 0 0;padding-left:1.15rem;display:grid;gap:4px;text-align:left}
+.zero-hints a{font-size:.88rem}
+
+/* ---------- Phase 5: request lists, status timeline, filter chips ---------- */
+.filter-chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}
+.req-list{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.req-row{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap;min-width:0;padding:12px 14px;border:1px solid var(--border);border-radius:12px;text-decoration:none;color:inherit;background:var(--surface,#fff);transition:border-color .15s var(--ease)}
+.req-row:hover{border-color:var(--green)}
+.req-row-main{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0;max-width:100%;overflow-wrap:anywhere}
+.req-row-date{white-space:nowrap}
+.jr-timeline{list-style:none;margin:0;padding:0 0 0 18px;border-left:2px solid var(--border);display:grid;gap:14px}
+.jr-event{position:relative;padding-left:14px}
+.jr-event-dot{position:absolute;left:-25px;top:5px;width:9px;height:9px;border-radius:50%;background:var(--green);border:2px solid var(--surface,#fff)}
+.jr-event-body{display:grid;gap:2px}
+.jr-event-note{margin:2px 0 0}
+
+
+/* Phase 8 — locale switcher (EN | বাংলা | हिन्दी) */
+.lang-switch{display:inline-flex;align-items:center;gap:2px;margin-inline:0;padding:2px;border:1px solid var(--border,#d9dee5);border-radius:999px;background:var(--surface,#f6f8fa);flex-shrink:0}
+.lang-switch-item{display:inline-block;padding:3px 9px;border-radius:999px;font-size:.78rem;font-weight:600;line-height:1.5;color:var(--text-muted,#5b6672);text-decoration:none;transition:background 120ms ease,color 120ms ease}
+.lang-switch-item:hover{background:var(--surface-hover,#e9edf2);color:var(--text,#1c2530)}
+.lang-switch-item.is-active{background:var(--primary,#1f6feb);color:#fff}
+.lang-switch-item:focus-visible{outline:3px solid var(--focus-ring,#ffb703);outline-offset:2px}
+@media (max-width:640px){.lang-switch{margin-inline:0;gap:1px;padding:1px}.lang-switch-item{padding:3px 6px;font-size:.72rem}}

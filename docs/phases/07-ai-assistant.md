@@ -1,6 +1,6 @@
 # Phase 7 — Bounded AI helper (Google Gemini API)
 
-- **Status:** 📋 Planned; not started. Detailed brief (updated 2026-12-16).
+- **Status:** ✅ Delivered 2026-12-16 (fixture suite **43/43 green**, full regression green); live smoke pending owner `GEMINI_API_KEY` + open network — see delivery record.
 - **Owner direction (2026-12-16):** the AI provider for KaajBondhu shall be the **Google Gemini API** — recorded in `docs/DECISIONS.md`. This document is the implementation brief for that direction; **no provider code changes happen until this phase is approved and executed.**
 - **Predecessors:** UI 01.8 (chat UX shipped), Phase 6 (abuse limits) helpful but not blocking.
 - **Successors:** Phase 8 (reply language quality), Phase 9 (pilot evaluation of AI answers).
@@ -89,4 +89,36 @@ Streaming UI (optional stretch), tool-calling/function-calling, RAG over externa
 
 ## Evidence & completion
 
-Pending execution — append delivery record here when the phase runs (fixture results, live smoke log, final model/endpoint values).
+### Delivery record — 2026-12-16 (implemented; fixture-verified; live smoke blocked on owner)
+
+**Pinned values (acceptance #1):**
+
+| Field | Value |
+|---|---|
+| provider | `gemini` (`KB_AI_PROVIDER=off` disables) |
+| model | `gemini-2.5-flash` (stable pin) |
+| endpoint | `https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent` (`{model}` substituted at call time; `KB_AI_ENDPOINT` overridable for tests) |
+| auth | `x-goog-api-key` header; key from `GEMINI_API_KEY` or `KB_AI_API_KEY` env slot — never in code/commits |
+| quotas | 20 requests/hour/session + **100 requests/day/session** (session-keyed, `KB_AI_RATE_HOUR`/`KB_AI_RATE_DAY` test overrides) |
+| timeout / bounds | 30 s (`KB_AI_TIMEOUT` test override), input ≤ 2000 chars → 422, output ≤ 700 tokens, reply ≤ 1200 chars |
+| structured output | `responseMimeType: application/json` **and** `responseSchema` (contract v1: `reply`, `language` en/bn/hi, `safety` none/caution/stop, `category_slug` nullable, `needs_worker`, `worker_query_hint` ≤ 200) — both required, both sent |
+| safetySettings | HARASSMENT, HATE_SPEECH, SEXUALLY_EXPLICIT, DANGEROUS_CONTENT, CIVIC_INTEGRITY, **JAILBREAK** — all `BLOCK_ONLY_HIGH` (config-overridable) |
+| vision | `vision_enabled = false` (AI never sees images; uploads still validated/saved with an honest "could not be inspected" note) |
+
+**Shipped:** `includes/ai-gemini.php` (request builder, strict response parser/validator), `api/ai-chat.php` provider branch (deterministic safety fast-path override — hazard rules win for **both** warning text and category; day+hour caps; per-failure-class honest fallbacks; `error_log` records **class only**), `config/ai-config.php` + `config/ai-config.example.php` (Gemini shape; legacy OpenAI fields retained but unused), `ai-assistant.php` config banner (keeps the "not configured" contract phrase), fixture suite `tools/preview/aifixtures.mjs`.
+
+**Fixture suite — `aifixtures.mjs` 43/43 PASS, FAILS:0** (runs fully offline: real PHP adapter → local :9099 stub mimicking `generateContent`): no-key notice (main preview) · structured success + request-shape assertions (json+schema, key header-only, safety thresholds) · language en/bn/hi · truncated inner JSON · non-JSON outer · promptFeedback block · finishReason SAFETY · hallucinated slug dropped (incl. its search hint) · unknown-key schema violation · oversized reply · provider 429 → honest busy+retry · provider 500 → deterministic fallback · timeout (~3 s bound) · deterministic gas override beats model `safety=none` · prompt injection (systemInstruction static across turns, user text only in `contents[]`) · input >2000 → 422 · day cap 4th-request 429 · UI end-to-end (bubble + CTA + no console errors) · privacy (key never in bodies, no coords, log has class lines but no message bodies/key, guest conversation `user_id IS NULL`).
+
+**Regression (all green):** `roles.mjs` 101/101, `functional.mjs` 63/63 (AI-honesty case accepts the Gemini-era "not configured" fallback — no fabricated diagnosis), `discovery.mjs` 56/56, `supply.mjs` 39/39, `trust.mjs` 53/53, `shoot.mjs` 68 routes (only the two intentional `notfound` 404 entries flagged; 0 overflow/axe; transient connection drops recovered by retries), `ctacheck.mjs` 3/3, `php -l` clean on all touched files.
+
+**Live smoke — BLOCKED (honest record):** the sandbox cannot reach `generativelanguage.googleapis.com` (network allowlist) and holds no real `GEMINI_API_KEY`, so the owner's 10-message live smoke could not run here. **Owner action:** set `GEMINI_API_KEY` on staging, run the scripted 10 messages (all 7 suggested prompts) from the testing plan, and append the log here. Until then no live-answer claim is made.
+
+**Implementation decisions (recorded per acceptance #5):**
+1. **Legacy OpenAI fields kept** in `ai-config.php` (renamed `legacy_openai_*`, unused) — removal deferred until fixture + live parity sign-off, as the brief requires.
+2. **PHP 8.5 `curl_close()` removed** from the adapter: it is a deprecated no-op whose `E_DEPRECATED` output corrupts JSON responses under CLI `display_errors` (caught and fixed by the fixture suite).
+3. **Hallucinated `category_slug` drops its `worker_query_hint` too** — invented search terms never reach `find-worker.php`.
+4. **Deterministic hazard rules beat the model on both axes:** when `kb_detect_safety_and_category` detects a hazard, its warning text *and* category win over model output (fixture M1/M2).
+5. Day/hour caps are session-keyed (`kb_rate_limit_check`), consistent with the existing hourly guard; no IP storage.
+6. `responseSchema`-rejected replies (unknown keys, overlong/HTML reply, bad enums) → deterministic fallback, never a truncated/partial answer.
+
+**Not covered / remaining:** live Gemini smoke (owner key + open network), OpenAI legacy-field removal (after sign-off), Phase-8 reply-language localization of server safety texts, Phase-9 evaluation. Streaming/tool-calling/RAG/voice remain out of scope.

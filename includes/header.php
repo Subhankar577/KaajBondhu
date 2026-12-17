@@ -13,18 +13,19 @@ if (!headers_sent()) {
     header('Referrer-Policy: strict-origin-when-cross-origin');
 }
 kb_start_session();
+$kbLocale = kb_locale(); // resolves cookie/session; handles ?set_lang= switch before any output
 
 $kbAppName = kb_setting('app_name', KB_APP_NAME);
 $kbTitle = isset($pageTitle) && $pageTitle !== ''
     ? $pageTitle . ' | ' . $kbAppName
     : $kbAppName . ' — ' . KB_APP_TAGLINE;
-$kbDesc = $pageDescription ?? 'AI-assisted local problem guidance and real-time skilled worker discovery with date-wise availability.';
+$kbDesc = $pageDescription ?? __('meta.default_description');
 $kbFlash = kb_take_flash();
 $kbDemo = kb_demo_mode_enabled();
 $kbBodyClass = isset($bodyClass) && is_string($bodyClass) ? ' ' . trim($bodyClass) : '';
 ?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="<?= kb_e(kb_lang_attr()) ?>">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -40,14 +41,15 @@ $kbBodyClass = isset($bodyClass) && is_string($bodyClass) ? ' ' . trim($bodyClas
   <?php endif; ?>
 </head>
 <body class="kb-body<?= kb_e($kbBodyClass) ?>">
-<a class="skip-link" href="#main-content">Skip to main content</a>
+<a class="skip-link" href="#main-content"><?= kb_e(__('a11y.skip_to_content')) ?></a>
+<script type="application/json" id="kb-i18n"><?= kb_i18n_json(KB_I18N_JS_KEYS) ?></script>
 <?php if ($kbDemo): ?>
-  <div class="demo-banner" role="region" aria-label="Competition demo mode announcement">
+  <div class="demo-banner" role="region" aria-label="<?= kb_e(__('demo.aria')) ?>">
     <span class="demo-banner-ico" aria-hidden="true">
       <svg class="ico ico-sm" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
     </span>
-    <span class="demo-banner-text"><strong>Competition Demo Mode Active</strong> &mdash; Fictional demo profiles are shown for demonstration. They are not real service providers.</span>
-    <span class="demo-banner-info" title="Demo profiles are fictional competition entries, never real service providers.">
+    <span class="demo-banner-text"><strong><?= kb_e(__('demo.title')) ?></strong> &mdash; <?= kb_e(__('demo.body')) ?></span>
+    <span class="demo-banner-info" title="<?= kb_e(__('demo.title_tooltip')) ?>">
       <?= kb_icon('info', 'ico ico-sm') ?>
     </span>
   </div>
@@ -63,7 +65,7 @@ $kbBodyClass = isset($bodyClass) && is_string($bodyClass) ? ' ' . trim($bodyClas
   <div class="container flash-wrap">
     <div class="alert <?= kb_e($flashClass) ?>" role="<?= kb_e($flashRole) ?>"<?= $flashType === 'success' ? ' data-auto-dismiss="true"' : '' ?>>
       <span class="alert-ico" aria-hidden="true"><?= kb_icon($flashType === 'error' ? 'alert' : ($flashType === 'success' ? 'check-circle' : 'info')) ?></span>
-      <span><?= kb_e((string)$kbFlash['message']) ?></span>
+      <span><?= kb_e(kb_maybe_translate_message((string)$kbFlash['message'])) ?></span>
     </div>
   </div>
 <?php endif; ?>

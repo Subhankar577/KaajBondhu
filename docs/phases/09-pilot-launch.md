@@ -17,7 +17,7 @@ Prove the product with **real, consented users in the pilot region**, fix only w
 ## Current state (verified 2026-12-16)
 
 - Full UI + functional baselines green in preview (58-check harness, 25 functional flows, 360–1440 sweep).
-- Zero-cost hosting options compared in `docs/DEPLOYMENT_ZERO_COST.md`; root `LICENSE` still missing (owner gate); MySQL production path untested in sandbox (documented limitation).
+- Zero-cost hosting options compared in `docs/DEPLOYMENT_ZERO_COST.md`; root `LICENSE` added 2026-12-16 (owner selected MIT); MySQL production path untested in sandbox (documented limitation).
 
 ## Detailed requirements
 
