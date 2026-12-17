@@ -184,23 +184,6 @@ Performance (throttled Slow-4G): **LCP 1.56 s** (budget <2.5 s) · first view **
 
 ---
 
-## 10. Project status & roadmap
-
-| | Status |
-|---|---|
-| Phases 0–8 (foundation → inclusive UX) | ✅ **Delivered** — merged to `main`, suites green |
-| MIT licence | ✅ Added (owner decision) |
-| Independent review of phases 2–8 | ✅ Addressed (PR #3, all findings fixed) |
-| **Phase 9 — field pilot & launch gate** | ⏳ **Pending** — consent-based pilot, blocker fixes, checklist, owner go/no-go |
-| bn/hi human translation sign-off (§8.2) | ⏳ Pending — machine drafts; no "human-reviewed" claim until signed |
-| Live Gemini smoke (real key) | ⏳ Pending — offline contract fully tested via fixtures |
-| MySQL staging run + backup drill | ⏳ Pending before any production claim |
-| **Production deploy** | 🔒 **Owner authorization required — never automatic** |
-
-Key documents: [`docs/ROADMAP.md`](docs/ROADMAP.md) · [`docs/REMAINING_WORK.md`](docs/REMAINING_WORK.md) · [`docs/DECISIONS.md`](docs/DECISIONS.md) · [`docs/phases/09-pilot-launch.md`](docs/phases/09-pilot-launch.md).
-
----
-
 ## 11. Documentation index
 
 | Document | Contents |
